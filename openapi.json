@@ -36303,7 +36303,7 @@
             "type": "object",
             "properties": {
               "object": {
-                "$ref": "#/components/schemas/Company"
+                "$ref": "#/components/schemas/WebhookCompany"
               },
               "changedFields": {
                 "type": "array",
@@ -36466,7 +36466,7 @@
               "resend",
               "resend_failed"
             ],
-            "description": "test: a webhook.test event. resend: one delivery again, with the same webhook-id and body. resend_failed: every failed delivery since `since` again."
+            "description": "test: a webhook.test event. resend: one delivery from the last 30 days again, with the same webhook-id, built from the record as it is now. resend_failed: every failed delivery since `since` again."
           },
           "deliveryId": {
             "type": "string",
@@ -36663,7 +36663,8 @@
           }
         },
         "additionalProperties": false,
-        "description": "At least one field. Omitted fields stay as they are."
+        "description": "At least one field. Omitted fields stay as they are. Changing url, eventTypes or companyIds makes the caller the endpoint's owner.",
+        "minProperties": 1
       },
       "WebhookDelivery": {
         "type": "object",
@@ -37018,6 +37019,200 @@
           }
         ],
         "description": "Never includes the signing secret."
+      },
+      "WebhookCompany": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "companySize": {
+            "type": "integer",
+            "nullable": true
+          },
+          "industry": {
+            "type": "string",
+            "nullable": true
+          },
+          "website": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "isActive",
+          "companySize",
+          "industry",
+          "website",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "FlowWebhookDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The request id: request_id in the body and the X-MSPortal-Request-Id header, the same on every attempt and on a resend."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The form or branch submitted."
+          },
+          "formId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The main form; equals templateId unless a branch was submitted."
+          },
+          "templateName": {
+            "type": "string",
+            "nullable": true
+          },
+          "branchName": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryMode": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyExternalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactName": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactUserType": {
+            "type": "string",
+            "nullable": true
+          },
+          "ticketSummary": {
+            "type": "string",
+            "nullable": true
+          },
+          "ticketNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "delivered",
+              "retrying",
+              "failed"
+            ]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "lastHttpStatus": {
+            "type": "integer",
+            "nullable": true
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "nextAttemptAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "deliveredAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "fallbackEmailTo": {
+            "type": "string",
+            "nullable": true
+          },
+          "canResend": {
+            "type": "boolean",
+            "description": "Failed, with its request still stored (up to 30 days after it was submitted): POST .../deliveries/{id}/resend can send it again."
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "templateId",
+          "formId",
+          "templateName",
+          "branchName",
+          "deliveryMode",
+          "destination",
+          "source",
+          "companyId",
+          "companyName",
+          "companyExternalId",
+          "contactName",
+          "contactEmail",
+          "contactUserType",
+          "ticketSummary",
+          "ticketNumber",
+          "status",
+          "attempts",
+          "lastHttpStatus",
+          "lastError",
+          "lastAttemptAt",
+          "nextAttemptAt",
+          "deliveredAt",
+          "fallbackEmailTo",
+          "canResend"
+        ]
       }
     },
     "parameters": {}
@@ -84087,6 +84282,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -84268,6 +84464,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -84811,6 +85008,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {

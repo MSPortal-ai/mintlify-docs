@@ -131,6 +131,7 @@ Verify against the raw body exactly as received, before parsing it.
 - A timeout, a connection error, `408`, `425`, `429` or a `5xx` is retried after 1 minute, 5 minutes, 15 minutes, 1 hour, 3 hours, 6 hours, 12 hours and 24 hours: nine attempts over about two days.
 - Any other `4xx`, or a redirect, fails at once.
 - `410 Gone` turns the endpoint off: use it when the receiving URL is retired.
+- Before every attempt, MSPortal checks again that the owner can still read the event and that it is still about the endpoint's companies; if not, the delivery is skipped.
 - When a delivery runs out of attempts, the alert recipients get an email, at most once a day per endpoint. If every delivery has failed for three days, MSPortal turns the endpoint off and emails them again.
 - Each endpoint takes up to **1,000 events an hour**. Past that, events are not sent and the endpoint shows **Hourly limit reached**; use the [public API](/api-reference) to catch up.
 
@@ -138,7 +139,7 @@ Verify against the raw body exactly as received, before parsing it.
 
 The **Deliveries** tab lists every request for 90 days: its event, status, the receiver's HTTP status, attempts and the next attempt. Filter it by endpoint, status, event or date, and open a delivery to see the last error and, for the endpoint's owner, the request body (kept for 30 days) and the start of the receiver's answer. Other readers see the delivery without them, because the body holds what the owner's access can read.
 
-- **Resend** sends one delivery again with the same `webhook-id`, built from the record as it is now.
+- **Resend** sends one delivery from the last 30 days again with the same `webhook-id`, built from the record as it is now.
 - **Resend failed**, with the list filtered to one endpoint, sends again every delivery of that endpoint that failed in the last three days.
 - To start again after an endpoint was turned off, fix the receiver, select **Resume** in the endpoint's menu, then **Resend failed**.
 
