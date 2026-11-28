@@ -565,7 +565,7 @@ Ownership, company sharing and tenant boundaries are enforced when a change is c
 
 ## Integrations
 
-**Module scopes:** `integrations.read`, `integrations.write`, `domains.read`
+**Module scopes:** `integrations.read`, `integrations.write`, `domains.read`, `webhooks.read`, `webhooks.write`, `webhooks.delete`
 
 | Action / legacy name | Public tool | Access | Permissions | Description |
 | --- | --- | --- | --- | --- |
@@ -575,6 +575,14 @@ Ownership, company sharing and tenant boundaries are enforced when a change is c
 | `list_integrations` | `query_integrations` | Read | `read_settings_integrations` | List tenant integrations with sync health (status, derived health, failure counters, last error, per-entity last-sync timestamps). Never returns credentials or configuration. Returns a detail object `{ integrations, companyIntegrations }`; companyIntegrations is null unless includeCompanyIntegrations is true. |
 | `pause_integration` | `manage_integrations` | Write (confirm) | `write_settings_integrations` | Stage or pause an integration. Pausing stops all background syncs for the provider until it is resumed (status becomes 'paused' with reason 'manual_pause'). |
 | `resume_integration` | `manage_integrations` | Write (confirm) | `write_settings_integrations` | Stage or resume a paused integration. Sets status to 'active' and clears the pause and failure state (paused_at, paused_reason, last error fields, consecutive failures). |
+| `create_webhook_endpoint` | `manage_integrations` | Write (confirm) | **MSP staff only.** `write_settings_webhooks`; scope `webhooks.write` | Stage or create an HTTPS [webhook endpoint](/user-guides/settings/webhooks) for events you may read; you own it. The confirmed result has the signing secret, shown only this once. |
+| `delete_webhook_endpoint` | `manage_integrations` | Write (confirm) | **MSP staff only.** `manage_settings_webhooks`; scope `webhooks.delete` | Stage or delete a webhook endpoint and its deliveries. To stop it for now, pause it instead. |
+| `get_webhook_endpoint` | `query_integrations` | Read | **MSP staff only.** `read_settings_webhooks`; scope `webhooks.read` | One webhook endpoint with its health; never its secret. |
+| `list_webhook_deliveries` | `query_integrations` | Read | **MSP staff only.** `read_settings_webhooks`; scope `webhooks.read` | Webhook deliveries, newest first: event, status, attempts, last HTTP status and error. With a delivery ID, that delivery with its request body. |
+| `list_webhook_endpoints` | `query_integrations` | Read | **MSP staff only.** `read_settings_webhooks`; scope `webhooks.read` | Webhook endpoints with their health, the limit, how many are used and the events you may subscribe to. Never secrets. |
+| `rotate_webhook_secret` | `manage_integrations` | Write (confirm) | **MSP staff only.** `write_settings_webhooks`; scope `webhooks.write` | Stage or rotate an endpoint's signing secret; the old one keeps signing for 24 hours. The confirmed result has the new secret once. |
+| `send_webhook` | `manage_integrations` | Write (confirm) | **MSP staff only.** `write_settings_webhooks`; scope `webhooks.write` | Stage or queue a test event, one delivery again, or every failed delivery since a date (default three days). |
+| `update_webhook_endpoint` | `manage_integrations` | Write (confirm) | **MSP staff only.** `write_settings_webhooks`; scope `webhooks.write` | Stage or edit an endpoint: URL, events, companies, description, alert recipients, or pause and resume it. |
 
 ## Documentation
 

@@ -1,0 +1,159 @@
+---
+title: 'Webhooks'
+description: 'Send CSAT responses, ticket changes and company changes to your own systems as they happen, as signed JSON requests to up to ten HTTPS endpoints.'
+icon: 'webhook'
+---
+
+Use **Settings > Webhooks** to have MSPortal send an HTTPS `POST` to your own system each time something you care about happens: a client rates a ticket, a ticket is opened or changes, a company is added, changed or removed. Your system no longer has to poll the API to notice. This page is for MSP staff.
+
+## Before you start
+
+- You need read access to **Webhooks** settings to see the page, its delivery log and an endpoint's signing secret. Adding, editing, pausing, testing, resending and rotating secrets needs write access. Deleting an endpoint needs manage access.
+- Each MSP can have up to **10 endpoints**.
+- An endpoint acts as the person who created it, its **owner**, the same way an API key acts as its user. It only receives events and fields its owner could read through the [public API](/api-reference): a CSAT response needs **CSAT** access, ticket events need **Tickets** read access and a connected PSA, company events need **Companies** settings read access. If the owner loses that access, those events are skipped. If the owner can no longer sign in, the endpoint pauses and its alert recipients are emailed.
+- The receiving URL must start with `https://` and be reachable from the public internet. Private, internal and loopback addresses are refused, and redirects are not followed.
+
+## Add an endpoint
+
+<Steps>
+  <Step title="Open Webhooks">
+    Go to **Settings > Webhooks** and select **Add endpoint**.
+  </Step>
+  <Step title="Enter the URL and choose events">
+    Enter the **Endpoint URL** and an optional **Description**. Under **Events**, tick what to send. Events your role cannot read are not offered.
+  </Step>
+  <Step title="Choose companies and alert recipients">
+    Leave **All companies**, or choose **Specific companies** to send only events about them. **Alert recipients** are emailed when deliveries keep failing; leave it empty to alert the owner.
+  </Step>
+  <Step title="Copy the signing secret">
+    Select **Add endpoint**. MSPortal shows the endpoint's **signing secret**. Store it where your receiving system can read it, and use it to [verify every request](#verify-a-request). Anyone with read access can reveal it again later from the endpoint's menu.
+  </Step>
+  <Step title="Send a test event">
+    In the endpoint's menu, select **Send test event**. Your system receives a `webhook.test` event, and the **Deliveries** tab shows how it answered.
+  </Step>
+</Steps>
+
+## Events
+
+| Event | Sent when | `data.object` |
+| --- | --- | --- |
+| `csat.response.created` | A client rates a ticket, in MSPortal or in a connected CSAT tool | One item of [List CSAT responses](/api-reference) (`GET /surveys/csat-responses`) |
+| `ticket.created` | A ticket is opened in the connected PSA | The ticket, as [Get a ticket](/api-reference) returns it, without notes |
+| `ticket.updated` | A ticket's status, priority, assignee, board, title, company, type or due date changes, including when it closes | The ticket, without notes |
+| `company.created` | A company is added | The company, as [Get a company](/api-reference) returns it |
+| `company.updated` | A company's name, active state, domain, website, industry or size changes | The company |
+| `company.deleted` | A company is removed | `{ "id", "name" }` |
+| `webhook.test` | You select **Send test event** | `{ "message", "endpointId" }` |
+
+Events about the demo company are never sent. Several changes to the same record within about a minute are sent as one `updated` event, with every changed field in `changedFields`. Ratings submitted more than seven days ago and tickets opened more than a day ago, such as the history an integration imports when it first connects, are not sent as new.
+
+## What a request looks like
+
+Every event is a separate `POST` with a JSON body:
+
+```json
+{
+  "id": "3f2c1a8e-6b0d-4c1e-9a77-1d2e3f4a5b6c",
+  "type": "ticket.updated",
+  "occurredAt": "2026-11-28T15:04:05.000Z",
+  "tenantId": "9c4f5da0-0000-4000-8000-000000000000",
+  "apiVersion": "2026-11-28",
+  "data": {
+    "object": { "id": "12345", "title": "Printer offline", "status": "Closed", "isClosed": true },
+    "changedFields": ["isClosed", "status"]
+  }
+}
+```
+
+The headers follow the [Standard Webhooks](https://www.standardwebhooks.com) specification:
+
+| Header | Value |
+| --- | --- |
+| `webhook-id` | The event's `id`. The same on every retry and resend: use it to drop repeats. |
+| `webhook-timestamp` | When this attempt was sent, in Unix seconds |
+| `webhook-signature` | `v1,` followed by the signature. During a [secret rotation](#rotate-the-signing-secret) it holds two, separated by a space |
+| `X-MSPortal-Event` | The event type |
+
+Events can arrive out of order. Compare the object's `updatedAt` before you overwrite newer data.
+
+## Verify a request
+
+The signature is an HMAC-SHA256 of `webhook-id`, `webhook-timestamp` and the raw body joined by `.`, keyed with the base64-decoded part of the secret after `whsec_`. Any Standard Webhooks library verifies it. Without one:
+
+<CodeGroup>
+
+```javascript Node.js
+import crypto from "node:crypto";
+
+export function verify(headers, rawBody, secret) {
+  const id = headers["webhook-id"];
+  const timestamp = headers["webhook-timestamp"];
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  const expected = crypto
+    .createHmac("sha256", key)
+    .update(`${id}.${timestamp}.${rawBody}`)
+    .digest("base64");
+  return headers["webhook-signature"]
+    .split(" ")
+    .some((signature) => {
+      const given = Buffer.from(signature.replace(/^v1,/, ""));
+      const wanted = Buffer.from(expected);
+      return given.length === wanted.length && crypto.timingSafeEqual(given, wanted);
+    });
+}
+```
+
+```python Python
+import base64, hashlib, hmac, time
+
+def verify(headers, raw_body: bytes, secret: str) -> bool:
+    msg_id = headers["webhook-id"]
+    timestamp = headers["webhook-timestamp"]
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    signed = f"{msg_id}.{timestamp}.".encode() + raw_body
+    expected = base64.b64encode(hmac.new(key, signed, hashlib.sha256).digest()).decode()
+    return any(
+        hmac.compare_digest(sig.removeprefix("v1,"), expected)
+        for sig in headers["webhook-signature"].split(" ")
+    )
+```
+
+</CodeGroup>
+
+Verify against the raw body exactly as received, before parsing it.
+
+## Answer, retries and failures
+
+- Answer with any `2xx` status within **10 seconds**. Do slow work after you answer.
+- A timeout, a connection error, `408`, `425`, `429` or a `5xx` is retried after 1 minute, 5 minutes, 15 minutes, 1 hour, 3 hours, 6 hours, 12 hours and 24 hours: nine attempts over about two days.
+- Any other `4xx`, or a redirect, fails at once.
+- `410 Gone` turns the endpoint off: use it when the receiving URL is retired.
+- When a delivery runs out of attempts, the alert recipients get an email, at most once a day per endpoint. If every delivery has failed for three days, MSPortal turns the endpoint off and emails them again.
+- Each endpoint takes up to **1,000 events an hour**. Past that, events are not sent and the endpoint shows **Hourly limit reached**; use the [public API](/api-reference) to catch up.
+
+## Deliveries
+
+The **Deliveries** tab lists every request for 90 days: its event, status, the receiver's HTTP status, attempts and the next attempt. Filter it by endpoint, status, event or date, and open a delivery to see the request body (kept for 30 days), the last error and the start of the receiver's answer.
+
+- **Resend** sends one delivery again with the same `webhook-id` and body.
+- **Resend failed**, with the list filtered to one endpoint, sends again every delivery of that endpoint that failed in the last three days.
+- To start again after an endpoint was turned off, fix the receiver, select **Resume** in the endpoint's menu, then **Resend failed**.
+
+## Pause, edit or delete
+
+From an endpoint's menu:
+
+- **Pause** stops sending; events that happen while it is paused are not sent later. **Resume** starts again.
+- **Edit** changes the URL, events, companies, description or alert recipients. The owner stays the same.
+- **Delete** removes the endpoint and its signing secret.
+
+## Rotate the signing secret
+
+Select **Rotate secret** to get a new secret. For the next 24 hours, every request carries two signatures, one per secret, so your receiver keeps working while you replace the old one.
+
+## Manage webhooks with the API or MCP
+
+Endpoints can also be managed through the [public API](/api-reference) (`/webhooks`, with the `webhooks.read`, `webhooks.write` and `webhooks.delete` scopes) and the [MCP server](/user-guides/mcp-server/index). An API key or MCP connection can only subscribe an endpoint to events whose read scope it also holds, such as `tickets.read` for ticket events.
