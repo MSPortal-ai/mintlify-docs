@@ -10,7 +10,7 @@ Use **Settings > Webhooks** to have MSPortal send an HTTPS `POST` to your own sy
 
 - You need read access to **Webhooks** settings to see the page, its delivery log and an endpoint's signing secret. Adding, editing, pausing, testing, resending and rotating secrets needs write access. Deleting an endpoint needs manage access.
 - Each MSP can have up to **10 endpoints**.
-- An endpoint acts as the person who created it, its **owner**, the same way an API key acts as its user. It only receives events and fields its owner could read through the [public API](/api-reference): a CSAT response needs **CSAT** access, ticket events need **Tickets** read access and a connected PSA, company events need **Companies** settings read access. If the owner loses that access, those events are skipped. If the owner can no longer sign in, the endpoint pauses and its alert recipients are emailed.
+- An endpoint acts as the person who created it, its **owner**, the same way an API key acts as its user. It only receives events and fields its owner could read through the [public API](/api-reference): a CSAT response needs **CSAT** access, ticket events need **Tickets** read access and a connected PSA, company events need **Companies** settings read access. If the owner loses that access, those events are skipped. If the owner can no longer sign in, the endpoint pauses and its alert recipients are emailed. Whoever changes an endpoint's URL, events or companies becomes its owner, so they need access to every event it keeps.
 - The receiving URL must start with `https://` and be reachable from the public internet. Private, internal and loopback addresses are refused, and redirects are not followed.
 
 ## Add an endpoint
@@ -136,9 +136,9 @@ Verify against the raw body exactly as received, before parsing it.
 
 ## Deliveries
 
-The **Deliveries** tab lists every request for 90 days: its event, status, the receiver's HTTP status, attempts and the next attempt. Filter it by endpoint, status, event or date, and open a delivery to see the request body (kept for 30 days), the last error and the start of the receiver's answer.
+The **Deliveries** tab lists every request for 90 days: its event, status, the receiver's HTTP status, attempts and the next attempt. Filter it by endpoint, status, event or date, and open a delivery to see the last error and, for the endpoint's owner, the request body (kept for 30 days) and the start of the receiver's answer. Other readers see the delivery without them, because the body holds what the owner's access can read.
 
-- **Resend** sends one delivery again with the same `webhook-id` and body.
+- **Resend** sends one delivery again with the same `webhook-id`, built from the record as it is now.
 - **Resend failed**, with the list filtered to one endpoint, sends again every delivery of that endpoint that failed in the last three days.
 - To start again after an endpoint was turned off, fix the receiver, select **Resume** in the endpoint's menu, then **Resend failed**.
 
@@ -147,7 +147,7 @@ The **Deliveries** tab lists every request for 90 days: its event, status, the r
 From an endpoint's menu:
 
 - **Pause** stops sending; events that happen while it is paused are not sent later. **Resume** starts again.
-- **Edit** changes the URL, events, companies, description or alert recipients. The owner stays the same.
+- **Edit** changes the URL, events, companies, description or alert recipients. Changing the URL, events or companies makes you the owner; deliveries still waiting are then built with your access. An event you cannot read can be removed, not added.
 - **Delete** removes the endpoint and its signing secret.
 
 ## Rotate the signing secret
