@@ -36853,7 +36853,7 @@
               },
               "bodyWithheld": {
                 "type": "boolean",
-                "description": "True when body and responseSnippet are left out because the caller is not the endpoint's owner: they hold what the owner's access rendered"
+                "description": "True when body and responseSnippet are left out. They are shown only to the user whose access rendered the body, and only while that caller (their key's scopes and their user's current permissions) can still read the event and the record it is about, within their companies"
               }
             },
             "required": [
@@ -84699,7 +84699,7 @@
     "/api/public/v1/webhooks/deliveries/{deliveryId}": {
       "get": {
         "summary": "Get webhook delivery",
-        "description": "One delivery with the JSON body sent (null after 30 days) and the start of the receiver's answer to its last failed attempt. Requires `webhooks.read` and the linked user's read_settings_webhooks permission; staff only.",
+        "description": "One delivery with the JSON body sent and the start of the receiver's answer to its last failed attempt. Both are null after 30 days, or withheld (bodyWithheld) unless the caller can still read the event and its record. Requires `webhooks.read` and the linked user's read_settings_webhooks permission; staff only.",
         "tags": [
           "Webhooks"
         ],
