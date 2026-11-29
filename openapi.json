@@ -36457,32 +36457,67 @@
         "description": "The JSON body of every webhook request. Requests are signed per Standard Webhooks (standardwebhooks.com): webhook-id (the event id), webhook-timestamp (Unix seconds) and webhook-signature (`v1,<base64 HMAC-SHA256 of id.timestamp.body>`, keyed with the base64 part of the whsec_ secret; during a secret rotation it carries one signature per secret, space-separated). X-MSPortal-Event names the event type. Answer 2xx within 10 seconds. A timeout, a network error, 408, 425, 429 or a 5xx is retried, up to 9 attempts over about two days; another 4xx fails the delivery at once, and 410 Gone also turns the endpoint off. The payload carries only what the endpoint's owner can read."
       },
       "SendWebhookRequest": {
-        "type": "object",
-        "properties": {
-          "mode": {
-            "type": "string",
-            "enum": [
-              "test",
-              "resend",
-              "resend_failed"
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "test"
+                ],
+                "description": "Sends a webhook.test event"
+              }
+            },
+            "required": [
+              "mode"
             ],
-            "description": "test: a webhook.test event. resend: one delivery from the last 30 days again, with the same webhook-id, built from the record as it is now. resend_failed: every failed delivery since `since` again."
+            "additionalProperties": false
           },
-          "deliveryId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Required for, and only for, mode resend"
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "resend"
+                ],
+                "description": "Sends one delivery from the last 30 days again, with the same webhook-id, built from the record as it is now"
+              },
+              "deliveryId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The delivery to send again"
+              }
+            },
+            "required": [
+              "mode",
+              "deliveryId"
+            ],
+            "additionalProperties": false
           },
-          "since": {
-            "type": "string",
-            "format": "date-time",
-            "description": "mode resend_failed only; defaults to three days ago"
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "resend_failed"
+                ],
+                "description": "Sends every failed delivery since `since` again that was not resent already, up to 500 per call; call again for more"
+              },
+              "since": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Defaults to three days ago; at most 30 days back"
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "additionalProperties": false
           }
-        },
-        "required": [
-          "mode"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TestWebhookEvent": {
         "type": "object",

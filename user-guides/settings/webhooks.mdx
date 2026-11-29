@@ -137,7 +137,7 @@ Verify against the raw body exactly as received, before parsing it.
 
 ## Deliveries
 
-The **Deliveries** tab lists every request for 90 days: its event, status, the receiver's HTTP status, attempts and the next attempt. Filter it by endpoint, status, event or date, and open a delivery to see the last error and, for the person whose access built it (the endpoint's owner at the time), the request body (kept for 30 days) and the start of the receiver's answer. Other readers see the delivery without them, because the body holds what that person's access can read.
+The **Deliveries** tab lists every request for 90 days: its event, status, the receiver's HTTP status, attempts and the next attempt. Filter it by endpoint, status, event or date, and open a delivery to see the last error and, for the person whose access built it (the endpoint's owner at the time), the request body (kept for 30 days) and the start of the receiver's answer. Other readers see the delivery without them, because the body holds what that person's access can read. That person sees them only while they can still read the event's record: once they lose access to it, or use an API key or MCP connection without its read scope, the body and answer are hidden too.
 
 - **Resend** sends a finished delivery from the last 30 days again with the same `webhook-id`, built from the record as it is now.
 - **Resend failed**, with the list filtered to one endpoint, sends again every delivery of that endpoint that failed in the last three days.
@@ -157,4 +157,4 @@ Select **Rotate secret** to get a new secret. For the next 24 hours, every reque
 
 ## Manage webhooks with the API or MCP
 
-Endpoints can also be managed through the [public API](/api-reference) (`/webhooks`, with the `webhooks.read`, `webhooks.write` and `webhooks.delete` scopes) and the [MCP server](/user-guides/mcp-server/index). An API key or MCP connection can only subscribe an endpoint to events whose read scope it also holds, such as `tickets.read` for ticket events.
+Endpoints can also be managed through the [public API](/api-reference) (`/webhooks`, with the `webhooks.read`, `webhooks.write` and `webhooks.delete` scopes) and the [MCP server](/user-guides/mcp-server/index). An API key or MCP connection can only subscribe an endpoint to events whose read scope it also holds, such as `tickets.read` for ticket events. CSAT events need `tickets.read` as well as `surveys.read`, because their payload includes the rated ticket. A change to an endpoint's URL or companies is refused if someone changed its events at the same moment; load it again and retry.
