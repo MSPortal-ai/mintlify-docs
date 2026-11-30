@@ -162,6 +162,10 @@
     {
       "name": "Projects",
       "description": "Projects - PSA projects with health overlays (deliverables, milestones, client actions, weekly updates), phases, tickets, time entries, PSA status/owner/priority write-through, ticket notes, task controls, display settings and the document library"
+    },
+    {
+      "name": "Webhooks",
+      "description": "Outbound webhooks - endpoints that receive signed event requests, their deliveries, test events and resends; the request body is the OutboundWebhookEvent schema"
     }
   ],
   "security": [
@@ -36201,6 +36205,1627 @@
           "ticket",
           "technician"
         ]
+      },
+      "CompanyDeletedWebhookEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Event id, also sent as the webhook-id header; the same on every attempt and resend, so de-duplicate by it"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "company.deleted"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-11-28"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/WebhookDeletedCompany"
+              }
+            },
+            "required": [
+              "object"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "tenantId",
+          "apiVersion",
+          "data"
+        ],
+        "description": "A company was removed; object is what it held when it was deleted."
+      },
+      "CompanyWebhookEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Event id, also sent as the webhook-id header; the same on every attempt and resend, so de-duplicate by it"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "company.created",
+              "company.updated"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-11-28"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/WebhookCompany"
+              },
+              "changedFields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "On *.updated: the fields that changed"
+              },
+              "previousValues": {
+                "type": "object",
+                "additionalProperties": {
+                  "nullable": true
+                },
+                "description": "On *.updated: what each changed field held before, for the fields the endpoint receives. Left out when a ticket moved to another company",
+                "example": {
+                  "status": "In Progress",
+                  "isClosed": false
+                }
+              }
+            },
+            "required": [
+              "object"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "tenantId",
+          "apiVersion",
+          "data"
+        ],
+        "description": "object is the company as GET /api/public/v1/companies/{id} returns it, plus its address, phone, primary contact, account number, classification, parent company, custom fields and assigned team, narrowed to the endpoint's fields."
+      },
+      "CreateWebhookEndpointRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "HTTPS URL on the public internet",
+            "example": "https://example.com/webhooks/msportal"
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "csat.response.created",
+                "ticket.created",
+                "ticket.updated",
+                "company.created",
+                "company.updated",
+                "company.deleted"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Events to send. Only events whose public API read the linked user could make are accepted (403 otherwise)."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "companyIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Only events about these companies; null, empty or omitted for every company"
+          },
+          "alertEmails": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "maxItems": 10,
+            "description": "Told when deliveries keep failing; omitted for the endpoint's owner"
+          },
+          "secretHeader": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "A request header, named here, that also carries the signing secret as is, for receivers that can only compare a static header (Power Automate, Rewst, n8n). Every request is still signed. Letters, digits and hyphens, at most 64; not a header MSPortal already sends (webhook-*, content-type, user-agent…). Rotating the secret changes its value at once. null, empty or omitted: none.",
+            "example": "x-msportal-secret"
+          },
+          "fields": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100
+            },
+            "description": "Payload fields by event type, each a list of field names; an event left out sends its default fields. The record's id and company are always sent. csat.response.created: id (always), rating, scale, normalizedScore, comment, source, sourceResponseId, submittedAt, company (always), contact, technician, ticket. ticket.*: id (always), ticketNumber, title, description, resolution, status, isClosed, priority, escalationStatus, companyId (always), companyName, contactName, contactEmail, contactPhone, reportedBy, enteredBy, assignedTo, boardName, typeName, categoryName, issueTypeName, subIssueTypeName, source, hoursBudgeted, hoursActual, createdAt, updatedAt, dueDate, closedAt, daysOpen, provider, externalId, companyExternalId, psaUrl, portalUrl, reference. company.created/updated: id (always), name, isActive, domain, website, industry, companySize, accountNumber, entityType, types, territory, market, timezone, parentCompany, phone, address, primaryContact, teamMembers, customFields, createdAt, updatedAt, portalUrl. company.deleted: id (always), name, isActive, domain, website, industry, companySize, accountNumber, phone, createdAt.",
+            "example": {
+              "ticket.updated": [
+                "ticketNumber",
+                "title",
+                "status",
+                "assignedTo"
+              ]
+            }
+          }
+        },
+        "required": [
+          "url",
+          "eventTypes"
+        ],
+        "additionalProperties": false
+      },
+      "CsatResponseWebhookEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Event id, also sent as the webhook-id header; the same on every attempt and resend, so de-duplicate by it"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "csat.response.created"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-11-28"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/WebhookCsatResponse"
+              }
+            },
+            "required": [
+              "object"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "tenantId",
+          "apiVersion",
+          "data"
+        ],
+        "description": "A client rated a ticket. object is the item GET /api/public/v1/surveys/csat-responses returns, narrowed to the endpoint's fields."
+      },
+      "OutboundWebhookEvent": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CsatResponseWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TicketWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CompanyWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CompanyDeletedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TestWebhookEvent"
+          }
+        ],
+        "description": "The JSON body of every webhook request. Requests are signed per Standard Webhooks (standardwebhooks.com): webhook-id (the event id), webhook-timestamp (Unix seconds) and webhook-signature (`v1,<base64 HMAC-SHA256 of id.timestamp.body>`, keyed with the base64 part of the whsec_ secret; during a secret rotation it carries one signature per secret, space-separated). X-MSPortal-Event names the event type. Answer 2xx within 10 seconds. A timeout, a network error, 408, 425, 429 or a 5xx is retried, up to 9 attempts over about two days; another 4xx fails the delivery at once, and 410 Gone also turns the endpoint off. The payload carries only what the endpoint's owner can read."
+      },
+      "SendWebhookRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "test"
+                ],
+                "description": "Sends a webhook.test event"
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "resend"
+                ],
+                "description": "Sends one delivery from the last 30 days again, with the same webhook-id, built from the record as it is now"
+              },
+              "deliveryId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The delivery to send again"
+              }
+            },
+            "required": [
+              "mode",
+              "deliveryId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "resend_failed"
+                ],
+                "description": "Sends every failed delivery since `since` again that was not resent already, up to 500 per call; call again for more"
+              },
+              "since": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Defaults to three days ago; at most 30 days back"
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TestWebhookEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Event id, also sent as the webhook-id header; the same on every attempt and resend, so de-duplicate by it"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "webhook.test"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-11-28"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "endpointId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "message",
+                  "endpointId"
+                ]
+              }
+            },
+            "required": [
+              "object"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "tenantId",
+          "apiVersion",
+          "data"
+        ],
+        "description": "Sent only by POST /api/public/v1/webhooks/{id}/send with mode test."
+      },
+      "TicketWebhookEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Event id, also sent as the webhook-id header; the same on every attempt and resend, so de-duplicate by it"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ticket.created",
+              "ticket.updated"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-11-28"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/WebhookTicket"
+              },
+              "changedFields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "On *.updated: the fields that changed"
+              },
+              "previousValues": {
+                "type": "object",
+                "additionalProperties": {
+                  "nullable": true
+                },
+                "description": "On *.updated: what each changed field held before, for the fields the endpoint receives. Left out when a ticket moved to another company",
+                "example": {
+                  "status": "In Progress",
+                  "isClosed": false
+                }
+              }
+            },
+            "required": [
+              "object"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "tenantId",
+          "apiVersion",
+          "data"
+        ],
+        "description": "object is the ticket as GET /api/public/v1/tickets/{id} returns it (without notes), plus its contact phone, reporter, escalation status, sub-issue type, closed date and links, narrowed to the endpoint's fields."
+      },
+      "UpdateWebhookEndpointRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "csat.response.created",
+                "ticket.created",
+                "ticket.updated",
+                "company.created",
+                "company.updated",
+                "company.deleted"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Events to send. Only events whose public API read the linked user could make are accepted (403 otherwise)."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "An empty string or null clears it"
+          },
+          "companyIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "null or empty: every company"
+          },
+          "alertEmails": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "maxItems": 10
+          },
+          "secretHeader": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "The secret header's name, as on create; null or empty removes it"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "enabled",
+              "paused"
+            ],
+            "description": "paused stops deliveries until set back to enabled; enabled also turns back on an endpoint MSPortal disabled"
+          },
+          "fields": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100
+            },
+            "description": "Each event given gets those fields, or with null its defaults again; other events keep theirs. null puts every event back on its defaults. Field names as on create.",
+            "example": {
+              "ticket.updated": [
+                "ticketNumber",
+                "title",
+                "status",
+                "assignedTo"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "At least one field. Omitted fields stay as they are. Changing url, eventTypes, fields or companyIds makes the caller the endpoint's owner.",
+        "minProperties": 1
+      },
+      "WebhookDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "endpointId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "endpointUrl": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The webhook-id header; the same on every attempt and resend"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "company": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "changedFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "retrying",
+              "delivered",
+              "failed",
+              "skipped"
+            ]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "nextAttemptAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lastHttpStatus": {
+            "type": "integer",
+            "nullable": true
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastDurationMs": {
+            "type": "integer",
+            "nullable": true
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "deliveredAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "A test event or a resend someone asked for"
+          },
+          "replayOf": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "The delivery this one resends"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "endpointId",
+          "endpointUrl",
+          "eventId",
+          "eventType",
+          "resourceId",
+          "company",
+          "changedFields",
+          "status",
+          "attempts",
+          "nextAttemptAt",
+          "lastHttpStatus",
+          "lastError",
+          "lastDurationMs",
+          "lastAttemptAt",
+          "deliveredAt",
+          "manual",
+          "replayOf",
+          "occurredAt",
+          "createdAt"
+        ]
+      },
+      "WebhookDeliveryDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebhookDelivery"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string",
+                "nullable": true,
+                "description": "The JSON body sent; null once it is older than 30 days, or when bodyWithheld"
+              },
+              "responseSnippet": {
+                "type": "string",
+                "nullable": true,
+                "description": "The start of the receiver's answer to the last failed attempt; null when bodyWithheld"
+              },
+              "bodyWithheld": {
+                "type": "boolean",
+                "description": "True when body and responseSnippet are left out. They are shown only to the user whose access rendered the body, and only while that caller (their key's scopes and their user's current permissions) can still read the event and the record it is about, within their companies"
+              }
+            },
+            "required": [
+              "body",
+              "responseSnippet",
+              "bodyWithheld"
+            ]
+          }
+        ]
+      },
+      "WebhookEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The payload fields each event sends, by event type: the ones chosen for it, or its defaults"
+          },
+          "customizedFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Events whose fields were chosen; the others send their defaults (and any field added to those later)"
+          },
+          "companyIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only events about these companies; null for every company"
+          },
+          "alertEmails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Told when deliveries keep failing"
+          },
+          "secretHeader": {
+            "type": "string",
+            "nullable": true,
+            "description": "A request header that also carries the signing secret; null when none",
+            "example": "x-msportal-secret"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "enabled",
+              "paused",
+              "disabled"
+            ]
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "user",
+              "owner_unavailable",
+              "failing",
+              "gone",
+              null
+            ],
+            "description": "Why the endpoint is not enabled: paused by someone (user), its owner can no longer sign in (owner_unavailable), turned off after days of failures (failing) or because the receiver answered 410 Gone (gone)"
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "userId",
+              "name",
+              "email"
+            ],
+            "description": "The staff user the endpoint acts as: payloads carry only what they can read"
+          },
+          "secretRotatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previousSecretExpiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Until when the rotated-out secret still signs deliveries; null when none"
+          },
+          "health": {
+            "type": "object",
+            "properties": {
+              "failureCount": {
+                "type": "integer",
+                "description": "Deliveries that ran out of attempts since the last success"
+              },
+              "failingSince": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "lastSuccessAt": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "lastFailureAt": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "rateLimitedCount": {
+                "type": "integer",
+                "description": "Events left unsent this hour because the endpoint reached its hourly cap"
+              },
+              "lastRateLimitedAt": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "lastDeliveryAt": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "deliveriesLast24h": {
+                "type": "integer"
+              },
+              "failedLast24h": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "failureCount",
+              "failingSince",
+              "lastSuccessAt",
+              "lastFailureAt",
+              "rateLimitedCount",
+              "lastRateLimitedAt",
+              "lastDeliveryAt",
+              "deliveriesLast24h",
+              "failedLast24h"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "description",
+          "eventTypes",
+          "fields",
+          "customizedFields",
+          "companyIds",
+          "alertEmails",
+          "secretHeader",
+          "status",
+          "statusReason",
+          "owner",
+          "secretRotatedAt",
+          "previousSecretExpiresAt",
+          "health",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "Never includes the signing secret."
+      },
+      "WebhookEndpointWithSecret": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebhookEndpoint"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "secret": {
+                "type": "string",
+                "description": "The signing secret (whsec_...), returned this once. Store it to verify the webhook-signature header."
+              }
+            },
+            "required": [
+              "secret"
+            ]
+          }
+        ],
+        "description": "Never includes the signing secret."
+      },
+      "WebhookCompany": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "MSPortal's company id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Company name. Sent by default."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the company is active. Sent by default."
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true,
+            "description": "Primary email domain. Sent by default."
+          },
+          "website": {
+            "type": "string",
+            "nullable": true,
+            "description": "Website. Sent by default."
+          },
+          "industry": {
+            "type": "string",
+            "nullable": true,
+            "description": "Industry. Sent by default."
+          },
+          "companySize": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of employees. Sent by default."
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account number. Sent by default."
+          },
+          "entityType": {
+            "type": "string",
+            "nullable": true,
+            "description": "The PSA's company type (Customer…). Sent by default."
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The PSA's company type names. Sent by default."
+          },
+          "territory": {
+            "type": "string",
+            "nullable": true,
+            "description": "Territory. Sent by default."
+          },
+          "market": {
+            "type": "string",
+            "nullable": true,
+            "description": "Market. Sent by default."
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Time zone (IANA name). Sent by default."
+          },
+          "parentCompany": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Parent company: name, and its id when it is linked. Sent by default."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Main phone number. Sent by default."
+          },
+          "address": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "street": {
+                "type": "string",
+                "nullable": true
+              },
+              "street2": {
+                "type": "string",
+                "nullable": true
+              },
+              "city": {
+                "type": "string",
+                "nullable": true
+              },
+              "state": {
+                "type": "string",
+                "nullable": true
+              },
+              "postalCode": {
+                "type": "string",
+                "nullable": true
+              },
+              "country": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "street",
+              "street2",
+              "city",
+              "state",
+              "postalCode",
+              "country"
+            ],
+            "description": "Street, city, state, postal code and country. Sent by default."
+          },
+          "primaryContact": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "name",
+              "email"
+            ],
+            "description": "Primary contact: name and email. Sent by default."
+          },
+          "teamMembers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "email": {
+                  "type": "string"
+                },
+                "avatarUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "status": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "userType": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "role": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "roleDescription": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "canManageChildCompanies": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "assignedAt": {
+                  "type": "string",
+                  "nullable": true,
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "name",
+                "email",
+                "avatarUrl",
+                "status",
+                "userType",
+                "role",
+                "roleDescription",
+                "canManageChildCompanies",
+                "assignedAt"
+              ]
+            },
+            "description": "The MSP's team assigned to the company (vCIO, TAM…) with their roles. Sent by default."
+          },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Company custom fields, label to value. Empty string: set up but blank. Sent by default."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the company was added. Sent by default."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it last changed. Sent by default."
+          },
+          "portalUrl": {
+            "type": "string",
+            "description": "Opens the company in MSPortal. Sent by default."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
+      },
+      "WebhookCsatResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "MSPortal's rating id."
+          },
+          "rating": {
+            "type": "integer",
+            "description": "The rating given. Sent by default."
+          },
+          "scale": {
+            "type": "integer",
+            "description": "Highest rating on its scale (3, 5 or 10). Sent by default."
+          },
+          "normalizedScore": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The rating on a 0-100 scale. Sent by default."
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the client wrote. Sent by default."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "halo",
+              "autotask",
+              "simplesat",
+              "crewhu",
+              "smileback",
+              "teamgps",
+              "native"
+            ],
+            "description": "native, halo, autotask, simplesat… Sent by default."
+          },
+          "sourceResponseId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The rating's id in its source. Sent by default."
+          },
+          "submittedAt": {
+            "type": "string",
+            "description": "When it was submitted. Sent by default."
+          },
+          "company": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "The client company: id and name."
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "externalId": {
+                "type": "string",
+                "nullable": true,
+                "description": "The PSA contact id, when the rating recorded one"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "externalId",
+              "name",
+              "email"
+            ],
+            "description": "Who rated: name, email and PSA id. Sent by default."
+          },
+          "technician": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "userId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid",
+                "description": "Portal user id, when the technician has an account"
+              },
+              "externalId": {
+                "type": "string",
+                "nullable": true,
+                "description": "The technician's PSA member id"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "userId",
+              "externalId",
+              "name",
+              "email"
+            ],
+            "description": "The rated technician: name, email, PSA and MSPortal ids. Sent by default."
+          },
+          "ticket": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true,
+                "description": "Cached ticket id: GET /tickets/{id}?byInternalId=true&integrationId={integrationId}"
+              },
+              "integrationId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "externalId": {
+                "type": "string",
+                "nullable": true,
+                "description": "The ticket's id in the PSA"
+              },
+              "number": {
+                "type": "string",
+                "nullable": true,
+                "description": "Ticket number"
+              },
+              "provider": {
+                "type": "string",
+                "nullable": true
+              },
+              "summary": {
+                "type": "string",
+                "nullable": true
+              },
+              "closedAt": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "integrationId",
+              "externalId",
+              "number",
+              "provider",
+              "summary",
+              "closedAt"
+            ],
+            "description": "The rated ticket: number, summary, closed date, PSA and MSPortal ids. Sent by default."
+          }
+        },
+        "required": [
+          "id",
+          "company"
+        ],
+        "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
+      },
+      "WebhookDeletedCompany": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "MSPortal's company id."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Company name. Sent by default."
+          },
+          "isActive": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether it was active. Sent by default."
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true,
+            "description": "Primary email domain. Sent by default."
+          },
+          "website": {
+            "type": "string",
+            "nullable": true,
+            "description": "Website. Sent by default."
+          },
+          "industry": {
+            "type": "string",
+            "nullable": true,
+            "description": "Industry. Sent by default."
+          },
+          "companySize": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of employees. Sent by default."
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account number. Sent by default."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Main phone number. Sent by default."
+          },
+          "createdAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When the company was added. Sent by default."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
+      },
+      "WebhookTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "MSPortal's ticket id."
+          },
+          "ticketNumber": {
+            "type": "string",
+            "description": "The ticket number in the PSA. Sent by default."
+          },
+          "title": {
+            "type": "string",
+            "description": "Ticket title. Sent by default."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Ticket description (HTML removed). Sent by default."
+          },
+          "resolution": {
+            "type": "string",
+            "nullable": true,
+            "description": "Autotask resolution text. Sent by default."
+          },
+          "status": {
+            "type": "string",
+            "nullable": true,
+            "description": "Status name. Sent by default."
+          },
+          "isClosed": {
+            "type": "boolean",
+            "description": "Whether the status is a closed status. Sent by default."
+          },
+          "priority": {
+            "type": "string",
+            "nullable": true,
+            "description": "Priority name. Sent by default."
+          },
+          "escalationStatus": {
+            "type": "string",
+            "nullable": true,
+            "description": "Escalation or SLA status name. Sent by default."
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true,
+            "description": "MSPortal's id of the ticket's company."
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The ticket's company. Sent by default."
+          },
+          "contactName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who the ticket is for. Sent by default."
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true,
+            "description": "The contact's email address. Sent by default."
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true,
+            "description": "The contact's phone number. Sent by default."
+          },
+          "reportedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who reported the ticket. Sent by default."
+          },
+          "enteredBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who entered the ticket in the PSA. Sent by default."
+          },
+          "assignedTo": {
+            "type": "string",
+            "nullable": true,
+            "description": "The assigned technician. Sent by default."
+          },
+          "boardName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Board or queue name. Sent by default."
+          },
+          "typeName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Ticket type. Sent by default."
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Category. Sent by default."
+          },
+          "issueTypeName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Issue type. Sent by default."
+          },
+          "subIssueTypeName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sub-issue type. Sent by default."
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "How the ticket came in (email, phone…). Sent by default."
+          },
+          "hoursBudgeted": {
+            "type": "number",
+            "nullable": true,
+            "description": "Budgeted hours. Sent by default."
+          },
+          "hoursActual": {
+            "type": "number",
+            "nullable": true,
+            "description": "Hours worked. Sent by default."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the ticket was opened. Sent by default."
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When the PSA last changed it. Sent by default."
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When it is due. Sent by default."
+          },
+          "closedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When it closed. Sent by default."
+          },
+          "daysOpen": {
+            "type": "number",
+            "nullable": true,
+            "description": "Days the ticket has been open. Sent by default."
+          },
+          "provider": {
+            "type": "string",
+            "description": "The PSA (connectwise, autotask, halo…). Sent by default."
+          },
+          "externalId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The ticket's id in the PSA. Sent by default."
+          },
+          "companyExternalId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The company's id in the PSA. Sent by default."
+          },
+          "psaUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Opens the ticket in the PSA. Sent by default."
+          },
+          "portalUrl": {
+            "type": "string",
+            "description": "Opens the ticket in MSPortal. Sent by default."
+          },
+          "reference": {
+            "type": "object",
+            "properties": {
+              "ticketId": {
+                "type": "string"
+              },
+              "byInternalId": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "integrationId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "ticketId",
+              "byInternalId"
+            ],
+            "description": "Pass to the MSPortal API's ticket reads to fetch this ticket. Sent by default.",
+            "example": {
+              "ticketId": "42",
+              "byInternalId": true,
+              "integrationId": "33333333-3333-4333-8333-333333333333"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "companyId"
+        ],
+        "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
       }
     },
     "parameters": {}
@@ -83177,6 +84802,907 @@
           },
           "404": {
             "description": "Planner item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/webhooks": {
+      "get": {
+        "summary": "List webhook endpoints",
+        "description": "The account's webhook endpoints with their health. limit is the most an account can have (10). Signing secrets are never returned. Requires `webhooks.read` and the linked user's read_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Webhook endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebhookEndpoint"
+                      }
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.read), the linked user lacks read_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create webhook endpoint",
+        "description": "Create an endpoint that receives the chosen events as signed POST requests (body: OutboundWebhookEvent). The response carries the signing secret this once. The endpoint acts as the linked user, its owner. Requires `webhooks.write` and the linked user's write_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWebhookEndpointRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Endpoint created, with its signing secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WebhookEndpointWithSecret"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.write), the linked user lacks write_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account already has 10 endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/webhooks/{id}": {
+      "get": {
+        "summary": "Get webhook endpoint",
+        "description": "One endpoint with its health; never its signing secret. Requires `webhooks.read` and the linked user's read_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Webhook endpoint ID"
+            },
+            "required": true,
+            "description": "Webhook endpoint ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Webhook endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WebhookEndpoint"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.read), the linked user lacks read_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook endpoint not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update webhook endpoint",
+        "description": "Change the URL, events, description, company filter or alert recipients, or pause (status paused) and resume (status enabled) the endpoint. Requires `webhooks.write` and the linked user's write_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Webhook endpoint ID"
+            },
+            "required": true,
+            "description": "Webhook endpoint ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWebhookEndpointRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WebhookEndpoint"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.write), the linked user lacks write_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook endpoint not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The endpoint's events changed while this edit was being made; load it again and retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete webhook endpoint",
+        "description": "Delete the endpoint and its delivery history; nothing more is sent to it. Requires `webhooks.delete` and the linked user's manage_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Webhook endpoint ID"
+            },
+            "required": true,
+            "description": "Webhook endpoint ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Endpoint deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "deleted"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.delete), the linked user lacks manage_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook endpoint not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/webhooks/{id}/deliveries": {
+      "get": {
+        "summary": "List webhook deliveries",
+        "description": "The endpoint's deliveries, newest first: event, status, attempts, last HTTP status and error. Bodies are on GET /webhooks/deliveries/{deliveryId}. Requires `webhooks.read` and the linked user's read_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Webhook endpoint ID"
+            },
+            "required": true,
+            "description": "Webhook endpoint ID",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Delivery statuses, comma-separated or repeated: pending, retrying, delivered, failed, skipped"
+            },
+            "required": false,
+            "description": "Delivery statuses, comma-separated or repeated: pending, retrying, delivered, failed, skipped",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Event types, comma-separated or repeated (for example ticket.updated)"
+            },
+            "required": false,
+            "description": "Event types, comma-separated or repeated (for example ticket.updated)",
+            "name": "eventType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Created at or after: ISO 8601 timestamp, or YYYY-MM-DD for the start of that UTC day"
+            },
+            "required": false,
+            "description": "Created at or after: ISO 8601 timestamp, or YYYY-MM-DD for the start of that UTC day",
+            "name": "dateFrom",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Created at or before: ISO 8601 timestamp, or YYYY-MM-DD for the end of that UTC day"
+            },
+            "required": false,
+            "description": "Created at or before: ISO 8601 timestamp, or YYYY-MM-DD for the end of that UTC day",
+            "name": "dateTo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "description": "Page number"
+            },
+            "required": false,
+            "description": "Page number",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Items per page"
+            },
+            "required": false,
+            "description": "Items per page",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Webhook deliveries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebhookDelivery"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.read), the linked user lacks read_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook endpoint not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/webhooks/deliveries/{deliveryId}": {
+      "get": {
+        "summary": "Get webhook delivery",
+        "description": "One delivery with the JSON body sent and the start of the receiver's answer to its last failed attempt. Both are null after 30 days, or withheld (bodyWithheld) unless the caller can still read the event and its record. Requires `webhooks.read` and the linked user's read_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Webhook delivery ID"
+            },
+            "required": true,
+            "description": "Webhook delivery ID",
+            "name": "deliveryId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Webhook delivery",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WebhookDeliveryDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.read), the linked user lacks read_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook delivery not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/webhooks/{id}/rotate-secret": {
+      "post": {
+        "summary": "Rotate webhook signing secret",
+        "description": "A new signing secret, returned this once. The old one keeps signing deliveries, as a second signature, until previousSecretExpiresAt (24 hours on), so the receiver can switch over. Requires `webhooks.write` and the linked user's write_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Webhook endpoint ID"
+            },
+            "required": true,
+            "description": "Webhook endpoint ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "secret": {
+                          "type": "string"
+                        },
+                        "previousSecretExpiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "secret",
+                        "previousSecretExpiresAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.write), the linked user lacks write_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook endpoint not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/webhooks/{id}/send": {
+      "post": {
+        "summary": "Send test event or resend deliveries",
+        "description": "Queue a webhook.test event (mode test), one delivery again (mode resend) or every failed delivery since a time (mode resend_failed). Returns 202 with the new delivery ids; follow their outcome on the deliveries list. Requires `webhooks.write` and the linked user's write_settings_webhooks permission; staff only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Webhook endpoint ID"
+            },
+            "required": true,
+            "description": "Webhook endpoint ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendWebhookRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Deliveries queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "deliveryIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        }
+                      },
+                      "required": [
+                        "deliveryIds"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (webhooks.write), the linked user lacks write_settings_webhooks, is a client (company) user, or webhooks are not enabled for the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook endpoint not found, or (mode resend) webhook delivery not found: the delivery does not exist or belongs to another endpoint",
             "content": {
               "application/json": {
                 "schema": {
