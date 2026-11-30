@@ -19,14 +19,14 @@ Use **Webhooks**, on the **Developer Access** tab of **Settings > Integrations**
   <Step title="Open Webhooks">
     Go to **Settings > Integrations**, open the **Developer Access** tab and select **Manage Webhooks** on the **Webhooks** card. Then select **Add endpoint**.
   </Step>
-  <Step title="Enter the URL and choose events">
-    Enter the **Endpoint URL** and an optional **Description**. Under **Events**, tick what to send. Events your role cannot read are not offered.
+  <Step title="Enter the URL and choose companies">
+    Enter the **Endpoint URL** and an optional **Description**. Under **Companies**, leave **All companies**, or choose **Specific companies** to send only events about them.
   </Step>
-  <Step title="Choose the fields each event sends">
-    Under **Payload fields**, each chosen event starts with all of its fields. To send less, open an event and untick what your system does not need, or select **Only required** and tick what it does; **Select all** puts every field back. The record's ID and its company are always sent.
+  <Step title="Choose events and the fields each sends">
+    Under **Events**, choose what to send from the list. Events your role cannot read are not offered. Under **Payload fields**, each chosen event starts with all of its fields. To send less, open an event and untick what your system does not need, or select **Only required** and tick what it does; **Select all** puts every field back. The record's ID and its company are always sent.
   </Step>
-  <Step title="Choose companies and alert recipients">
-    Leave **All companies**, or choose **Specific companies** to send only events about them. **Alert recipients** are emailed when deliveries keep failing; leave it empty to alert the owner.
+  <Step title="Choose a secret header and alert recipients">
+    If your receiving tool can only compare a header value and cannot check a signature, such as Power Automate, Rewst or n8n, enter a **Secret header** name, such as `x-msportal-secret`: every request then also carries the signing secret in that header. **Alert recipients** are emailed when deliveries keep failing; leave it empty to alert the owner.
   </Step>
   <Step title="Copy the signing secret">
     Select **Add endpoint**. MSPortal shows the endpoint's **signing secret**. Store it where your receiving system can read it, and use it to [verify every request](#verify-a-request). Anyone with read access can reveal it again later from the endpoint's menu.
@@ -81,6 +81,7 @@ The headers follow the [Standard Webhooks](https://www.standardwebhooks.com) spe
 | `webhook-timestamp` | When this attempt was sent, in Unix seconds |
 | `webhook-signature` | `v1,` followed by the signature. During a [secret rotation](#rotate-the-signing-secret) it holds two, separated by a space |
 | `X-MSPortal-Event` | The event type |
+| Your **Secret header**, if the endpoint has one | The signing secret, as is. Check it only if your tool cannot verify `webhook-signature`: anyone who sees a request's headers sees the secret. |
 
 Events can arrive out of order. Compare the object's `updatedAt` before you overwrite newer data.
 
@@ -156,13 +157,13 @@ The **Deliveries** tab lists every request for 90 days: its event, status, the r
 From an endpoint's menu:
 
 - **Pause** stops sending; events that happen while it is paused are not sent later. **Resume** starts again.
-- **Edit** changes the URL, events, companies, description or alert recipients. Changing the URL, events or companies makes you the owner; deliveries still waiting are then built with your access. An event you cannot read can be removed, not added.
+- **Edit** changes the URL, events, companies, description, secret header or alert recipients. Changing the URL, events or companies makes you the owner; deliveries still waiting are then built with your access. An event you cannot read can be removed, not added.
 - **Delete** removes the endpoint and its signing secret.
 
 ## Rotate the signing secret
 
-Select **Rotate secret** to get a new secret. For the next 24 hours, every request carries two signatures, one per secret, so your receiver keeps working while you replace the old one.
+Select **Rotate secret** to get a new secret. For the next 24 hours, every request carries two signatures, one per secret, so your receiver keeps working while you replace the old one. A **Secret header** carries the new secret from the next request on, so update a header check right away.
 
 ## Manage webhooks with the API or MCP
 
-Endpoints can also be managed through the [public API](/api-reference) (`/webhooks`, with the `webhooks.read`, `webhooks.write` and `webhooks.delete` scopes) and the [MCP server](/user-guides/mcp-server/index). Both take `fields`, the payload fields by event type, such as `{"ticket.updated": ["title", "status", "assignedTo"]}`; an event left out sends all of its fields, and on an edit `null` puts an event back on them. An API key or MCP connection can only subscribe an endpoint to events whose read scope it also holds, such as `tickets.read` for ticket events. CSAT events need `tickets.read` as well as `surveys.read`, because their payload includes the rated ticket. A change to an endpoint's URL or companies is refused if someone changed its events at the same moment; load it again and retry.
+Endpoints can also be managed through the [public API](/api-reference) (`/webhooks`, with the `webhooks.read`, `webhooks.write` and `webhooks.delete` scopes) and the [MCP server](/user-guides/mcp-server/index). Both take `fields`, the payload fields by event type, such as `{"ticket.updated": ["title", "status", "assignedTo"]}`; an event left out sends all of its fields, and on an edit `null` puts an event back on them. `secretHeader` names the secret header; on an edit, `null` removes it. An API key or MCP connection can only subscribe an endpoint to events whose read scope it also holds, such as `tickets.read` for ticket events. CSAT events need `tickets.read` as well as `surveys.read`, because their payload includes the rated ticket. A change to an endpoint's URL or companies is refused if someone changed its events at the same moment; load it again and retry.
