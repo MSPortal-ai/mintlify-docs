@@ -23,7 +23,7 @@ Use **Webhooks**, on the **Developer Access** tab of **Settings > Integrations**
     Enter the **Endpoint URL** and an optional **Description**. Under **Events**, tick what to send. Events your role cannot read are not offered.
   </Step>
   <Step title="Choose the fields each event sends">
-    Under **Payload fields**, each chosen event starts with all of its fields. To send less, open an event and untick what your system does not need, or select **Only required** and tick what it does. The record's ID and its company are always sent. **Use defaults** puts the event back on every field.
+    Under **Payload fields**, each chosen event starts with all of its fields. To send less, open an event and untick what your system does not need, or select **Only required** and tick what it does; **Select all** puts every field back. The record's ID and its company are always sent.
   </Step>
   <Step title="Choose companies and alert recipients">
     Leave **All companies**, or choose **Specific companies** to send only events about them. **Alert recipients** are emailed when deliveries keep failing; leave it empty to alert the owner.
@@ -42,15 +42,15 @@ Use **Webhooks**, on the **Developer Access** tab of **Settings > Integrations**
 | --- | --- | --- |
 | `csat.response.created` | A client rates a ticket, in MSPortal or in a connected CSAT tool | The rating: score, scale, comment, company, contact, technician and the rated ticket, as [List CSAT responses](/api-reference) returns it |
 | `ticket.created` | A ticket is opened in the connected PSA | The ticket |
-| `ticket.updated` | A ticket's status, priority, escalation, assignee, contact, board, title, company, type, category, issue type or due date changes, including when it closes | The ticket |
+| `ticket.updated` | A ticket's status, priority, escalation, assignee, contact, board, title, company, type, category, issue type, sub-issue type or due date changes, including when it closes | The ticket |
 | `company.created` | A company is added | The company |
 | `company.updated` | A company's name, active state, domain, website, industry, size, account number, phone, address, primary contact, parent company, territory, market or time zone changes | The company |
 | `company.deleted` | A company is removed | What the company held when it was removed: name, active state, domain, website, industry, size, account number and phone |
 | `webhook.test` | You select **Send test event** | `{ "message", "endpointId" }` |
 
-Payloads carry names and values, not just IDs. A ticket includes its number, title, description, status, priority, escalation status, company, contact name, email and phone, who reported and entered it, the assigned technician, board, type, category, issue and sub-issue type, source, hours, dates (created, updated, due, closed) and links to the ticket in your PSA (`psaUrl`) and in MSPortal (`portalUrl`). A company includes its address, phone, primary contact, account number, PSA type, territory, market, time zone, parent company, custom fields and the team assigned to it, such as its vCIO. The [API reference](/api-reference) lists every field of each event; the **Payload fields** section of an endpoint chooses which it sends.
+Payloads carry names and values, not just IDs. A ticket includes its number, title, description, status, priority, escalation status, company, contact name, email and phone, who reported and entered it, the assigned technician, board, type, category, issue and sub-issue type, source, hours, dates (created, updated, due, closed) and links to the ticket in your PSA (`psaUrl`; for Autotask it opens through MSPortal, which needs Integrations read access) and in MSPortal (`portalUrl`). A company includes its address, phone, primary contact, account number, PSA type, territory, market, time zone, parent company, custom fields and the team assigned to it, such as its vCIO. The [API reference](/api-reference) lists every field of each event; the **Payload fields** section of an endpoint chooses which it sends.
 
-Events about the demo company are never sent. Several changes to the same record within about a minute are sent as one `updated` event, with every changed field in `changedFields`, and what each held before in `previousValues` (for the fields the endpoint receives; a ticket's previous company is never included). Ratings submitted more than seven days ago and tickets opened more than a day ago, such as the history an integration imports when it first connects, are not sent as new.
+Events about the demo company are never sent. Several changes to the same record within about a minute are sent as one `updated` event, with every changed field in `changedFields`, and what each held before in `previousValues` (for the fields the endpoint receives). A ticket that moved to another company sends no `previousValues`, because its earlier values belong to the other company. Ratings submitted more than seven days ago and tickets opened more than a day ago, such as the history an integration imports when it first connects, are not sent as new.
 
 ## What a request looks like
 
