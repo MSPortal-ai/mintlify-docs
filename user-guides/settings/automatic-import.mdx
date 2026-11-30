@@ -130,7 +130,7 @@ The group list shows how many companies have each group, for example **2 compani
 
 **Disable rules**, in the same **Microsoft 365** row, lists everything that turns a client user off.
 
-- **Sign-in blocked in Microsoft 365** is built in and marked **Always on**. A client user whose Microsoft 365 accounts are all blocked is disabled, and comes back when one is unblocked. See [Microsoft 365 users](/user-guides/microsoft-365/users).
+- **Sign-in blocked in Microsoft 365** is built in and marked **Always on**. A client user whose Microsoft 365 accounts are all blocked is disabled, and comes back when one is unblocked. This also covers people your PSA imported, and it runs even while the **Microsoft 365** switch is off. See [Microsoft 365 users](/user-guides/microsoft-365/users).
 - **Add rule** creates your own disable rule. It disables, and signs out, each Company user whose Microsoft 365 accounts all match. They are turned back on when they stop matching, or when you pause or delete the rule. If you turn someone back on yourself, the rule leaves them alone until they stop matching and match again. People come back with the status they had before, so an invited person stays invited.
 
 When a mailbox is converted to a shared mailbox, Microsoft 365 keeps the account enabled, so MSPortal cannot treat it as disabled. The licenses are usually removed, though. To disable those people, add a disable rule with **License** **has none**, and add **User type** **equals** **Member** so guests are left alone. Click **Preview matches** first: a portal user is disabled only when all of their Microsoft 365 accounts match.
@@ -181,7 +181,7 @@ Each ConnectWise, Autotask and Halo PSA connection has its own row under **Clien
 
 - **Changing a role rule updates existing users.** Users already imported from that connection move to the role their contact type now maps to.
 - **Removing a rule asks first.** The confirmation says what happens to the contacts the rule covered: they get the role of the next rule that matches, their company's default import role, or **Role for everyone else**. With none of these, they keep the role they have. Roles set by hand stay.
-- **Disable rules:** **Contact deactivated or deleted** is built in and marked **Always on**. A client user whose last active contact in the PSA goes away is disabled and signed out.
+- **Disable rules:** **Contact deactivated or deleted** is built in and marked **Always on**. A client user whose last active contact in the PSA goes away is disabled and signed out, unless they still have an enabled Microsoft 365 account. See [Use Microsoft 365 and your PSA together](#use-microsoft-365-and-your-psa-together).
 - **Users must be syncing.** When the connection is not syncing users, or its API key cannot read contacts, the row's summary reads **Not importing** and the row says why. Turn on **Sync Users** under **Choose data** on the connection's page. You can still turn the import off here.
 - **Changing who gets a role checks every role.** Reordering, adding or removing a rule, changing the default role and turning the import on can all hand a role to new people, so each of those saves needs you to be able to give every role in the list.
 - **The PSA's own page links here.** On the connection's **Choose data** task, **Contact Auto-Import** shows **On** or **Off** and the link **Set up in Automatic Import**.
@@ -191,6 +191,51 @@ Each ConnectWise, Autotask and Halo PSA connection has its own row under **Clien
 </Tip>
 
 Syncro and NinjaOne contacts are not imported automatically. Import them with [Import users](/user-guides/integrations/import-users).
+
+## Use Microsoft 365 and your PSA together
+
+If your clients are in both your PSA and Microsoft 365, turn on both sources. Each person still gets one portal user, matched by email. Your PSA decides roles for the people it knows. Microsoft 365 adds the people your PSA doesn't have, so they can still sign in.
+
+### Recommended setup
+
+<Steps>
+  <Step title="Set up your PSA's contact import">
+    Open your PSA's row under **Client users**. Choose **Role for everyone else**, add the role rules you need, and turn the switch on, as in [Import client users from PSA contacts](#import-client-users-from-psa-contacts).
+  </Step>
+  <Step title="Add one Microsoft 365 import rule for everyone else">
+    Open **Microsoft 365** and add an import rule with **License** **has any** and your Company role with the least access. Leave **Disable users who stop matching** off, so this rule only adds people. See [Import client users from Microsoft 365](#import-client-users-from-microsoft-365).
+  </Step>
+  <Step title="Check which client tenants are connected">
+    Click **Choose which Microsoft tenants import** to see which clients have Microsoft 365 connected. Only those clients get the Microsoft 365 imports and the Microsoft 365 disable described below.
+  </Step>
+</Steps>
+
+### Who gets imported, and with which role
+
+| Person | What happens |
+| --- | --- |
+| In your PSA and in Microsoft 365 | One portal user, created by whichever source runs first. The other source links to it by email. |
+| Only in your PSA | Your PSA's contact import creates them, with the role from its rules. |
+| Only in Microsoft 365 | The Microsoft 365 import rule creates them, with that rule's role. |
+
+- **A Microsoft 365 import rule never changes an existing user's role.** People your PSA imported keep their PSA role.
+- **A PSA role rule wins.** If Microsoft 365 imported someone first and they later match a role rule in your PSA, they move to that rule's role.
+- **Role for everyone else never changes an existing role.** It applies only to the people your PSA creates.
+- **A role you set by hand stays.** Neither source changes it.
+
+### Who gets disabled
+
+Each built-in disable still runs, so you don't have to add a disable rule for this:
+
+| Situation | Result |
+| --- | --- |
+| Sign-in blocked in Microsoft 365 | The person is disabled and signed out, even if their PSA contact is still active, because Microsoft 365 decides. They come back when the account is unblocked. |
+| Contact deactivated or deleted in your PSA | The person is disabled only if no other active account is linked to them. An enabled Microsoft 365 account, or another active contact, keeps them on. Block them in Microsoft 365 to turn them off. |
+| Client without Microsoft 365 connected | Deactivating the contact in your PSA is what disables them. |
+
+<Note>
+The Microsoft 365 disable runs even when the **Microsoft 365** switch is off. That switch only pauses import rules: Microsoft 365 keeps syncing, matching people by email and disabling blocked accounts.
+</Note>
 
 ## Import your own staff
 
@@ -358,6 +403,12 @@ Use the switch on a rule's row to pause or resume it. It saves right away. The *
 ## Frequently asked questions
 
 <AccordionGroup>
+  <Accordion title="Should I turn on Microsoft 365 and my PSA, or just one?">
+    Both. Your PSA imports its contacts with the roles you map, and Microsoft 365 adds the people your PSA doesn't have. Nobody is imported twice. See [Use Microsoft 365 and your PSA together](#use-microsoft-365-and-your-psa-together).
+  </Accordion>
+  <Accordion title="If I import from my PSA, does blocking someone in Microsoft 365 still disable them?">
+    Yes. Once their client's Microsoft 365 tenant is connected, blocking their sign-in disables them and signs them out, wherever they were imported from, even with the **Microsoft 365** switch off.
+  </Accordion>
   <Accordion title="Does an import rule invite the people it creates?">
     No. Imported users get no email. Each person is linked when they first sign in. Send invitations from **Users** or **Company Users** when you are ready.
   </Accordion>
