@@ -36238,21 +36238,7 @@
             "type": "object",
             "properties": {
               "object": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "name": {
-                    "type": "string",
-                    "nullable": true
-                  }
-                },
-                "required": [
-                  "id",
-                  "name"
-                ]
+                "$ref": "#/components/schemas/WebhookDeletedCompany"
               }
             },
             "required": [
@@ -36268,7 +36254,7 @@
           "apiVersion",
           "data"
         ],
-        "description": "A company was removed; object carries its id and name only."
+        "description": "A company was removed; object is what it held when it was deleted."
       },
       "CompanyWebhookEvent": {
         "type": "object",
@@ -36311,6 +36297,17 @@
                   "type": "string"
                 },
                 "description": "On *.updated: the fields that changed"
+              },
+              "previousValues": {
+                "type": "object",
+                "additionalProperties": {
+                  "nullable": true
+                },
+                "description": "On *.updated: what each changed field held before, for the fields the endpoint receives (never a ticket's previous company)",
+                "example": {
+                  "status": "In Progress",
+                  "isClosed": false
+                }
               }
             },
             "required": [
@@ -36326,7 +36323,7 @@
           "apiVersion",
           "data"
         ],
-        "description": "object is the company as GET /api/public/v1/companies/{id} returns it."
+        "description": "object is the company as GET /api/public/v1/companies/{id} returns it, plus its address, phone, primary contact, account number, classification, parent company, custom fields and assigned team, narrowed to the endpoint's fields."
       },
       "CreateWebhookEndpointRequest": {
         "type": "object",
@@ -36366,7 +36363,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "maxItems": 1000,
+            "maxItems": 500,
             "description": "Only events about these companies; null, empty or omitted for every company"
           },
           "alertEmails": {
@@ -36378,6 +36375,27 @@
             },
             "maxItems": 10,
             "description": "Told when deliveries keep failing; omitted for the endpoint's owner"
+          },
+          "fields": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100
+            },
+            "description": "Payload fields by event type, each a list of field names; an event left out sends its default fields. The record's id and company are always sent. csat.response.created: id (always), rating, scale, normalizedScore, comment, source, sourceResponseId, submittedAt, company (always), contact, technician, ticket. ticket.*: id (always), ticketNumber, title, description, resolution, status, isClosed, priority, escalationStatus, companyId (always), companyName, contactName, contactEmail, contactPhone, reportedBy, enteredBy, assignedTo, boardName, typeName, categoryName, issueTypeName, subIssueTypeName, source, hoursBudgeted, hoursActual, createdAt, updatedAt, dueDate, closedAt, daysOpen, provider, externalId, companyExternalId, psaUrl, portalUrl, reference. company.created/updated: id (always), name, isActive, domain, website, industry, companySize, accountNumber, entityType, types, territory, market, timezone, parentCompany, phone, address, primaryContact, teamMembers, customFields, createdAt, updatedAt, portalUrl. company.deleted: id (always), name, isActive, domain, website, industry, companySize, accountNumber, phone, createdAt.",
+            "example": {
+              "ticket.updated": [
+                "ticketNumber",
+                "title",
+                "status",
+                "assignedTo"
+              ]
+            }
           }
         },
         "required": [
@@ -36418,7 +36436,7 @@
             "type": "object",
             "properties": {
               "object": {
-                "$ref": "#/components/schemas/CsatResponse"
+                "$ref": "#/components/schemas/WebhookCsatResponse"
               }
             },
             "required": [
@@ -36434,7 +36452,7 @@
           "apiVersion",
           "data"
         ],
-        "description": "A client rated a ticket. object is the item GET /api/public/v1/surveys/csat-responses returns."
+        "description": "A client rated a ticket. object is the item GET /api/public/v1/surveys/csat-responses returns, narrowed to the endpoint's fields."
       },
       "OutboundWebhookEvent": {
         "anyOf": [
@@ -36615,7 +36633,7 @@
             "type": "object",
             "properties": {
               "object": {
-                "$ref": "#/components/schemas/Ticket"
+                "$ref": "#/components/schemas/WebhookTicket"
               },
               "changedFields": {
                 "type": "array",
@@ -36623,6 +36641,17 @@
                   "type": "string"
                 },
                 "description": "On *.updated: the fields that changed"
+              },
+              "previousValues": {
+                "type": "object",
+                "additionalProperties": {
+                  "nullable": true
+                },
+                "description": "On *.updated: what each changed field held before, for the fields the endpoint receives (never a ticket's previous company)",
+                "example": {
+                  "status": "In Progress",
+                  "isClosed": false
+                }
               }
             },
             "required": [
@@ -36638,7 +36667,7 @@
           "apiVersion",
           "data"
         ],
-        "description": "object is the ticket as GET /api/public/v1/tickets/{id} returns it, without notes."
+        "description": "object is the ticket as GET /api/public/v1/tickets/{id} returns it (without notes), plus its contact phone, reporter, escalation status, sub-issue type, closed date and links, narrowed to the endpoint's fields."
       },
       "UpdateWebhookEndpointRequest": {
         "type": "object",
@@ -36677,7 +36706,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "maxItems": 1000,
+            "maxItems": 500,
             "description": "null or empty: every company"
           },
           "alertEmails": {
@@ -36695,10 +36724,31 @@
               "paused"
             ],
             "description": "paused stops deliveries until set back to enabled; enabled also turns back on an endpoint MSPortal disabled"
+          },
+          "fields": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100
+            },
+            "description": "Each event given gets those fields, or with null its defaults again; other events keep theirs. null puts every event back on its defaults. Field names as on create.",
+            "example": {
+              "ticket.updated": [
+                "ticketNumber",
+                "title",
+                "status",
+                "assignedTo"
+              ]
+            }
           }
         },
         "additionalProperties": false,
-        "description": "At least one field. Omitted fields stay as they are. Changing url, eventTypes or companyIds makes the caller the endpoint's owner.",
+        "description": "At least one field. Omitted fields stay as they are. Changing url, eventTypes, fields or companyIds makes the caller the endpoint's owner.",
         "minProperties": 1
       },
       "WebhookDelivery": {
@@ -36884,6 +36934,23 @@
               "type": "string"
             }
           },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The payload fields each event sends, by event type: the ones chosen for it, or its defaults"
+          },
+          "customizedFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Events whose fields were chosen; the others send their defaults (and any field added to those later)"
+          },
           "companyIds": {
             "type": "array",
             "nullable": true,
@@ -37022,6 +37089,8 @@
           "url",
           "description",
           "eventTypes",
+          "fields",
+          "customizedFields",
           "companyIds",
           "alertEmails",
           "status",
@@ -37060,50 +37129,677 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "MSPortal's company id."
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Company name. Sent by default."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the company is active. Sent by default."
           },
           "domain": {
             "type": "string",
-            "nullable": true
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "companySize": {
-            "type": "integer",
-            "nullable": true
-          },
-          "industry": {
-            "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Primary email domain. Sent by default."
           },
           "website": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Website. Sent by default."
+          },
+          "industry": {
+            "type": "string",
+            "nullable": true,
+            "description": "Industry. Sent by default."
+          },
+          "companySize": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of employees. Sent by default."
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account number. Sent by default."
+          },
+          "entityType": {
+            "type": "string",
+            "nullable": true,
+            "description": "The PSA's company type (Customer…). Sent by default."
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The PSA's company type names. Sent by default."
+          },
+          "territory": {
+            "type": "string",
+            "nullable": true,
+            "description": "Territory. Sent by default."
+          },
+          "market": {
+            "type": "string",
+            "nullable": true,
+            "description": "Market. Sent by default."
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Time zone (IANA name). Sent by default."
+          },
+          "parentCompany": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Parent company: id and name. Sent by default."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Main phone number. Sent by default."
+          },
+          "address": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "street": {
+                "type": "string",
+                "nullable": true
+              },
+              "city": {
+                "type": "string",
+                "nullable": true
+              },
+              "state": {
+                "type": "string",
+                "nullable": true
+              },
+              "postalCode": {
+                "type": "string",
+                "nullable": true
+              },
+              "country": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "street",
+              "city",
+              "state",
+              "postalCode",
+              "country"
+            ],
+            "description": "Street, city, state, postal code and country. Sent by default."
+          },
+          "primaryContact": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "name",
+              "email"
+            ],
+            "description": "Primary contact: name and email. Sent by default."
+          },
+          "teamMembers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "email": {
+                  "type": "string"
+                },
+                "avatarUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "status": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "userType": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "role": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "roleDescription": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "canManageChildCompanies": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "assignedAt": {
+                  "type": "string",
+                  "nullable": true,
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "name",
+                "email",
+                "avatarUrl",
+                "status",
+                "userType",
+                "role",
+                "roleDescription",
+                "canManageChildCompanies",
+                "assignedAt"
+              ]
+            },
+            "description": "The MSP's team assigned to the company (vCIO, TAM…) with their roles. Sent by default."
+          },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Company custom fields, label to value. Empty string: set up but blank. Sent by default."
           },
           "createdAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "When the company was added. Sent by default."
           },
           "updatedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "When it last changed. Sent by default."
+          },
+          "portalUrl": {
+            "type": "string",
+            "description": "Opens the company in MSPortal. Sent by default."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
+      },
+      "WebhookCsatResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "MSPortal's rating id."
+          },
+          "rating": {
+            "type": "integer",
+            "description": "The rating given. Sent by default."
+          },
+          "scale": {
+            "type": "integer",
+            "description": "Highest rating on its scale (3, 5 or 10). Sent by default."
+          },
+          "normalizedScore": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The rating on a 0-100 scale. Sent by default."
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the client wrote. Sent by default."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "halo",
+              "autotask",
+              "simplesat",
+              "crewhu",
+              "smileback",
+              "teamgps",
+              "native"
+            ],
+            "description": "native, halo, autotask, simplesat… Sent by default."
+          },
+          "sourceResponseId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The rating's id in its source. Sent by default."
+          },
+          "submittedAt": {
+            "type": "string",
+            "description": "When it was submitted. Sent by default."
+          },
+          "company": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "The client company: id and name."
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "externalId": {
+                "type": "string",
+                "nullable": true,
+                "description": "The PSA contact id, when the rating recorded one"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "externalId",
+              "name",
+              "email"
+            ],
+            "description": "Who rated: name, email and PSA id. Sent by default."
+          },
+          "technician": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "userId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid",
+                "description": "Portal user id, when the technician has an account"
+              },
+              "externalId": {
+                "type": "string",
+                "nullable": true,
+                "description": "The technician's PSA member id"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "userId",
+              "externalId",
+              "name",
+              "email"
+            ],
+            "description": "The rated technician: name, email, PSA and MSPortal ids. Sent by default."
+          },
+          "ticket": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true,
+                "description": "Cached ticket id: GET /tickets/{id}?byInternalId=true&integrationId={integrationId}"
+              },
+              "integrationId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "externalId": {
+                "type": "string",
+                "nullable": true,
+                "description": "The ticket's id in the PSA"
+              },
+              "number": {
+                "type": "string",
+                "nullable": true,
+                "description": "Ticket number"
+              },
+              "provider": {
+                "type": "string",
+                "nullable": true
+              },
+              "summary": {
+                "type": "string",
+                "nullable": true
+              },
+              "closedAt": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "integrationId",
+              "externalId",
+              "number",
+              "provider",
+              "summary",
+              "closedAt"
+            ],
+            "description": "The rated ticket: number, summary, closed date, PSA and MSPortal ids. Sent by default."
           }
         },
         "required": [
           "id",
-          "name",
-          "domain",
-          "isActive",
-          "companySize",
-          "industry",
-          "website",
-          "createdAt",
-          "updatedAt"
-        ]
+          "company"
+        ],
+        "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
+      },
+      "WebhookDeletedCompany": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "MSPortal's company id."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Company name. Sent by default."
+          },
+          "isActive": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether it was active. Sent by default."
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true,
+            "description": "Primary email domain. Sent by default."
+          },
+          "website": {
+            "type": "string",
+            "nullable": true,
+            "description": "Website. Sent by default."
+          },
+          "industry": {
+            "type": "string",
+            "nullable": true,
+            "description": "Industry. Sent by default."
+          },
+          "companySize": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of employees. Sent by default."
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "Account number. Sent by default."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Main phone number. Sent by default."
+          },
+          "createdAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When the company was added. Sent by default."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
+      },
+      "WebhookTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "MSPortal's ticket id."
+          },
+          "ticketNumber": {
+            "type": "string",
+            "description": "The ticket number in the PSA. Sent by default."
+          },
+          "title": {
+            "type": "string",
+            "description": "Ticket title. Sent by default."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Ticket description (HTML removed). Sent by default."
+          },
+          "resolution": {
+            "type": "string",
+            "nullable": true,
+            "description": "Autotask resolution text. Sent by default."
+          },
+          "status": {
+            "type": "string",
+            "nullable": true,
+            "description": "Status name. Sent by default."
+          },
+          "isClosed": {
+            "type": "boolean",
+            "description": "Whether the status is a closed status. Sent by default."
+          },
+          "priority": {
+            "type": "string",
+            "nullable": true,
+            "description": "Priority name. Sent by default."
+          },
+          "escalationStatus": {
+            "type": "string",
+            "nullable": true,
+            "description": "Escalation or SLA status name. Sent by default."
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true,
+            "description": "MSPortal's id of the ticket's company."
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The ticket's company. Sent by default."
+          },
+          "contactName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who the ticket is for. Sent by default."
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true,
+            "description": "The contact's email address. Sent by default."
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true,
+            "description": "The contact's phone number. Sent by default."
+          },
+          "reportedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who reported the ticket. Sent by default."
+          },
+          "enteredBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who entered the ticket in the PSA. Sent by default."
+          },
+          "assignedTo": {
+            "type": "string",
+            "nullable": true,
+            "description": "The assigned technician. Sent by default."
+          },
+          "boardName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Board or queue name. Sent by default."
+          },
+          "typeName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Ticket type. Sent by default."
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Category. Sent by default."
+          },
+          "issueTypeName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Issue type. Sent by default."
+          },
+          "subIssueTypeName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sub-issue type. Sent by default."
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "How the ticket came in (email, phone…). Sent by default."
+          },
+          "hoursBudgeted": {
+            "type": "number",
+            "nullable": true,
+            "description": "Budgeted hours. Sent by default."
+          },
+          "hoursActual": {
+            "type": "number",
+            "nullable": true,
+            "description": "Hours worked. Sent by default."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the ticket was opened. Sent by default."
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When the PSA last changed it. Sent by default."
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When it is due. Sent by default."
+          },
+          "closedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When it closed. Sent by default."
+          },
+          "daysOpen": {
+            "type": "number",
+            "nullable": true,
+            "description": "Days the ticket has been open. Sent by default."
+          },
+          "provider": {
+            "type": "string",
+            "description": "The PSA (connectwise, autotask, halo…). Sent by default."
+          },
+          "externalId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The ticket's id in the PSA. Sent by default."
+          },
+          "companyExternalId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The company's id in the PSA. Sent by default."
+          },
+          "psaUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Opens the ticket in the PSA. Sent by default."
+          },
+          "portalUrl": {
+            "type": "string",
+            "description": "Opens the ticket in MSPortal. Sent by default."
+          },
+          "reference": {
+            "type": "object",
+            "properties": {
+              "ticketId": {
+                "type": "string"
+              },
+              "byInternalId": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "integrationId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "ticketId",
+              "byInternalId"
+            ],
+            "description": "Pass to the MSPortal API's ticket reads to fetch this ticket. Sent by default.",
+            "example": {
+              "ticketId": "42",
+              "byInternalId": true,
+              "integrationId": "33333333-3333-4333-8333-333333333333"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "companyId"
+        ],
+        "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
       }
     },
     "parameters": {}

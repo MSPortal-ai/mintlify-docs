@@ -10,7 +10,7 @@ Use **Webhooks**, on the **Developer Access** tab of **Settings > Integrations**
 
 - You need read access to **Webhooks** settings to see the page, its delivery log and an endpoint's signing secret. Adding, editing, pausing, testing, resending and rotating secrets needs write access. Deleting an endpoint needs manage access.
 - Each MSP can have up to **10 endpoints**.
-- An endpoint acts as the person who created it, its **owner**, the same way an API key acts as its user. It only receives events and fields its owner could read through the [public API](/api-reference): a CSAT response needs **CSAT** access, ticket events need **Tickets** read access and a connected PSA, company events need **Companies** settings read access. If the owner loses that access, those events are skipped. If the owner can no longer sign in, the endpoint pauses and its alert recipients are emailed; whoever resumes it becomes its owner. Whoever changes an endpoint's URL, events or companies also becomes its owner, so they need access to every event it keeps.
+- An endpoint acts as the person who created it, its **owner**, the same way an API key acts as its user. It only receives events and fields its owner could read through the [public API](/api-reference): a CSAT response needs **CSAT** access, ticket events need **Tickets** read access and a connected PSA, company events need **Companies** settings read access. If the owner loses that access, those events are skipped. If the owner can no longer sign in, the endpoint pauses and its alert recipients are emailed; whoever resumes it becomes its owner. Whoever changes an endpoint's URL, events, fields or companies also becomes its owner, so they need access to every event it keeps.
 - The receiving URL must start with `https://` and be reachable from the public internet. Private, internal and loopback addresses are refused, and redirects are not followed.
 
 ## Add an endpoint
@@ -21,6 +21,9 @@ Use **Webhooks**, on the **Developer Access** tab of **Settings > Integrations**
   </Step>
   <Step title="Enter the URL and choose events">
     Enter the **Endpoint URL** and an optional **Description**. Under **Events**, tick what to send. Events your role cannot read are not offered.
+  </Step>
+  <Step title="Choose the fields each event sends">
+    Under **Payload fields**, each chosen event starts with all of its fields. To send less, open an event and untick what your system does not need, or select **Only required** and tick what it does. The record's ID and its company are always sent. **Use defaults** puts the event back on every field.
   </Step>
   <Step title="Choose companies and alert recipients">
     Leave **All companies**, or choose **Specific companies** to send only events about them. **Alert recipients** are emailed when deliveries keep failing; leave it empty to alert the owner.
@@ -37,19 +40,21 @@ Use **Webhooks**, on the **Developer Access** tab of **Settings > Integrations**
 
 | Event | Sent when | `data.object` |
 | --- | --- | --- |
-| `csat.response.created` | A client rates a ticket, in MSPortal or in a connected CSAT tool | One item of [List CSAT responses](/api-reference) (`GET /surveys/csat-responses`) |
-| `ticket.created` | A ticket is opened in the connected PSA | The ticket, as [Get a ticket](/api-reference) returns it, without notes |
-| `ticket.updated` | A ticket's status, priority, assignee, board, title, company, type or due date changes, including when it closes | The ticket, without notes |
-| `company.created` | A company is added | The company, as [Get a company](/api-reference) returns it |
-| `company.updated` | A company's name, active state, domain, website, industry or size changes | The company |
-| `company.deleted` | A company is removed | `{ "id", "name" }` |
+| `csat.response.created` | A client rates a ticket, in MSPortal or in a connected CSAT tool | The rating: score, scale, comment, company, contact, technician and the rated ticket, as [List CSAT responses](/api-reference) returns it |
+| `ticket.created` | A ticket is opened in the connected PSA | The ticket |
+| `ticket.updated` | A ticket's status, priority, escalation, assignee, contact, board, title, company, type, category, issue type or due date changes, including when it closes | The ticket |
+| `company.created` | A company is added | The company |
+| `company.updated` | A company's name, active state, domain, website, industry, size, account number, phone, address, primary contact, parent company, territory, market or time zone changes | The company |
+| `company.deleted` | A company is removed | What the company held when it was removed: name, active state, domain, website, industry, size, account number and phone |
 | `webhook.test` | You select **Send test event** | `{ "message", "endpointId" }` |
 
-Events about the demo company are never sent. Several changes to the same record within about a minute are sent as one `updated` event, with every changed field in `changedFields`. Ratings submitted more than seven days ago and tickets opened more than a day ago, such as the history an integration imports when it first connects, are not sent as new.
+Payloads carry names and values, not just IDs. A ticket includes its number, title, description, status, priority, escalation status, company, contact name, email and phone, who reported and entered it, the assigned technician, board, type, category, issue and sub-issue type, source, hours, dates (created, updated, due, closed) and links to the ticket in your PSA (`psaUrl`) and in MSPortal (`portalUrl`). A company includes its address, phone, primary contact, account number, PSA type, territory, market, time zone, parent company, custom fields and the team assigned to it, such as its vCIO. The [API reference](/api-reference) lists every field of each event; the **Payload fields** section of an endpoint chooses which it sends.
+
+Events about the demo company are never sent. Several changes to the same record within about a minute are sent as one `updated` event, with every changed field in `changedFields`, and what each held before in `previousValues` (for the fields the endpoint receives; a ticket's previous company is never included). Ratings submitted more than seven days ago and tickets opened more than a day ago, such as the history an integration imports when it first connects, are not sent as new.
 
 ## What a request looks like
 
-To see what an endpoint receives, open its menu and select **Example payload**. For each event the endpoint subscribes to, it shows the exact headers and JSON body of a request, filled with made-up records, and a **Copy** button. The example is signed with the example secret shown beneath it, so you can test your signature check against it.
+To see what an endpoint receives, open its menu and select **Example payload**. For each event the endpoint subscribes to, it shows the exact headers and JSON body of a request, with the fields the endpoint sends, filled with made-up records, and a **Copy** button. The example is signed with the example secret shown beneath it, so you can test your signature check against it.
 
 Every event is a separate `POST` with a JSON body:
 
@@ -61,8 +66,9 @@ Every event is a separate `POST` with a JSON body:
   "tenantId": "9c4f5da0-0000-4000-8000-000000000000",
   "apiVersion": "2026-11-28",
   "data": {
-    "object": { "id": "12345", "title": "Printer offline", "status": "Closed", "isClosed": true },
-    "changedFields": ["isClosed", "status"]
+    "object": { "id": "12345", "title": "Printer offline", "status": "Closed", "isClosed": true, "companyId": "3f6a1c2e-8b4d-4e7a-9c15-2d8e6b0a4f11", "companyName": "Contoso Ltd" },
+    "changedFields": ["isClosed", "status"],
+    "previousValues": { "isClosed": false, "status": "In Progress" }
   }
 }
 ```
@@ -159,4 +165,4 @@ Select **Rotate secret** to get a new secret. For the next 24 hours, every reque
 
 ## Manage webhooks with the API or MCP
 
-Endpoints can also be managed through the [public API](/api-reference) (`/webhooks`, with the `webhooks.read`, `webhooks.write` and `webhooks.delete` scopes) and the [MCP server](/user-guides/mcp-server/index). An API key or MCP connection can only subscribe an endpoint to events whose read scope it also holds, such as `tickets.read` for ticket events. CSAT events need `tickets.read` as well as `surveys.read`, because their payload includes the rated ticket. A change to an endpoint's URL or companies is refused if someone changed its events at the same moment; load it again and retry.
+Endpoints can also be managed through the [public API](/api-reference) (`/webhooks`, with the `webhooks.read`, `webhooks.write` and `webhooks.delete` scopes) and the [MCP server](/user-guides/mcp-server/index). Both take `fields`, the payload fields by event type, such as `{"ticket.updated": ["title", "status", "assignedTo"]}`; an event left out sends all of its fields, and on an edit `null` puts an event back on them. An API key or MCP connection can only subscribe an endpoint to events whose read scope it also holds, such as `tickets.read` for ticket events. CSAT events need `tickets.read` as well as `surveys.read`, because their payload includes the rated ticket. A change to an endpoint's URL or companies is refused if someone changed its events at the same moment; load it again and retry.
