@@ -276,6 +276,14 @@ Each device sync compares the inventory with what NinjaOne returns for your mapp
 
 A large removal waits before it is applied. When one sync would remove or re-source more than 25 devices and more than a fifth of the connection's devices, MSPortal changes nothing until NinjaOne has reported the same removal for 3 days, then applies it. If almost all of the connection's devices would go at once (more than four fifths), MSPortal keeps them, because that usually means the API credentials changed or can no longer see every organization.
 
+### A machine listed twice in NinjaOne
+
+Reinstalling the NinjaOne agent can enroll the same machine a second time: NinjaOne then lists two devices with the same hostname and serial number, and the old one stops checking in. MSPortal matches devices by serial number, so both NinjaOne records belong to one device in your inventory, and that device is counted once.
+
+The device takes its details (IP address, last user, operating system and status) from the record that checked in most recently, never from the stale one. When NinjaOne stops listing the old record, it drops out on the next sync and the device stays.
+
+This is why the **Integrations** filter on **Devices** can show fewer devices than NinjaOne's own count. MSP staff see the difference beside the count, for example **8 NinjaOne records merged**, and can open a device to see its records under **Merged records**. See [compare a device count with your RMM](/msp-guides/devices/find-devices#compare-a-device-count-with-your-rmm).
+
 ---
 
 ## Review installed software
