@@ -92,7 +92,7 @@ For **Form / Questionnaire**, choose a form under **Reusable Form**. The form's 
     Set **Title**, **Type**, **Owner** (**MSP** or **Client**), **Required**, and **Description**. Write the description from the client's point of view.
   </Step>
   <Step title="Set scheduling and ownership">
-    Set **Priority** (Low, Normal, High, or Critical), **Est. Hours**, **Milestone**, **Category**, **Due Offset (days)**, **Due From** (**Phase Start**, **Portal Start**, or **After Dependencies**), and **Assignee Role**.
+    Set **Priority** (Low, Normal, High, or Critical), **Est. Hours**, **Milestone**, **Category**, **Due Offset (days)**, **Due From** (**Phase Start**, **Portal Start**, or **After Dependencies**), and the assignees: **Team roles** or **Client roles**, and **Assignees** for specific staff on an MSP-owned task.
   </Step>
   <Step title="Add type-specific settings">
     A **Document Upload** item has **Allowed File Types**, for example `.pdf, .doc, .xlsx`. A **Training** item has **Training Mode** and **Video URL**. A **Form / Questionnaire** item has **Reusable Form**. An **Email** item has **Email Template** and recipient roles. A **Report** item has **Report Template**.
@@ -104,7 +104,7 @@ For **Form / Questionnaire**, choose a form under **Reusable Form**. The form's 
 
 ### Assignee role choices
 
-The task owner decides where the **Assignee Role** choices come from.
+A task can have more than one assignee. Pick any number of roles under **Team roles** on an MSP-owned task, or **Client roles** on a client-owned task. An MSP-owned task can also name specific staff under **Assignees**. The task owner decides where the role choices come from.
 
 | Task owner or field | Where to add role choices |
 | --- | --- |
@@ -112,7 +112,42 @@ The task owner decides where the **Assignee Role** choices come from.
 | Client-owned task assignee | **Settings > Projects > Onboarding Portals > Client roles** |
 | Email recipient roles and onboarding contacts | **Settings > Projects > Onboarding Portals > Client roles** |
 
-If only one MSP role appears, add and save the missing roles under **Team Roles**, then reopen the template. Templates offer tenant-wide Team Roles. Company-specific role definitions are not included. Client roles do not add MSP assignee choices, and permission roles do not fill either picker.
+If only one MSP role appears, add and save the missing roles under **Team Roles**, then reopen the template. Templates offer tenant-wide Team Roles. Company-specific role definitions are not included. Client roles do not add MSP assignee choices, and permission roles do not fill either picker. Changing a task's owner clears its roles and staff, because the two owners use different roles.
+
+When a portal or project is created from the template, each task goes to everyone its assignees cover:
+
+- **Team roles** reach every staff member who holds that role for the company, whether or not they have signed in yet. Each of them sees the task as theirs and can complete it. One completion completes the task, and the task records who completed it.
+- **Client roles** reach every portal contact with that role. When no contact on the portal has any of the task's roles, every contact sees the task. A contact you add later sees a task given to specific contacts only once you add them on that task.
+- Overdue reminders go to each contact for the tasks they hold, plus the tasks left to every contact.
+
+#### Assignees on PSA tickets
+
+A task that becomes a PSA project ticket is still one ticket. Its owner is the first assignee: the first person under **Assignees**, else the first holder of the first role. Everyone else is added to the same ticket where the PSA holds more than one person:
+
+| PSA | Where the other assignees go |
+| --- | --- |
+| ConnectWise PSA | Ticket resources. Each is assigned without a calendar booking and joins the project team. |
+| Autotask | Secondary resources on the project task, under the role they book that task with. |
+| Halo PSA | Additional agents. Halo keeps only agents it offers on that ticket. |
+
+Other PSAs, and MSPortal projects without a client portal, have one owner per ticket. The other assignees still hold the task on the onboarding portal when the project has one. A person without a linked PSA agent is left off the ticket, and the apply log says so.
+
+### Set assignees on several tasks
+
+<Steps>
+  <Step title="Select the tasks">
+    Tick the box beside each task in **Phases & Items**. A bar opens above the phases. Select **Select all** to take every task in the template.
+  </Step>
+  <Step title="Choose Add or Replace">
+    **Add** keeps each task's own assignees and adds the ones you pick. **Replace** swaps them for the ones you pick.
+  </Step>
+  <Step title="Pick the assignees">
+    **Team roles** and **Assignees** apply to the MSP-owned tasks in the selection. **Client roles** apply to the client-owned tasks. Each label counts the tasks it covers.
+  </Step>
+  <Step title="Apply">
+    Select **Apply**. With **Replace** and nothing picked, the button clears the selected tasks' assignees.
+  </Step>
+</Steps>
 
 ### Add a dependency
 
@@ -308,7 +343,8 @@ Open **History** from the template menu to see recorded changes. Each entry show
 | Problem | What to do |
 | --- | --- |
 | You cannot add a phase to a new template | Enter a name and select **Create Template** first. A phase needs a saved template. |
-| Only one MSP role appears under **Assignee Role** | Add roles under **Team Roles**, save them, and reopen the template. |
+| Only one MSP role appears under **Team roles** | Add roles under **Team Roles**, save them, and reopen the template. |
+| A role holder is missing from a PSA ticket | Link the person to their PSA agent. ConnectWise, Autotask and Halo add every linked assignee; other PSAs take one owner per ticket. |
 | An item change did not stick | Reopen the item and check the stored values. Re-enter anything missing. |
 | A template change is not in an existing portal | Portals copy the template when they are created. Create a new draft. |
 | A client sees a task you meant to hide | Set the item's **Visibility** to **Internal**. Ownership alone does not hide it. Check with **View as**. |
