@@ -51,11 +51,320 @@ To go back to the built-in email for a type, delete your default template or tur
 
 Template categories include Survey, Invitation, Onboarding Email, Onboarding Invitation, Meeting, the meeting booking categories, the approval email categories, Report, Training Reminder, Project Action & Decision, Ticket Fallback and Emergency Broadcast. The **Used when** and **Recipients** columns say when each is sent.
 
-Where [Contract review](/user-guides/agreements/contract-review) is turned on (branch preview), a **Contract Review** category is listed too. It is the email a person sends a client's contacts from a contract review. Its variables are listed in [Email the client](/user-guides/agreements/contract-review#email-the-client).
+Where [Contract review](/user-guides/agreements/contract-review) is turned on (a pilot in the US region), a **Contract Review** category is listed too. It is the email a person sends a client's contacts from a contract review. Its variables are listed in [Email the client](/user-guides/agreements/contract-review#email-the-client).
 
 When [manager ticket notices](/user-guides/settings/tickets#tell-managers-about-new-tickets) are available to your organization, a **Manager Ticket Notice** category is listed too. It is the email the **Manager notices** rule on **Settings > Tickets > Approvals** sends. Its default copy is the email managers get today, in the recipient's language. Its variables include `{{manager_name}}`, `{{requester_name}}`, `{{company_name}}`, `{{ticket_title}}`, `{{ticket_number}}`, `{{ticket_url}}`, `{{ticket_link}}` and `{{tenant_name}}`. `{{ticket_link}}` is a **View the ticket in MSPortal** button for managers who can sign in and is left out for everyone else, so prefer it to `{{ticket_url}}`.
 
 For an **Onboarding Invitation** template, keep the `{{portal_url}}` variable. MSPortal will not save the template without it.
+
+### Variables by category
+
+These are the variables each category offers, the same list the editor shows under **Variables**. Use `{{recipient_firstname}}` for a greeting such as `Hi {{recipient_firstname}},`.
+
+<AccordionGroup>
+  <Accordion title="Onboarding Email, Onboarding Invitation">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{recipient_firstname}}` | Recipient's first name |
+| `{{recipient_email}}` | Recipient's email address |
+| `{{company_name}}` | Client company name |
+| `{{tenant_name}}` | MSP tenant/portal name |
+| `{{sender_company}}` | MSP company name |
+| `{{portal_name}}` | Onboarding portal name |
+| `{{portal_url}}` | URL to open the onboarding portal |
+| `{{task_title}}` | Onboarding step title |
+| `{{task_description}}` | Onboarding step description |
+| `{{today}}` | Current date |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+  <Accordion title="Survey">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{recipient_firstname}}` | Recipient's first name |
+| `{{company_name}}` | Client company name (being surveyed) |
+| `{{survey_title}}` | Survey title |
+| `{{survey_url}}` | Survey link URL |
+| `{{sender_name}}` | Sender's name |
+| `{{sender_company}}` | MSP company name (sending the survey) |
+| `{{expires_date}}` | Survey expiration date |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+| `{{ticket_number}}` | Ticket number, when the survey is sent about a ticket |
+| `{{ticket_title}}` | Ticket title, when the survey is sent about a ticket |
+| `{{ticket_reference}}` | Sentence naming the ticket ("This survey is about ticket …"), blank without a ticket |
+
+  </Accordion>
+  <Accordion title="Invitation">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{recipient_firstname}}` | Recipient's first name |
+| `{{recipient_email}}` | Recipient's email address |
+| `{{company_name}}` | Company they are being invited to |
+| `{{tenant_name}}` | MSP tenant/portal name |
+| `{{inviter_name}}` | Name of the person sending the invite |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+| `{{login_url}}` | Full sign-in link for a button or href, on your custom domain when set (https://portal.example.com) |
+| `{{login_host}}` | Sign-in address as display text, on your custom domain when set (portal.example.com) |
+
+  </Accordion>
+  <Accordion title="Meeting">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{meeting_title}}` | Meeting title/subject |
+| `{{meeting_date}}` | Meeting date (formatted) |
+| `{{meeting_time}}` | Meeting start time |
+| `{{meeting_location}}` | Meeting location (if in-person) |
+| `{{meeting_link}}` | Video call link (if virtual) |
+| `{{organizer_name}}` | Meeting organizer's name |
+| `{{invitation_message}}` | Organizer's personal message (added at the end when the template leaves it out) |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+  <Accordion title="Meeting booking emails (Request, Approval, Confirmation, Update, Cancellation, Decline, Failure)">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{company_name}}` | Client company name |
+| `{{organizer_name}}` | MSP meeting organizer's name |
+| `{{booker_name}}` | Name of the client who requested the booking |
+| `{{meeting_type}}` | Recurring meeting type |
+| `{{cadence}}` | Cadence copied from the company profile |
+| `{{occurrence_summary}}` | Plain-language summary of the recurring schedule |
+| `{{available_count}}` | Available occurrences in the checked horizon |
+| `{{conflict_count}}` | Conflicted occurrences in the checked horizon |
+| `{{checked_through}}` | Last date covered by the availability check |
+| `{{workflow_message}}` | Status-specific workflow explanation |
+| `{{booking_url}}` | Authenticated booking detail URL |
+| `{{teams_links}}` | Published Microsoft Teams link or links |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+  <Accordion title="Ticket Approval Request, Ticket Approval Reminder">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{company_name}}` | Client company name |
+| `{{tenant_name}}` | MSP tenant name |
+| `{{approval_url}}` | Link that opens the request to approve or reject it (required) |
+| `{{requester_name}}` | Person who submitted the request |
+| `{{request_title}}` | Request title |
+| `{{ticket_number}}` | PSA ticket number, when the request already has one |
+| `{{request_details}}` | The request's first answers, one per line |
+| `{{approval_step}}` | Step label ("Approval step 1 of 2"), blank for a single step |
+| `{{due_date}}` | Deadline line ("Decide by … (UTC)"), blank without a deadline |
+
+  </Accordion>
+  <Accordion title="Ticket Approval Outcome">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{company_name}}` | Client company name |
+| `{{tenant_name}}` | MSP tenant name |
+| `{{approval_url}}` | Link that opens the request to approve or reject it (required) |
+| `{{request_title}}` | Request title |
+| `{{ticket_number}}` | PSA ticket number, when the request has one |
+| `{{outcome_subject}}` | Outcome subject line ("Approved: …") |
+| `{{outcome_heading}}` | Outcome heading ("Your request was approved") |
+| `{{outcome_message}}` | Sentence explaining the outcome |
+| `{{decider_name}}` | Person who decided or withdrew the request |
+| `{{decision_note}}` | The decider's note, blank without one |
+
+  </Accordion>
+  <Accordion title="Ticket Approval Forward">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{company_name}}` | Client company name |
+| `{{tenant_name}}` | MSP tenant name |
+| `{{approval_url}}` | Link that opens the request to approve or reject it (required) |
+| `{{requester_name}}` | Person who submitted the request |
+| `{{request_title}}` | Request title |
+| `{{ticket_number}}` | PSA ticket number, when the request has one |
+| `{{decider_name}}` | Approver who rejected and forwarded the request |
+| `{{decision_note}}` | The approver's note, blank without one |
+| `{{request_details}}` | Every answer of the request, one per line |
+
+  </Accordion>
+  <Accordion title="Change Approval Request">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{company_name}}` | Client company name |
+| `{{tenant_name}}` | MSP tenant name |
+| `{{approval_url}}` | Link that opens the request to approve or reject it (required) |
+| `{{change_title}}` | Change request title |
+| `{{ticket_number}}` | Ticket the change belongs to |
+| `{{scheduled_start}}` | Scheduled start (UTC), or Not scheduled |
+| `{{change_reason}}` | Reason given for the change |
+| `{{approval_owner}}` | Where the approval is decided (MSPortal or Autotask) |
+| `{{psa_fields}}` | The ticket's client-visible PSA fields (impact, rollback plan, approval status), blank without any |
+
+  </Accordion>
+  <Accordion title="Report Approval Request">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{company_name}}` | Client company name |
+| `{{tenant_name}}` | MSP tenant name |
+| `{{approval_url}}` | Link that opens the request to approve or reject it (required) |
+| `{{report_name}}` | Report schedule name |
+| `{{report_title}}` | Generated report title |
+| `{{report_period}}` | Period the report covers |
+| `{{approvals_url}}` | Link to the Approvals tab of Reports |
+
+  </Accordion>
+  <Accordion title="Budget Approval Request, Budget Review Request">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{company_name}}` | Client company name |
+| `{{tenant_name}}` | MSP tenant name |
+| `{{approval_url}}` | Link that opens the request to approve or reject it (required) |
+| `{{budget_title}}` | Budget title |
+| `{{fiscal_year}}` | Fiscal year line ("Fiscal year 2027"), blank without one |
+| `{{submitter_name}}` | Person who sent the budget |
+| `{{submitter_message}}` | Message sent with the budget, blank without one |
+
+  </Accordion>
+  <Accordion title="Budget Signed Off">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{company_name}}` | Client company name |
+| `{{tenant_name}}` | MSP tenant name |
+| `{{approval_url}}` | Link that opens the request to approve or reject it (required) |
+| `{{budget_title}}` | Budget title |
+| `{{signer_name}}` | Name the signer typed |
+| `{{signed_at}}` | When the budget was signed off (UTC) |
+| `{{snapshot_hash}}` | Fingerprint of the signed-off budget |
+
+  </Accordion>
+  <Accordion title="Report">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{report_name}}` | Report title/name |
+| `{{report_date}}` | Report generation date |
+| `{{company_name}}` | Company the report is for |
+| `{{report_url}}` | URL to view the report |
+| `{{report_period}}` | Period the report covers |
+| `{{report_message}}` | Message added to the report schedule (added at the end when the template leaves it out) |
+| `{{sender_company}}` | MSP company name |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+  <Accordion title="Training Reminder">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{course_title}}` | Training course title |
+| `{{course_url}}` | URL to access the training |
+| `{{due_date}}` | Training due date (if set) |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+  <Accordion title="Project Action & Decision">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{project_name}}` | Project name |
+| `{{action_type}}` | Type of action (e.g., 'Client Review') |
+| `{{action_title}}` | Action title/name |
+| `{{action_description}}` | Action description |
+| `{{due_date}}` | Action due date (if set) |
+| `{{project_url}}` | URL to view the project |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+  <Accordion title="Project Action Item Digest">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{recipient_greeting}}` | Greeting line in the recipient's language, with their name when known |
+| `{{project_name}}` | Project name |
+| `{{action_count}}` | How many open action items the list holds |
+| `{{action_items_html}}` | The open action items as a list (title, type, due date), for the HTML body |
+| `{{action_items_text}}` | The same list as plain text, for the text body |
+| `{{project_url}}` | URL to view the project |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+  <Accordion title="Ticket Fallback">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{ticket_subject}}` | Ticket subject line |
+| `{{ticket_description}}` | Ticket description/body |
+| `{{requester_name}}` | Name of the person who submitted |
+| `{{requester_email}}` | Email of the person who submitted |
+| `{{company_name}}` | Company name |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{priority}}` | Priority the submitter chose |
+| `{{template_name}}` | Ticket template the request came from, if any |
+| `{{attachment_count}}` | Number of files the submitter attached |
+| `{{submitted_at}}` | When the request was submitted |
+| `{{failure_reason}}` | Why the PSA (or Flow webhook) did not accept the ticket |
+
+  </Accordion>
+  <Accordion title="Manager Ticket Notice">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{manager_name}}` | The manager's name |
+| `{{requester_name}}` | Name of the person who submitted the ticket |
+| `{{company_name}}` | The requester's company |
+| `{{ticket_title}}` | Ticket title |
+| `{{ticket_number}}` | PSA ticket number |
+| `{{ticket_url}}` | Link to the ticket in MSPortal (empty when the manager cannot sign in) |
+| `{{ticket_link}}` | A View the ticket button (a View the ticket line in plain text), only for managers who can sign in |
+| `{{tenant_name}}` | Your company name |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+  <Accordion title="Emergency Broadcast">
+
+| Variable | What it fills in |
+|----------|------------------|
+| `{{recipient_name}}` | Recipient's full name |
+| `{{recipient_firstname}}` | Recipient's first name |
+| `{{broadcast_subject}}` | Broadcast subject line |
+| `{{broadcast_body}}` | Broadcast message body (HTML) |
+| `{{sender_name}}` | Name of the person sending the broadcast |
+| `{{portal_name}}` | Custom portal name (from tenant settings) |
+| `{{company_logo_url}}` | Your company logo URL |
+
+  </Accordion>
+</AccordionGroup>
+
 
 ## Customize approval emails
 
@@ -89,7 +398,7 @@ Open the **...** menu on a template row. A **Built-in** row offers **Preview** a
 
 | Action | What it does |
 |--------|--------------|
-| **Preview** | Shows the subject, HTML and plain-text versions. Pick a recipient under **Preview as** to see real values. Preview does not send an email |
+| **Preview** | Shows the subject, HTML and plain-text versions. Pick one of your users, staff or client, under **Preview as** to see their name, email and company in the email. Preview does not send an email |
 | **Edit** | Opens the editor. Click **Save Changes** when done. The category cannot change |
 | **Duplicate** | Creates a saved copy at once |
 | **Set as Default** | Makes this the default for its category at once. A **Default** badge shows in the **Status** column |
