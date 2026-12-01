@@ -1,10 +1,10 @@
 ---
 title: 'Cleanup'
-description: 'Review paid licenses and agents that may no longer be needed, across all your clients, and keep the ones that stay on purpose.'
+description: 'Review paid licenses, idle agents and duplicate RMM records across all your clients, and keep the ones that stay on purpose.'
 icon: 'broom'
 ---
 
-**Cleanup** lists paid licenses and agents that may no longer be needed, across your clients, so your team can review them in one place. It reads data your integrations already sync. Every row is a candidate to review: Cleanup never removes a license, unassigns a seat or uninstalls an agent, and nothing changes at any vendor.
+**Cleanup** lists paid licenses, agents and duplicate RMM records that may no longer be needed, across your clients, so your team can review them in one place. It reads data your integrations already sync. Every row is a candidate to review: Cleanup never removes a license, unassigns a seat or uninstalls an agent, and nothing changes at any vendor.
 
 Cleanup is for MSP staff. Company users never see it.
 
@@ -21,10 +21,11 @@ Cleanup is for MSP staff. Company users never see it.
   | --- | --- |
   | **Licenses** | **Read** on **Cloud: Licenses**, plus **Read** on **Cloud** for Microsoft 365 and Google Workspace rows or **Read** on **Storefront** for Adobe rows. |
   | **Idle agents** | **Read** on **Devices**. |
+  | **Duplicate records** | **Read** on **Devices**. |
   | **Kept** | Access to either of the other tabs. |
 
   **Write** and **Manage** include **Read**. Cleanup opens on **Licenses** when your role can read it, and on **Idle agents** otherwise.
-- Keeping an item needs **Write** on the permission that covers it: **Cloud** for Microsoft 365 licenses and accounts and Google Workspace seats, **Storefront** for Adobe seats and **Devices** for agents. Without it, you can read the lists and the **Kept** tab, but you see no row menu and no checkboxes.
+- Keeping an item needs **Write** on the permission that covers it: **Cloud** for Microsoft 365 licenses and accounts and Google Workspace seats, **Storefront** for Adobe seats and **Devices** for agents and duplicate records. Without it, you can read the lists and the **Kept** tab, but you see no row menu and no checkboxes.
 - Adding items to the Planner needs **Write** on **Planner**. Creating tickets needs permission to create tickets.
 - Cleanup can only list what your integrations sync. Connect Microsoft 365, CIPP, Adobe, Google Workspace with Sherweb, and your RMM and security tools, and map their companies. See [Integration Company Mapping](/user-guides/settings/integration-company-mapping).
 
@@ -89,16 +90,30 @@ The summary rail shows **Idle agents** (and how many tools they come from), **De
 
 Column filters apply to agents: a row lists the agents that match, and appears when at least one does. Sorting by **Agent**, **Last check-in** or **Idle for** uses the row's agents.
 
+## Review duplicate records
+
+The **Duplicate records** tab lists machines an RMM lists more than once, usually because its agent was reinstalled. MSPortal links both records to one device, so **Devices** counts the machine once while the RMM still lists, and may bill for, both. Each row is one device and one RMM, and shows:
+
+- **Duplicate record**: each extra record, with its name and RMM ID. These are the ones to remove in the RMM.
+- **Last check-in**: when each duplicate last checked in. **No check-in** means the RMM no longer reports one for it.
+- **Record in use**: the record MSPortal uses for the device's details, and when it last checked in. It is the record that checked in most recently, the same one the device's [Merged records](/user-guides/devices/understand-device-details#review-merged-records) section marks **In use**. Leave it in place.
+
+Duplicates are listed whatever their age, so they don't need the **Idle for at least** threshold to show. Records come from NinjaOne, Datto RMM, N-able N-central and Addigy integrations that are active and not paused. Two separate integrations of the same RMM each listing the machine once are not duplicates. Archived devices are left out.
+
+The summary rail shows **Duplicate records** (and how many tools they come from), **Devices** and **Kept**. Click **Duplicate records** to clear the table's filters.
+
+When you remove a duplicate in the RMM, it leaves this list after the RMM's next sync.
+
 ## Filter, sort and export
 
-Both tabs work the same way:
+All three candidate tabs work the same way:
 
-- Filter from the column headers. **Reason**, **Source**, **Term**, **Agent** and **Company** take a list of values, **Count** and **Idle for** take a range, **Last sign-in**, **Renews / Expires** and **Last check-in** take a date range, and **User**, **License** and **Device** take text.
+- Filter from the column headers. **Reason**, **Source**, **Term**, **Agent**, **RMM** and **Company** take a list of values, **Count** and **Idle for** take a range, **Last sign-in**, **Renews / Expires** and **Last check-in** take a date range, and **User**, **License** and **Device** take text.
 - Click a column header to sort.
 - Use **Columns** to show or hide columns.
-- Click **Export CSV** to download every row that matches your filters, across all pages. The file adds columns the table does not show, such as the sign-in name, license code, purchased and assigned seats, auto-renewal, and each agent's vendor ID. The idle agents file has one line per agent, and says whether the agent is matched to a device.
+- Click **Export CSV** to download every row that matches your filters, across all pages. The file adds columns the table does not show, such as the sign-in name, license code, purchased and assigned seats, auto-renewal, and each agent's vendor ID. The idle agents file has one line per agent, and says whether the agent is matched to a device. The duplicate records file has one line per duplicate, with the record in use beside it.
 
-The list loads 50 rows per page. The checkbox in the header selects the rows on this page, and a second click selects every row on every page that matches your filters. Actions then apply to all of them, up to 10,000 rows. On **Idle agents**, an action on a device covers every idle agent the row shows.
+The list loads 50 rows per page. The checkbox in the header selects the rows on this page, and a second click selects every row on every page that matches your filters. Actions then apply to all of them, up to 10,000 rows. On **Idle agents**, an action on a device covers every idle agent the row shows. On **Duplicate records**, it covers every duplicate the row shows, never the record in use.
 
 ## Turn candidates into work
 
@@ -109,7 +124,7 @@ Send what you find to the Planner for a client conversation, or to your PSA for 
 - **Add all to planner** in the table header takes every item in the current, filtered list.
 - To add only some, select their checkboxes and choose **Actions > Add to planner**, or choose **Add to planner** from a row's **⋯** menu.
 
-MSPortal creates one planner item per company, such as **License cleanup: 3 items to review**. Each lists that company's candidates in its private notes, starts as **Not Started** and is hidden from company users. Planner items for idle agents link to their devices.
+MSPortal creates one planner item per company, such as **License cleanup: 3 items to review**. Each lists that company's candidates in its private notes, starts as **Not Started** and is hidden from company users. Planner items for idle agents and duplicate records link to their devices.
 
 <Frame caption="MSPortal Demo: Add all to planner for one company opens the planner item for review, with the candidates in Private Notes.">
   <img src="/images/product/cleanup-add-to-planner.png" width="2880" height="1920" alt="Planner item dialog titled License cleanup: 3 items to review for Acorn Construction, with Hide from company users ticked and the three spare-seat subscriptions listed in Private Notes." />
@@ -131,7 +146,7 @@ Some candidates stay on purpose: a shared mailbox, an account on legal hold, a s
 
 <Steps>
   <Step title="Open the row menu">
-    Click the **⋯** menu at the end of the row and choose **Keep…**. On **Idle agents**, a device with more than one idle agent opens a submenu: choose **All agents** or a single agent.
+    Click the **⋯** menu at the end of the row and choose **Keep…**. On **Idle agents**, a device with more than one idle agent opens a submenu: choose **All agents** or a single agent. On **Duplicate records**, a device with more than one duplicate does the same: choose **All duplicates** or a single record.
   </Step>
   <Step title="Enter a reason">
     **Reason** is required, up to 2,000 characters. It stays with the keep so anyone can see why the item stayed.
@@ -149,6 +164,8 @@ To keep several items with one reason, select their checkboxes, then choose **Ac
 When a review date passes, the item returns to its list with a **Review due** tag. Hover the tag to read the reason it was kept.
 
 ### Kept agents and automatic device cleanup
+
+A duplicate record is the same item as that record's agent on **Idle agents**, so keeping it on either tab hides it from both.
 
 Keeping an agent also protects its device from MSPortal's automatic device cleanup, and stops Huntress idle-agent retirement from removing it. The protection ends when you remove the keep or its review date passes.
 
@@ -177,6 +194,7 @@ The **Kept** tab lists every keep in the selected companies with its **Item**, *
 | A list is empty | Check the company selector, your filters and, on **Idle agents**, the **Idle for at least** threshold. Check that the integration is connected, active and mapped to the company. |
 | A license you expected is missing | Free, trial, viral and zero-cost licenses are never listed. The item may also be kept: check the **Kept** tab. |
 | An agent you expected is missing | Its tool may not be one Cleanup reads, its integration may be paused, or the agent may have no check-in time. |
+| A duplicate record you expected is missing | **Duplicate records** reads NinjaOne, Datto RMM, N-able N-central and Addigy only. The two records must come from the same integration and be matched to the same device. The record may also be kept: check the **Kept** tab. |
 | There is no row menu or checkbox | Your role needs **Write** on the permission that covers the item. |
 | An item came back with **Review due** | Its review date passed. Keep it again with a new date, or act on it in the vendor's own tool. |
 
@@ -188,6 +206,9 @@ The **Kept** tab lists every keep in the selected companies with its **Item**, *
   </Accordion>
   <Accordion title="Why does a device appear more than once on Idle agents?">
     A device appears once, with every idle agent on it. It can appear twice when its agents aren't matched to it on **Devices**, since each unmatched agent is a row of its own, or when tools map its agents to different companies.
+  </Accordion>
+  <Accordion title="Which record should I remove from the RMM?">
+    The ones in **Duplicate record**. Keep the **Record in use**: it is the record that checked in most recently, and MSPortal reads the device's details from it.
   </Accordion>
   <Accordion title="Can my clients see Cleanup?">
     No. Cleanup is for MSP staff only.
