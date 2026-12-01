@@ -1,42 +1,66 @@
 ---
-title: 'Provide CrewHu API access'
-description: 'Securely submit CrewHu credentials for integration development'
-icon: 'plug'
+title: 'Configure CrewHu Integration'
+description: 'Connect CrewHu, match the customers your surveys name, and see CrewHu ratings and comments in CSAT dashboards, reports and the review queue.'
+icon: 'face-smile-beam'
 ---
 
-Provide API access for the MSPortal team to develop the CrewHu integration. This is a **credential intake**: submitting credentials does not connect live data, validate the vendor credentials, import devices, or complete company mapping.
+Connect CrewHu to bring your CSAT surveys into MSPortal. Each survey becomes a CSAT rating, with its comment, that appears in the CSAT dashboards, reports, technician performance, the assistant and the CSAT review queue, beside your other CSAT sources.
 
-Open **Settings > Integrations**, find the provider in the directory, and open its setup. You need an MSP staff account with permission to manage integrations. Company users should ask their MSP to connect the service.
+The integration is in beta. Setup is for MSP staff with permission to manage integrations. MSPortal only reads surveys and users from CrewHu: it never creates, edits or deletes anything there.
 
 ## Before you start
 
-Provide the CrewHu Open API token from Settings > Integrations for integration development.
+In CrewHu, open **Settings › Integrations › API** and click **Add**. Give the token a description such as MSPortal, confirm, then copy the token right away.
 
-## Submit your credentials
+## Connect and match customers
 
-1. Open the CrewHu setup form.
-2. Complete the fields below.
-3. Select **Save and continue** in the guided connection page, or **Secure credentials** in the single-screen form.
-4. Wait for the saved confirmation. A successful first submission notifies the MSPortal integration team. They will contact you if more information is needed.
+<Steps>
+  <Step title="Enter and test the token">
+    Open **Settings > Integrations**, select **CrewHu** and open **Connect**. Paste the token into **Open API access token** and click **Test connection**. A successful test shows how many surveys and users the token can read.
+  </Step>
+  <Step title="Save the connection">
+    Click **Save and continue**. MSPortal starts reading your surveys in the background.
+  </Step>
+  <Step title="Match customers">
+    Open **Import or match companies**. Each customer CrewHu names on a survey appears here with its survey count. Match each one to a company in MSPortal, or import it as a new company. Quick match suggests a 100% match when CrewHu's customer ID is the record ID or identifier of a company already linked to your PSA, and falls back to name similarity otherwise. Review the suggestions before you apply them.
 
-| Field | What to enter |
+    Saved matches also attach existing ratings to the chosen company, so they appear in that company's dashboards and reports.
+  </Step>
+  <Step title="Review and finish">
+    Open **Review**, check each task and select **Finish setup**.
+  </Step>
+</Steps>
+
+## How CrewHu ratings appear
+
+- **Scale:** CrewHu's three faces map to a 3-point scale: negative is 1, neutral is 2 and positive is 3.
+- **Comments:** each survey's comment comes with its rating. **Recent Responses** on the **CSAT Dashboard** shows the newest ratings with their comments, unless **Show written feedback** is turned off. See [Read CSAT feedback](/user-guides/surveys/read-csat-feedback).
+- **Companies:** a rating appears under a company only after its CrewHu customer is matched. Unmatched ratings are kept and attach as soon as you save the match.
+- **Technicians:** a rating credits the first CrewHu user on the survey whose employee ID matches a technician in your PSA.
+- **Review queue:** CrewHu is a review-queue source. Ratings below your review threshold enter the CSAT review queue like your other CSAT sources. You can turn the source on or off in the review queue settings.
+- **Changes in CrewHu:** edited ratings update on the next sync. A survey inactivated in CrewHu, or one that leaves CrewHu's feed, is removed from MSPortal.
+
+## Syncing
+
+New and changed surveys sync every four hours. A full read of every survey runs nightly and refreshes the customer list. On the integration card, the last-sync times are labelled **Responses** and **Companies**. To sync sooner, open the connection's **More actions** menu and select **Run sync**.
+
+## Manage or troubleshoot the connection
+
+| Symptom | What to check |
 | --- | --- |
-| **API Token** | Your CrewHu Open API token from Settings > Integrations. |
+| The connection test fails | Check that you copied the whole Open API token and that it has not been deleted in CrewHu. |
+| No customers appear | Wait for the first sync to finish. Customers appear only once a survey names them. |
+| A company has ratings but no score in dashboards | Match the customer on **Import or match companies**. |
+| Comments do not show on the dashboard | Check that **Show written feedback** is on, and that the survey's customer is matched when you view one company. |
+| Ratings do not credit technicians | Check that the CrewHu user's employee ID matches the technician's identifier in your PSA. |
+| Counts differ from CrewHu | New surveys arrive on the next four-hourly sync. Inactivated surveys are not counted. |
+| Controls are unavailable | Ask an MSP administrator to check your integration management permission. |
 
-## Replace or remove access
-
-Open the existing intake to replace credentials. In the single-screen form, select **Update credentials** after entering the replacements. In the guided connection page, use its save action. A successful replacement notifies the integration team; simply reopening an unchanged record does not resubmit it.
-
-Use the connection removal control to remove the intake and its stored credentials. Removing them from MSPortal does not revoke the key at CrewHu; revoke vendor access there when it is no longer needed.
-
-## Troubleshooting
-
-- **No test or mapping step:** this is expected for this credential intake. A saved confirmation means the credentials were received, not that the integration is running.
-- **Cannot edit:** ask an MSP administrator for integration management access.
-- **Missing data after submission:** live data synchronization is not part of this intake. Contact MSPortal support about integration availability.
+**Disconnect…** in **More actions** removes the stored token, your customer matches and the CrewHu ratings in MSPortal. It does not change anything in CrewHu. To stop MSPortal's access entirely, also delete the token in CrewHu.
 
 ## Related guides
 
-- [Integration setup guides](/user-guides/integrations/index)
-- [Map and import companies](/user-guides/integrations/import-companies)
+- [Integrations](/user-guides/integrations/index)
+- [Company mapping and imports](/user-guides/integrations/import-companies)
+- [Read CSAT feedback](/user-guides/surveys/read-csat-feedback)
 - [Integration troubleshooting](/user-guides/integrations/faq)
