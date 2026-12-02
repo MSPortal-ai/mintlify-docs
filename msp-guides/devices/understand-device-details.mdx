@@ -30,6 +30,7 @@ Select a device's **Name** in **Devices** to open its details. **Overview** show
 | User                          | Reported current or last user details, where supplied                                                                     |
 | System                        | Available uptime, boot, operating-system build, agent, and reboot information                                             |
 | Warranty and purchase         | **Purchase Date** with where it came from, recorded warranty start/end dates, and the remaining-days or expired indicator |
+| Ticket history                | Alert tickets in the last 90 days and 12 months, and all tickets in the last 12 months, from your PSA                    |
 | Microsoft Entra ID and Intune | Join type, compliance, ownership, primary user, and Intune check-in details from CIPP                                     |
 | Custom fields                 | Additional fields configured and made visible to your account                                                             |
 
@@ -160,37 +161,92 @@ The note under the section gives the device name Intune reports, which can diffe
 ## Review linked tickets
 
 <Note>
-  Branch preview: the ticket visibility rules below are pending release. The
-  screenshots below use synthetic data; production verification and captures
-  will follow release.
+  The screenshots in this section use synthetic sample data, not customer
+  records.
 </Note>
 
-The **Tickets** tab requires an active ConnectWise PSA connection and **Read
-Devices** and **Read Tickets** permissions. When you open a device, MSPortal checks for linked
-tickets. **Tickets** appears beside **Overview** only if the device has at least
-one linked ticket you can see for the selected companies.
+The **Tickets** tab lists the PSA tickets linked to the device, from
+ConnectWise PSA, HaloPSA and Autotask. It requires an active connection to one
+of them and **Read Devices** and **Read Tickets** permissions. When you open a
+device, MSPortal checks for linked tickets. **Tickets** appears beside
+**Overview** only if the device has at least one linked ticket you can see for
+the selected companies.
+
+How a ticket is linked to the device in each PSA:
+
+| PSA         | Link                                                                                                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ConnectWise | The ticket's configurations, for configurations imported as or linked to the device                                                                           |
+| HaloPSA     | The ticket's assets, for assets linked to the device or whose RMM ID (such as the NinjaOne ID) matches the device, including assets set to be ignored on import |
+| Autotask    | The ticket's configuration item, for configuration items imported as or linked to the device                                                                  |
+
+### Ticket history and alert tickets
+
+When the device has linked tickets, **Overview** shows its ticket history under
+the warranty dates:
+
+- **Alerts, last 90 days** and **Alerts, last 12 months**: monitoring alert
+  tickets opened in that period.
+- **Tickets, last 12 months**: every linked ticket opened in the last 12 months.
+
+Select a number to open the **Tickets** tab on the tickets it counts, with
+**Opened** filtered to **Last 90 Days** or **Last 12 Months**. Together with the
+device's age and warranty, a device that raises many alerts makes the case for
+replacing it.
+
+MSPortal counts a ticket as an alert from the signal each PSA gives:
+
+| PSA         | Alert tickets                                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| HaloPSA     | A ticket type named Alert, or a request source that is a monitoring tool, such as Ninja RMM, Auvik, Atera RMM or Backup Radar   |
+| Autotask    | The **Alert** ticket type, the **Monitoring Alert** source, or a ticket raised by an RMM alert or monitor                        |
+| ConnectWise | A board, ticket type or source whose name mentions alerts, monitoring, RMM or Automate, such as an **Alerts** board              |
 
 1. Open the device from **Devices** and select **Tickets** beside **Overview**.
-2. Use the column filters and sorting controls to find a ticket. On a phone,
+2. Choose **All** or **Alerts** above the table. Each shows its count, and
+   **Alerts** loads the device's newest alert tickets.
+3. Use the column filters and sorting controls to find a ticket. On a phone,
    open **Filters** above the ticket cards.
-3. On desktop, choose **10**, **25**, or **50** in **Rows per page**. Use
+4. On desktop, choose **10**, **25**, or **50** in **Rows per page**. Use
    **Previous** and **Next** to move through the loaded results.
-4. Select a ticket's subject or row to open the ticket in MSPortal.
+5. Select a ticket's subject or row to open the ticket in MSPortal.
 
-| Column       | What it shows                                                        |
-| ------------ | -------------------------------------------------------------------- |
-| **Ticket #** | The ticket number                                                    |
-| **Subject**  | The ticket summary, or **Untitled ticket** when unavailable          |
-| **Status**   | The ConnectWise status                                               |
-| **State**    | Whether the ticket is **Open** or **Closed**                         |
-| **Opened**   | When the ticket was opened                                           |
-| **Updated**  | When it was last updated                                             |
-| **Closed**   | The closed date; hidden by default and available through **Columns** |
+| Column       | What it shows                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| **Ticket #** | The ticket number                                                                                   |
+| **Subject**  | The ticket summary, or **Untitled ticket** when unavailable                                         |
+| **Status**   | The PSA status                                                                                      |
+| **PSA**      | The PSA the ticket is in; shown when the device has tickets in more than one PSA                    |
+| **Type**     | The ticket type, marked **Alert** when the ticket is an alert and its type does not already say so |
+| **Source**   | Where the ticket came from; hidden by default and available through **Columns**                    |
+| **State**    | Whether the ticket is **Open** or **Closed**                                                        |
+| **Opened**   | When the ticket was opened                                                                          |
+| **Updated**  | When it was last updated                                                                            |
+| **Closed**   | The closed date; hidden by default and available through **Columns**                                |
 
 The panel widens on desktop for the table. On a phone, tickets appear as cards
 inside the panel; scroll the cards and use the pagination controls at the bottom.
 
-<Frame caption="Synthetic branch preview: the Tickets tab with filters and open and closed tickets.">
+<Frame caption="Synthetic data: ticket history under the warranty dates.">
+  <img
+    src="/images/product/devices-ticket-health-desktop.png"
+    alt="Synthetic device Overview with purchase date, expired warranty and Alerts, last 90 days, Alerts, last 12 months and Tickets, last 12 months"
+    width="1440"
+    height="960"
+  />
+</Frame>
+
+<Frame caption="Synthetic data: the Alerts view on a phone.">
+  <img
+    src="/images/product/devices-linked-alerts-mobile.png"
+    alt="Synthetic phone Tickets tab with All and Alerts, showing two alert tickets from HaloPSA and Autotask"
+    width="390"
+    height="844"
+    style={{ maxWidth: "390px", width: "100%" }}
+  />
+</Frame>
+
+<Frame caption="Synthetic data: the Tickets tab with filters and open and closed tickets.">
   <img
     src="/images/product/devices-linked-tickets-desktop.png"
     alt="Synthetic device Tickets tab with Ticket number, Subject, Status, State, Opened and Updated columns"
@@ -199,7 +255,7 @@ inside the panel; scroll the cards and use the pagination controls at the bottom
   />
 </Frame>
 
-<Frame caption="Synthetic branch preview: ticket cards and Filters on a phone.">
+<Frame caption="Synthetic data: ticket cards and Filters on a phone.">
   <img
     src="/images/product/devices-linked-tickets-mobile.png"
     alt="Synthetic device Tickets tab on a phone with wrapped subjects and pagination"
@@ -211,11 +267,13 @@ inside the panel; scroll the cards and use the pagination controls at the bottom
 
 ### Result limits and missing tickets
 
-The tab loads **up to 100 linked tickets**, with open tickets first and newer
-tickets first within each group. Filters, sorting, and pagination apply only to
-those loaded tickets. When more exist, a notice such as **Showing 100 of 140
-linked tickets** gives the loaded count and total. **Next** does not load tickets
-beyond the first 100; use the main **Tickets** page to find other tickets.
+The tab loads **up to 250 linked tickets**, or with **Alerts** up to 250 alert
+tickets, with open tickets first and newer tickets first within each group. Filters, sorting, and pagination apply only to
+those loaded tickets; the **All** and **Alerts** counts and the ticket history
+always cover every linked ticket you can see. When more exist, a notice such as
+**Showing 100 of 140 linked tickets** gives the loaded count and total. **Next**
+does not load tickets beyond those; use the main **Tickets** page to find other
+tickets.
 
 <Frame caption="Synthetic branch preview: page 2 within the 100 loaded tickets, with 140 linked tickets in total.">
   <img
@@ -236,15 +294,16 @@ beyond the first 100; use the main **Tickets** page to find other tickets.
   />
 </Frame>
 
-You see tickets linked to the device's imported or linked ConnectWise
-configurations, within your ticket and company access. A link added in
-ConnectWise usually appears after the next ticket sync. If nothing else on the
-ticket changed, it can take up to two days. A ticket bundled or merged into a
-parent shows as that parent.
+You see linked tickets within your ticket and company access. A link added in
+ConnectWise or HaloPSA usually appears after the next ticket sync; if nothing
+else on the ticket changed, it can take up to two days. Autotask links appear
+with the ticket sync. Tickets opened in the last 12 months before a connection
+started linking fill in over the following days, newest first. A ticket bundled
+or merged into a parent shows as that parent.
 
 | What you see | What to check |
 | --- | --- |
-| **Tickets** is missing | Check the company selector and both read permissions. If you expect a ticket, ask your MSP to confirm the ConnectWise PSA connection, the ticket’s configuration link, and the latest ticket sync. |
+| **Tickets** is missing | Check the company selector and both read permissions. If you expect a ticket, ask your MSP to confirm the PSA connection, the ticket's configuration or asset link, and the latest ticket sync. In Autotask, configuration items must be synced and linked to the device. |
 | Filters show no results | Clear the filters and check the result-limit notice. Filters search only the loaded tickets. |
 
 <Frame caption="Branch preview with sample data. This device has no visible linked tickets, so only Overview appears here.">
