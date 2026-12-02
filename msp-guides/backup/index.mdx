@@ -1,19 +1,25 @@
 ---
 title: "Backup"
-description: "Find device and Microsoft 365 backup reports, understand which providers show where, and ask for help."
+description: "Find device and Microsoft 365 backup reports, see what client companies see, and control who can open Backup."
 icon: shield-halved
 ---
 
 {/* Generated from /user-guides/backup/index.mdx by scripts/sync-msp-guides.py. Edit the source page, then rerun the script. */}
 
-Backup shows what your backup providers report: protection status, storage, backup dates and alerts. This guide is for MSP staff and company users who have Backup read access. Your MSP controls which providers are connected, which companies they map to and who can see Backup.
+Backup shows what your MSP's backup providers report: protection status, storage, backup dates and alerts. Every client company has its own Backup page with only that company's devices and workloads. MSP staff can look across all companies.
+
+Backup is a main module, so client company users can see it too. What they see depends on the permissions in their role, which the MSP sets. An MSP gives a client access by adding **Backup: Read** to the client's Company role, and limits it by leaving that permission out.
 
 These screens only report. They do not start backups, restore files, change retention or resolve provider alerts.
+
+<Frame caption="The Backup Dashboard for MSP staff, with one overview card per connected provider. Example data from MSPortal Demo.">
+  <img src="/images/product/backup-dashboard-msp.png" alt="Backup Dashboard with Protected devices, Needs attention, Failed backups, Unprotected devices and Storage used tiles above the Cove overview card" width="1440" height="960" />
+</Frame>
 
 ## Before you start
 
 - You have the **Backup** read permission. Without it, MSPortal sends you to Home.
-- Your MSP has connected a backup provider and mapped its customers to companies. See [Integrations](/user-guides/integrations/index).
+- Your MSP has connected a backup provider and mapped its customers to companies. If no backup provider is connected, Backup shows page not found. See [Integrations](/user-guides/integrations/index).
 - Check the company selector at the top of the page. Every Backup page follows it.
 
 ## Open Backup
@@ -23,10 +29,10 @@ These screens only report. They do not start backups, restore files, change rete
     Select **Backup** in the sidebar. The page opens on **Dashboard**.
   </Step>
   <Step title="Pick the company">
-    Use the company selector. MSP staff can choose any company they are allowed to see. Company users see the companies their MSP grants them.
+    MSP staff choose any company they are allowed to see, or **Global View**. Company users are locked to their own company.
   </Step>
   <Step title="Choose a tab">
-    Select **Dashboard**, **Devices**, **Microsoft 365** or **Alerts**. A tab appears only when MSPortal finds eligible data for the selected companies. If you open a hidden tab by its address, MSPortal sends you back to **Dashboard**.
+    Select **Dashboard**, **Devices**, **Microsoft 365** or **Alerts**. Depending on your portal's navigation style, the tabs are in the module sidebar or across the top of the page. A tab appears only when MSPortal finds eligible data for the selected companies. If you open a hidden tab by its address, MSPortal sends you back to **Dashboard**.
   </Step>
 </Steps>
 
@@ -35,22 +41,74 @@ These screens only report. They do not start backups, restore files, change rete
 | Tab | What it shows | Providers |
 | --- | --- | --- |
 | **Dashboard** | Protection tiles, one card per device-backup provider and Microsoft 365 summaries. | All below |
-| **Devices** | One row per backed-up device, workload or appliance asset. | Cove, Acronis, NinjaOne, Datto Backup, Slide Backup |
-| **Microsoft 365** | Exchange, OneDrive, SharePoint and Teams backups, or provider health reports. | Cove, Acronis, Kaseya SaaS Protection, Spanning Backup, NinjaOne SaaS Backup |
-| **Alerts** | Active and resolved backup alerts. | Acronis, Datto Backup, Slide Backup |
+| **Devices** | One row per backed-up device, workload or appliance asset. | Cove, Acronis, NinjaOne, Datto Backup, Slide Backup, Axcient x360Recover |
+| **Microsoft 365** | Exchange, OneDrive, SharePoint and Teams backups, or provider health reports. | Cove, Acronis, Kaseya SaaS Protection, Spanning Backup, Axcient x360Cloud, NinjaOne SaaS Backup, ConnectWise SaaS Backup |
+| **Alerts** | Active and resolved backup alerts. | Acronis, Datto Backup, Slide Backup, Axcient x360Recover, ConnectWise SaaS Backup |
 
 Inside **Microsoft 365**, a provider selector appears when more than one provider has data. Kaseya is labeled **SaaS Protection**. With one provider, its report opens directly.
 
-<Note>
-Company users see your MSP's managed service instead of vendor names. Cards and tabs read **Managed Device Backup** and **Managed Microsoft 365 Backup**, numbered when there are several. The **Provider** column and provider filters are for MSP staff only.
-</Note>
+## What clients see
+
+A client company user who has Backup access sees the same Backup module as MSP staff, limited to their own company. MSPortal presents your backup as a managed service rather than a list of vendors:
+
+- The company selector is locked to their company.
+- Dashboard provider cards merge into one **Managed Device Backup** card. Cove and Acronis Microsoft 365 cards read **Managed Microsoft 365 Backup**.
+- Microsoft 365 provider tabs read **Managed Microsoft 365 Backup 1**, **2** and so on.
+- **Devices** and **Alerts** have no **Provider** column or provider filter, and dashboard links open Devices filtered by status only.
+- Axcient panels hide **Open in x360Portal** and screenshot links.
+- Some vendor names still appear: SaaS health widget titles, a few detail panel notes (such as **Slide appliance** or a Datto sync note), alert titles and NinjaOne SaaS Backup organization names.
+
+<Tabs>
+  <Tab title="Client company user">
+    <Frame caption="A company user at Acorn Construction sees one Managed Device Backup card for their company.">
+      <img src="/images/product/backup-dashboard-client.png" alt="Backup Dashboard for a company user locked to Acorn Construction, with the Managed Device Backup card instead of a vendor card" width="1440" height="903" />
+    </Frame>
+  </Tab>
+  <Tab title="MSP staff">
+    <Frame caption="MSP staff see one card per provider, here Cove overview.">
+      <img src="/images/product/backup-dashboard-msp.png" alt="Backup Dashboard for MSP staff with the Cove overview card" width="1440" height="960" />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## How to give clients access (RBAC)
+
+Access to Backup comes from one permission, **Backup: Read**, in the company user's **Permissions Group** (a Company role). It covers every Backup tab. There are no Backup write actions and no separate per-company switch for the module.
+
+<Steps>
+  <Step title="Create or edit a Company role">
+    Go to **Settings > Users & Roles > Roles**. Click **Add Role** under **Company Roles**, or open an existing Company role.
+  </Step>
+  <Step title="Tick Backup read">
+    Type **Backup** in **Search permissions** and tick **Read** for **Backup**. Backup has only a Read level.
+
+    <Frame caption="Searching for Security and Backup and ticking their Read permissions in an unsaved Company role.">
+      <img src="/images/product/company-role-security-backup.gif" alt="Animation of the Create Company Role dialog: typing Security, ticking Security and Security Awareness Read, then typing Backup and ticking Backup Read" width="696" height="800" />
+    </Frame>
+  </Step>
+  <Step title="Save the role">
+    Click **Create Role**, or save your changes. Editing a role changes access for everyone who has it.
+  </Step>
+  <Step title="Assign the role">
+    Go to **Settings > Users & Roles > Company Users**, open the person, click **Edit**, choose the role in **Permissions Group** and click **Save Changes**. For several people at once, see [Change a Company user's permissions](/user-guides/settings/change-company-user-permissions).
+  </Step>
+  <Step title="Check the client's view">
+    Ask the user to reopen Backup, or sign out and back in. **Backup** appears in their sidebar once their role allows it and a backup provider is connected.
+  </Step>
+</Steps>
+
+### Limit or remove a client's access
+
+- To hide Backup from a client, give their users a Company role without **Backup: Read**. Opening a Backup address then returns them to Home.
+- Company users see only their own company. Unmapped provider customers appear for no client. Map them in [Integration company mapping](/user-guides/settings/integration-company-mapping).
+- Kaseya SaaS Protection, Spanning Backup and Axcient x360Cloud also need their integration feature turned on for your MSPortal account before anyone sees them.
 
 ## Choose a task
 
 - [Read the Backup Dashboard](/msp-guides/backup/read-dashboard)
 - [Find device backups and review their status](/msp-guides/backup/find-device-backups)
 - [Read Cove and Acronis Microsoft 365 backups](/msp-guides/backup/read-microsoft-365-backups)
-- [Read Kaseya and Spanning backup health](/msp-guides/backup/read-saas-backup-health)
+- [Read SaaS backup health](/msp-guides/backup/read-saas-backup-health)
 - [Open backup details for one device or resource](/msp-guides/backup/read-backup-details)
 - [Review backup alerts](/msp-guides/backup/review-alerts)
 
@@ -75,17 +133,18 @@ Company users see your MSP's managed service instead of vendor names. Cards and 
     Map each provider customer or organization to the right company. Unmapped customers do not appear in client views.
   </Step>
   <Step title="Check the user's access">
-    Confirm the user's role has Backup read access. See [Change Company user permissions](/user-guides/settings/change-company-user-permissions). Kaseya SaaS Protection and Spanning Backup also need their integration feature turned on for your account.
+    Confirm the user's Company role has **Backup: Read**, as described above.
   </Step>
 </Steps>
 
-Setup guides: [Cove](/user-guides/integrations/enable-cove-backup-integration), [Acronis](/user-guides/integrations/enable-acronis-integration), [NinjaOne](/user-guides/integrations/enable-ninjaone-integration), [Kaseya SaaS Protection](/user-guides/integrations/enable-kaseya-saas-protection-integration) and [Spanning Backup](/user-guides/integrations/enable-spanning-integration).
+Setup guides: [Cove](/user-guides/integrations/enable-cove-backup-integration), [Acronis](/user-guides/integrations/enable-acronis-integration), [NinjaOne](/user-guides/integrations/enable-ninjaone-integration), [NinjaOne SaaS Backup](/user-guides/integrations/enable-ninjaone-saas-backup-integration), [Datto Backup](/user-guides/integrations/enable-datto-backup-integration), [Slide Backup](/user-guides/integrations/enable-slide-integration), [Kaseya SaaS Protection](/user-guides/integrations/enable-kaseya-saas-protection-integration), [Spanning Backup](/user-guides/integrations/enable-spanning-integration) and [ConnectWise SaaS Backup through ConnectWise Asio](/user-guides/integrations/enable-connectwise-asio-integration#connectwise-saas-backup). Axcient has no setup guide yet.
 
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| **Backup** is missing from the sidebar, or you land on Home | Your role lacks Backup read access. Ask an MSP administrator. |
+| **Backup** is missing from the sidebar, or you land on Home | Your role lacks **Backup: Read**. Ask an MSP administrator. |
+| Backup shows page not found | No backup provider is connected for your MSP. |
 | A tab is missing | Nothing eligible exists for the selected companies. Change the company selection, or ask your MSP to check the connection and mapping. |
 | The dashboard shows **No Backup Data Yet** | No provider has reported data for these companies yet. MSP staff check **Settings > Integrations** and company mapping. |
 | A message says some backup data could not be loaded | One provider failed to read. Totals leave that provider out, so treat zeros as unknown. |
@@ -93,11 +152,14 @@ Setup guides: [Cove](/user-guides/integrations/enable-cove-backup-integration), 
 ## Frequently asked questions
 
 <AccordionGroup>
+  <Accordion title="Can client companies see Backup?">
+    Yes, when their Company role has **Backup: Read**. Each company user sees only their own company, presented as a managed backup service.
+  </Accordion>
   <Accordion title="Does Backup require Cove?">
-    No. Cove, Acronis, NinjaOne, Datto Backup, Slide Backup, Kaseya SaaS Protection, Spanning Backup and NinjaOne SaaS Backup each feed different tabs, as shown above.
+    No. Cove, Acronis, NinjaOne, Datto Backup, Slide Backup, Axcient, Kaseya SaaS Protection, Spanning Backup, NinjaOne SaaS Backup and ConnectWise SaaS Backup each feed different tabs, as shown above.
   </Accordion>
   <Accordion title="Where is the Sync button?">
-    Backup has no Sync button. The Kaseya and Spanning reports have **Refresh**, which reloads data already imported. MSP staff check provider syncs under **Settings > Integrations**.
+    Backup has no Sync button. MSP staff check provider syncs under **Settings > Integrations**.
   </Accordion>
   <Accordion title="Does an empty dashboard mean every backup is healthy?">
     No. Missing mappings, unavailable data or a load problem can show empty results or zero totals. Ask your MSP to confirm.
@@ -109,6 +171,7 @@ Setup guides: [Cove](/user-guides/integrations/enable-cove-backup-integration), 
 
 ## Related guides
 
+- [Security](/msp-guides/security/index)
 - [Integrations](/user-guides/integrations/index)
 - [Company overview](/msp-guides/company-overview/index)
 - [Devices](/msp-guides/devices/index)

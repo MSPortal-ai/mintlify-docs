@@ -6,7 +6,7 @@ icon: shield-halved
 
 {/* Generated from /user-guides/security/read-edr-incidents.mdx by scripts/sync-msp-guides.py. Edit the source page, then rerun the script. */}
 
-Use this page to review endpoint detection and response (EDR) detections from Acronis and Huntress on the **Security > EDR** tab. It is for company users and MSP staff.
+Use this page to review endpoint detection and response (EDR) detections from Acronis and Huntress on the **Security > EDR** tab. It is for company users and MSP staff. Company users see only their own company's detections.
 
 ## Before you start
 
@@ -20,20 +20,24 @@ The **EDR** tab has two views, **Overview** and **Detections**. It opens on **Ov
 
 Open **Security > EDR** and check the company selector.
 
+<Frame caption="The EDR Overview for MSP staff. Example data from MSPortal Demo with Huntress connected.">
+  <img src="/images/product/security-edr-overview-msp.png" alt="EDR Overview with Open detections, Resolved, Active agents and Pending remediations tiles, a Detections per week chart, Open by severity and a Detection status donut" width="1440" height="960" />
+</Frame>
+
 | Section | What it shows |
 | --- | --- |
 | **Open detections** | Detections nobody has started on, with a sparkline of new detections per week. Click it to open **Detections** filtered to open items. |
 | **Resolved** | The share of all detections that are resolved, with the count underneath. |
-| **Agents online** | Agents reporting in, out of all agents. It appears when at least one agent is imported. |
-| **Pending remediations** | Huntress remediations waiting for approval. It appears when Huntress is connected. |
-| **Not mitigated** | Acronis incidents the agent could not contain. It appears when Acronis is connected. |
+| **Active agents** | Agents reporting in, out of all agents. |
+| **Pending remediations** | Huntress remediations waiting for approval. It appears when Huntress is connected. Click it to open **Detections** filtered to open remediations. |
+| **Not Mitigated** | Acronis incidents the agent could not contain. It appears when Acronis is connected. |
 | **Detections per week** | New detections per week over the last 12 weeks. Each point covers seven days, and the last one ends today. |
 | **Open by severity** | Open detections by severity. |
 | **Detection status** | Every detection split into **Open**, **In progress**, and **Resolved**. |
 
 The tiles and charts count Acronis incidents and Huntress escalations and incident reports. Huntress remediations count only in **Pending remediations**.
 
-Agent counts have no history in MSPortal, so **Agents online** shows today's value only. A Huntress agent counts as online when Huntress reports it active, or when it called back in the last 30 days.
+Agent counts have no history in MSPortal, so **Active agents** shows today's value only. A Huntress agent counts as online when Huntress reports it active, or when it called back in the last 30 days.
 
 ## Find a detection
 
@@ -45,14 +49,27 @@ Agent counts have no history in MSPortal, so **Agents online** shows today's val
     Every column has a filter. **Detection** searches the title, host, reference, and company. **Type** picks **Incident**, **Escalation**, **Incident report**, or **Remediation**; it lists only the types your connected integrations produce. **Host** matches the host name. **Company**, **Severity**, and **Status** pick from a list. **Detected** takes a date range. Filtering returns you to page 1.
   </Step>
   <Step title="Read a row">
-    Each row shows **Detection** (the title, with its reference underneath), **Type**, **Host**, **Company**, **Severity**, **Status**, and **Detected**. The table shows 25 detections per page, newest first. Click a column header to sort by it.
+    Each row shows **Detection** (the title, with its reference underneath), **Type**, **Host**, **Company**, **Severity**, **Status**, and **Detected**. The table shows 25 detections per page. Click a column header to sort by it.
   </Step>
   <Step title="Open the details">
     Click a row, away from its checkbox and its three-dot menu, to open the side panel.
   </Step>
 </Steps>
 
-MSP staff also see a **Source** column, naming Acronis or Huntress, when both are connected. It can be filtered but not sorted.
+<Tabs>
+  <Tab title="MSP staff">
+    <Frame caption="EDR Detections for MSP staff. Example data from MSPortal Demo.">
+      <img src="/images/product/security-edr-detections-msp.png" alt="EDR Detections table with Detection, Type, Host, Company, Severity, Status and Detected columns and a three-dot menu on each row" width="1440" height="960" />
+    </Frame>
+  </Tab>
+  <Tab title="Client company user">
+    <Frame caption="A company user sees their own company's detections, without a Source column.">
+      <img src="/images/product/security-edr-detections-client.png" alt="EDR Detections table for a company user locked to Acorn Construction" width="1440" height="903" />
+    </Frame>
+  </Tab>
+</Tabs>
+
+MSP staff also see a **Source** column, naming Acronis or Huntress, when both are connected. It can be filtered but not sorted. Company users never see it.
 
 A link from the Security Dashboard can open **Detections** with **Status** already set. Clear the filter to see every detection.
 
@@ -79,7 +96,7 @@ A link from the Security Dashboard can open **Detections** with **Status** alrea
 
 ## Read the details
 
-Click an Acronis incident to open its full panel. The title reads **Incident #** followed by the incident number.
+MSP staff who click an Acronis incident open its full panel. The title reads **Incident #** followed by the incident number.
 
 - The top shows the State and Mitigation badges and the **Categories**.
 - **Host** lists **Host Name**, **Domain**, **IP Address**, **Agent Version**, and **Company**.
@@ -88,9 +105,13 @@ Click an Acronis incident to open its full panel. The title reads **Incident #**
 
 State and Mitigation are separate in Acronis. A closed incident can still be **Not Mitigated**, and a **Mitigated** incident can still be open. Read both.
 
-Click any other row to open a shorter panel with **Status**, **Severity**, **Host Name**, **Company**, **Detected**, and **Reference**. MSP staff also see **Open in vendor console**.
+Click any other row to open a shorter panel with **Status**, **Severity**, **Host Name**, **Company**, **Detected**, and **Reference**. MSP staff also see **Open in vendor console** when the vendor supplied a link. Company users always get this shorter panel, Acronis incidents included, so they do not see categories or mitigation.
 
-The vendor console needs your own sign-in to that vendor. Company users do not see vendor names or vendor console links on the **EDR** tab.
+<Frame caption="The shorter detection panel, as a company user sees it.">
+  <img src="/images/product/security-edr-panel-client.png" alt="EDR detection panel for a Huntress remediation with Status, Severity, Host Name, Company, Detected and Reference" width="480" height="308" />
+</Frame>
+
+The vendor console needs your own sign-in to that vendor. Company users do not see vendor names, the **Identifiers** block, or vendor console links on the **EDR** tab.
 
 This tab is read-only for the detections themselves. You cannot change a status, approve a remediation, or export a CSV here. To follow up, see [Follow up on EDR detections](/msp-guides/security/follow-up-edr-incidents).
 
@@ -103,7 +124,7 @@ This tab is read-only for the detections themselves. You cannot change a status,
 | **No detections in the last 12 weeks** | Nothing new was detected for your selected companies in that time. Check the company selector and the integration sync. |
 | Zero counts on every tile | The integration may not be synced, or its records are unmapped. Zero counts do not prove you are safe. |
 | **Could not load detections.** | Reload the page. If it keeps failing, report it through the [Home AI Assistant](/msp-guides/ticketing/open-a-ticket). |
-| **Security integration unavailable** | Neither Acronis nor Huntress is connected, or you lack Security read access. Ask your MSP admin. |
+| The **EDR** tab is missing, or its address shows page not found | Neither Acronis nor Huntress is connected, or you lack Security read access. Ask your MSP admin. |
 | **Open in vendor console** is missing | The vendor did not supply a link for that detection, or you are a company user. |
 
 ## Frequently asked questions
@@ -115,7 +136,7 @@ This tab is read-only for the detections themselves. You cannot change a status,
   <Accordion title="Does Resolved mean an Acronis incident is mitigated?">
     No. Status follows the Acronis state. Open the incident and read **Mitigation** too.
   </Accordion>
-  <Accordion title="Does Agents online mean the device is online right now?">
+  <Accordion title="Does Active agents mean the device is online right now?">
     Not always. A Huntress agent also counts when it called back in the last 30 days.
   </Accordion>
   <Accordion title="Can I approve a remediation or close a detection here?">

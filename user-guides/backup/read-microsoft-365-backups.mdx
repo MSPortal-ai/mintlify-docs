@@ -4,7 +4,9 @@ description: "Find Exchange, OneDrive, SharePoint and Teams backup records from 
 icon: shield-halved
 ---
 
-Backup > Microsoft 365 lists the Exchange, OneDrive, SharePoint and Teams resources your backup providers protect. This guide covers the Cove and Acronis tables. MSP staff and company users with Backup read access can use it. For the other providers, see [Kaseya and Spanning health](/user-guides/backup/read-saas-backup-health). NinjaOne SaaS Backup is covered in [Read backup details](/user-guides/backup/read-backup-details).
+Backup > Microsoft 365 lists the Exchange, OneDrive, SharePoint and Teams resources your backup providers protect. This guide covers the Cove and Acronis tables. MSP staff and company users with Backup read access can use it, and company users see only their own company. Kaseya SaaS Protection, Spanning Backup, Axcient x360Cloud and ConnectWise SaaS Backup show health reports instead. See [Read SaaS backup health](/user-guides/backup/read-saas-backup-health). NinjaOne SaaS Backup has its own table, described below.
+
+This tab needs a provider that reports Microsoft 365 data. MSPortal Demo has none, so this page has no screenshots yet. Setup guides: [Cove](/user-guides/integrations/enable-cove-backup-integration) and [Acronis](/user-guides/integrations/enable-acronis-integration).
 
 ## Before you start
 
@@ -19,7 +21,7 @@ Backup > Microsoft 365 lists the Exchange, OneDrive, SharePoint and Teams resour
     Go to **Backup > Microsoft 365**.
   </Step>
   <Step title="Choose a provider">
-    If a provider selector appears, choose **Cove** or **Acronis**. With one provider, there is no selector. Company users see numbered services such as **Managed Microsoft 365 Backup 1** instead of vendor names.
+    If a provider selector appears, choose **Cove** or **Acronis**. With one provider, there is no selector. Company users see numbered services such as **Managed Microsoft 365 Backup 1** instead of vendor names. The selected provider is kept in the page address, so you can bookmark it.
   </Step>
   <Step title="Choose a workload">
     Select **Exchange**, **OneDrive**, **SharePoint** or **Teams** in the summary strip. Each shows a count labeled backups.
@@ -39,7 +41,7 @@ Backup > Microsoft 365 lists the Exchange, OneDrive, SharePoint and Teams resour
 | **SharePoint** | A site or site collection |
 | **Teams** | A team |
 
-The line above the table shows the workload, its resource count and, when the provider reports them, its seats and storage.
+The line above the table shows the workload and its resource count, for example **Exchange · 42 resources**.
 
 ## Read the results
 
@@ -58,10 +60,27 @@ Use the column toggle to show hidden columns. You can filter by name, company, s
 ## Loaded limits
 
 - Acronis lists resources with activity in the last 90 days. Older inactive resources can be absent.
-- MSPortal loads up to 500 Cove records in total and up to 500 Acronis records per resource kind. Filters and paging do not fetch beyond that.
-- The Acronis workload count can be larger than the rows you can browse, because it uses the provider's total.
+- Filters and paging run on the server, across every imported record.
+- The Acronis workload count uses the provider's total, so it can differ from the rows you can browse.
 
 Treat these tables as a report, not a complete inventory. If records are missing, check the provider, workload, company selection and filters, then ask your MSP to compare with the provider and check the sync.
+
+## Read NinjaOne SaaS Backup
+
+<Steps>
+  <Step title="Open the provider">
+    Go to **Backup > Microsoft 365** and choose **NinjaOne SaaS Backup**. Setup: [NinjaOne SaaS Backup](/user-guides/integrations/enable-ninjaone-saas-backup-integration).
+  </Step>
+  <Step title="Read the summary">
+    The stats above the table show **Backup records**, **Reported errors**, **No backup timestamp** and **Deactivated**. Select one to filter the table to it.
+  </Step>
+  <Step title="Review the table">
+    Columns are **Backup records**, **Organizations**, **Company**, **Workload**, **Source status** and **Last backup**. The table shows 50 rows per page, and you can choose 25 or 100.
+  </Step>
+  <Step title="Open a record">
+    Select a row for its status and recent changes. See [Read backup details](/user-guides/backup/read-backup-details#read-ninjaone-saas-backup-history).
+  </Step>
+</Steps>
 
 ## Troubleshooting
 
@@ -69,8 +88,8 @@ Treat these tables as a report, not a complete inventory. If records are missing
 | --- | --- |
 | The **Microsoft 365** tab is missing | Cove or Acronis has no Microsoft 365 data for these companies, or Microsoft 365 backup is off. Ask your MSP. |
 | A workload shows **No ... Backup Data** | That provider reports none for the workload. Ask your MSP to check the provider. |
-| An Acronis resource is missing | It may have had no activity in 90 days, or the 500-record cap hid it. |
-| Counts look larger than the table | The count uses the provider's total. The table is capped. |
+| An Acronis resource is missing | It may have had no activity in 90 days. |
+| Counts look larger than the table | The Acronis count uses the provider's total. |
 
 ## Frequently asked questions
 

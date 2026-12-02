@@ -4,7 +4,7 @@ description: "Filter device backup records and read their status, last backup da
 icon: shield-halved
 ---
 
-Backup > Devices lists backed-up devices, workloads and appliance assets from Cove, Acronis, NinjaOne, Datto Backup and Slide Backup. MSP staff and company users with Backup read access can use it.
+Backup > Devices lists backed-up devices, workloads and appliance assets from Cove, Acronis, NinjaOne, Datto Backup, Slide Backup and Axcient x360Recover. MSP staff and company users with Backup read access can use it. Company users see only their own company's devices.
 
 ## Before you start
 
@@ -22,7 +22,7 @@ Backup > Devices lists backed-up devices, workloads and appliance assets from Co
     Confirm the company selector. MSP staff should select the company before they look into one client's device.
   </Step>
   <Step title="Filter the list">
-    Use the **Device** filter to search by name. Use **Status** to narrow by result. MSP staff also get a **Provider** filter when more than one provider is connected.
+    Type in the **Device**, **Company** or **Type** filter to search by text. Use **Status** to narrow by result, **Last Backup** for a date range, and the storage columns for a size range in GiB. MSP staff also get a **Provider** filter when more than one provider is connected.
   </Step>
   <Step title="Read the row">
     Check **Type**, **Status**, **Last Backup** and the storage columns.
@@ -30,7 +30,23 @@ Backup > Devices lists backed-up devices, workloads and appliance assets from Co
   <Step title="Page through results">
     The list shows 25 rows per page. Use the pager for more.
   </Step>
+  <Step title="Save the view (optional)">
+    Select **Save Filter** to keep the current filters as a saved view you can reopen later.
+  </Step>
 </Steps>
+
+<Tabs>
+  <Tab title="MSP staff">
+    <Frame caption="Devices for MSP staff. Each Cove workload, such as Files and folders or System state, is its own row. Example data from MSPortal Demo.">
+      <img src="/images/product/backup-devices-msp.png" alt="Backup Devices list of Acorn Construction workloads with Device, Company, Type, Status, Last Backup and Used storage columns" width="1440" height="960" />
+    </Frame>
+  </Tab>
+  <Tab title="Client company user">
+    <Frame caption="A company user sees the same list for their own company, without a Provider column or filter.">
+      <img src="/images/product/backup-devices-client.png" alt="Device Backups list for a company user at Acorn Construction with no Provider column" width="1440" height="903" />
+    </Frame>
+  </Tab>
+</Tabs>
 
 The default **Status** filter shows Success, Completed, Ok, Warning, InProcess, Failed, Error, Critical and Paused. **Not Configured** rows are hidden at first. To see them, choose **Not Configured** in **Status**. Clearing the filter returns to the default set, not to every status.
 
@@ -46,22 +62,18 @@ Selecting a tile, a status segment or a bar on the [Backup Dashboard](/user-guid
 | --- | --- |
 | **Device** | The provider's device or resource name. Datto Backup and Slide Backup rows also name the appliance under it. Acronis lists each machine, virtual machine, NAS and database that has a backup plan. A resource backed up through another machine names it below, for example **via ACME-HV01**. A company whose machines are not listed yet shows one usage row that can stand for several workloads. |
 | **Company** | The mapped company. |
-| **Provider** | Cove, Acronis, NinjaOne, Datto Backup or Slide Backup. MSP staff see it only when several providers are connected. |
+| **Provider** | The provider's full name, such as **Cove Data Protection** or **Acronis Cyber Protect**. MSP staff see it only when several providers are connected. Company users never see it. |
 | **Type** | The reported backup plugin, resource type or backup type. |
 | **Status** | The imported result. **Not Configured** means the source reports no backup setup. **Paused** means an MSP stopped the backup on purpose. **Unknown** means no status. |
-| **Last Backup** | The latest backup date. Shown when Cove, Acronis, Datto Backup or Slide Backup is connected. **Never** or a dash is not a successful backup. |
-| **Protected data** | Data selected for backup in the latest session. Cove and Slide Backup only. Hidden by default. |
+| **Last Backup** | The latest backup date. **Never** or a dash is not a successful backup. |
+| **Protected data** | Data selected for backup in the latest session. Cove, Slide Backup and Axcient only. Hidden by default. |
 | **Used storage** | Storage used after compression and deduplication, including retained backups. Cove reports an **Account total** across all workloads. Datto Backup and Slide Backup report an **Appliance total**. |
 
 Select the column toggle above the table to show or hide columns. Missing or zero storage is not proof of protection. Read the status and date together, not the badge color alone.
 
-## Multi-company selections
-
-Some providers cannot be narrowed to a selection of several companies. MSPortal leaves their devices out and shows a note naming them. Select one company, or **Global View**, to see them. Company users see the note as "Some backup".
-
 ## Open a device's details
 
-Select a row to open its panel. Cove device rows do not open a panel.
+Select a row to open its panel. Cove device rows do not open a panel. Company users see device types such as **Managed backup** where the provider's own backup type would name the vendor.
 
 | Provider | What opens |
 | --- | --- |
@@ -69,6 +81,7 @@ Select a row to open its panel. Cove device rows do not open a panel.
 | NinjaOne | Storage and timestamps |
 | Datto Backup | Asset status, snapshots and backup history |
 | Slide Backup | Asset status, recovery points and backup history |
+| Axcient x360Recover | Asset status, recovery points and backup history |
 
 See [Read backup details](/user-guides/backup/read-backup-details).
 
@@ -76,9 +89,9 @@ See [Read backup details](/user-guides/backup/read-backup-details).
 
 | Problem | What to do |
 | --- | --- |
-| No devices appear | Check the company selector and the default **Status** filter. Then ask your MSP to check the integration and mapping. A provider read failure can show an empty list. |
-| A provider's devices are missing | You may have several companies selected. Select one company or **Global View**. |
-| **Last Backup** is missing | NinjaOne-only lists have no **Last Backup** column. Open the NinjaOne row for **Last Success**, **Last Failure** and **Last Synced**. |
+| No devices appear | Check the company selector and the default **Status** filter. Then ask your MSP to check the integration and mapping. |
+| **Device backups could not be loaded. Try again.** | Select **Retry**. If it keeps failing, ask your MSP to check the provider connection. |
+| **Last Backup** shows a dash | The provider sent no backup time for that row. For NinjaOne, open the row for **Last Success**, **Last Failure** and **Last Synced**. |
 | You need an export | The Backup tables have no CSV export. |
 
 ## Frequently asked questions
