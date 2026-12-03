@@ -1,0 +1,159 @@
+---
+title: 'Analyze Client'
+description: "Ask the AI assistant why a company's Client Health score is where it is, see where to focus first, and turn the next steps into tasks and Planner items."
+icon: 'sparkles'
+---
+
+A Client Health score tells you a company needs attention, but not always what to fix first. **Analyze client** does that work for you. The AI assistant reads the company's score, ranks the areas costing the most points, looks at the records behind the weak measurements, and proposes the next steps as tasks and Planner items you can add with one click.
+
+This guide is for MSP staff. Company users never see **Analyze client**.
+
+## Before you start
+
+- AI must be on for your MSP, and you need the AI assistant. See [AI Assistant](/user-guides/ai-assistant/index).
+- Your role needs Client Health read access (`read_customer_success`).
+- The company needs a published Client Health score. See [Refresh Client Health scores](/user-guides/msp-tools/refresh-client-health).
+- AI must be on for the company. The assistant cannot analyze a company with AI turned off. See [Turn off AI for a company](/user-guides/settings/companies#turn-off-ai-for-a-company).
+
+## Start an analysis
+
+<Steps>
+  <Step title="Open the company">
+    Open the company's Client Health page: go to **MSP Tools > Client Success**, select the **Health** tab, then click the company's row. You can also start from the company's own page: choose the company in the company selector, so **Overview** shows that one company.
+  </Step>
+  <Step title="Select Analyze client">
+    **Analyze client** is in the page header. MSPortal selects the company in the company selector, opens the assistant, starts a new conversation and asks: "Analyze *company*: why are its Client Health numbers where they are, and where should we focus first?"
+  </Step>
+  <Step title="Read the answer">
+    The assistant answers in the conversation. See [What the analysis covers](#what-the-analysis-covers).
+  </Step>
+  <Step title="Review the proposed next steps">
+    The proposed tasks and Planner items appear as **Review change** cards. Nothing is created until you apply a card. See [Add the next steps](#add-the-next-steps).
+  </Step>
+</Steps>
+
+You can also ask the assistant yourself, for example "Why is this client's health score low?", while that one company is selected in the company selector.
+
+**Analyze client** does not appear on a parent company's combined view. Choose the single company first.
+
+## What the analysis covers
+
+The assistant answers in this order.
+
+1. **The score.** The company's health score, risk level and trend, in one line.
+2. **The areas costing the most points.** The Client Health areas (dimensions), ranked by the points each one costs the overall score, most first. The assistant reads every measurement behind the score, explains what the weak ones show and why, and quotes the figures from the records it read. Areas that cost little are skipped.
+3. **Where to focus.** Two to four changes that would raise the score most, highest impact first.
+
+At the end, it notes in one line each any area that has no score and anything it could not read.
+
+### How points lost work
+
+Each area costs the overall score its weight times what it is missing from 100. An area weighted 18% that scores 60 costs about 7 points. That is the most fixing the area can add back, and only if every measurement in it reaches 100. The assistant says "up to" for that reason, and never promises a score change from fixing one measurement.
+
+### The records behind weak measurements
+
+For every measurement scoring under 70, the assistant reads the records behind it, such as recent and open tickets, overdue Planner items, missing Standards, the last meeting, NPS and CSAT responses, overdue invoices and slow payments, quotes and opportunities, late projects, offline servers, unpatched devices, goals that are behind and overdue compliance checks. Measurements that score well are not drilled into.
+
+The score was computed on its scorecard date, but the records are read today. A record dated after the scorecard is reported as current, never as the cause of the score.
+
+### Support hours: volume or duration
+
+When reactive hours per endpoint or the effective hourly rate is weak, the assistant splits the support hours into their two causes, compared with the average across all your clients:
+
+- **Volume:** too many tickets, measured as tickets opened per endpoint per month.
+- **Duration:** tickets that run long, shown by the tickets holding the most hours and how much of the period's hours they hold.
+
+It calls the cause volume only when the hours are spread thin across many tickets, and duration only when a few tickets hold most of the hours. Otherwise it gives the figures and says they do not settle it. This split uses the **Financial** tab's default three-month period and needs Financial reporting access (`read_financial_reporting`). Without it, the assistant says the split is left out and that someone with Financial access can see it.
+
+### When there is too little data
+
+When the company shows **Limited data**, the assistant says which measurements have data and which are missing, suggests connecting or mapping those sources, and stops. It does not rank areas or propose next steps. When the company has no score at all, it says so.
+
+## Add the next steps
+
+The assistant proposes each next step as its own **Review change** card:
+
+| Kind of step | Becomes | Examples |
+| --- | --- | --- |
+| Work your team does itself | A company task, with no due date | Calls, account reviews, contact and role updates, ticket reviews, collections, data clean-up, pricing reviews |
+| A project you would sell or deliver to the client | A Planner item, hidden from company users, with no dates, so it lands in Planner's **Unscheduled** column | Projects that close a gap the analysis found |
+
+A Planner item's description is written for the client, so you can share it later. The reasoning and figures go in its **Private Notes (Internal Only)**, never in the description or the public **Notes**.
+
+<Steps>
+  <Step title="Read each card">
+    Check the target company and the details on each card.
+  </Step>
+  <Step title="Apply or discard">
+    Click **Apply change** to create one, or **Discard** to drop it. When a reply holds more than one card, **Apply all** applies every card still waiting, top to bottom.
+  </Step>
+  <Step title="Follow up">
+    Company tasks are shared with the company's assigned team. See [Share tasks with a company](/user-guides/tasks/index#share-tasks-with-a-company). Planner items wait in **Unscheduled** until you give them dates. To show one to the client, open it, clear **Hide from company users** and save. See [Make work visible to company users](/user-guides/planner/create-and-edit-items#make-work-visible-to-company-users).
+  </Step>
+</Steps>
+
+Open Planner items for the company are never proposed again. Planner cards appear only when your MSP has Planner and your role can write Planner items. Without that access, the assistant lists the next steps as recommendations only.
+
+## Who can do what
+
+| You can | You need |
+| --- | --- |
+| See **Analyze client** and run the analysis | MSP staff, the AI assistant and Client Health read access (`read_customer_success`) |
+| See the records behind a weak measurement | Read access to that module, such as Tickets, Planner, Standards, Meetings, Surveys, Invoices, Quotes, Projects, Devices, Goals or Compliance. NPS respondent names and comments need access to survey answers |
+| See the support hours split | Financial reporting access (`read_financial_reporting`) |
+| Get Planner item cards | Planner write access, with Planner on for your MSP |
+| Get company task cards | MSP staff who can use Tasks |
+
+The assistant reads only what you can already see. When you cannot read a module a weak measurement needs, the answer says that part was left out, instead of guessing.
+
+## Privacy
+
+- The analysis uses your own access and the selected company. It never reads another company's records, except the averages across all your clients used for the support hours comparison.
+- Nothing is sent to an AI model for a company with AI turned off.
+- Nothing changes in MSPortal or your PSA until you apply a card.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| No **Analyze client** button | Check that AI and the assistant are on for you, that your role has Client Health read access, and that you are on a single company, not a parent company's combined view. |
+| **The analysis could not start. Try again.** | MSPortal could not switch the company selector to the company or open the assistant in time. Try again. If it keeps happening, select the company in the company selector first. |
+| The assistant says the company has no score yet | Click **Refresh Scores** on the **Health** tab, or check that the company's data sources are connected and mapped. |
+| The answer is only about missing data | The company shows **Limited data**. Connect or map the sources it names, then refresh the scores. |
+| A part of the analysis was left out | Your role cannot read that module, or the read failed. Ask an administrator, or try again later. |
+| No Planner cards | Your role cannot write Planner items, or Planner is off for your MSP. |
+| The assistant refuses the company | AI is turned off for that company. |
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Does Analyze client change the score?">
+    No. It explains the current score. Scores change after the next refresh.
+  </Accordion>
+  <Accordion title="Can company users see the analysis?">
+    No. The analysis weighs your own service and margins, so it is for MSP staff only.
+  </Accordion>
+  <Accordion title="Are the proposed Planner items shown to the client?">
+    No. They are created hidden from company users, with the reasoning in private notes.
+  </Accordion>
+  <Accordion title="Why does the assistant say 'up to' a number of points?">
+    The points an area costs are the most it can add back, and only if every measurement in it reaches 100.
+  </Accordion>
+</AccordionGroup>
+
+## Related guides
+
+<CardGroup cols={2}>
+  <Card title="Client Health" icon="heart-pulse" href="/user-guides/msp-tools/client-health">
+    Review every client relationship in one place.
+  </Card>
+  <Card title="Read a company's health details" icon="chart-line" href="/user-guides/msp-tools/read-client-health-details">
+    Read the areas, metrics and drivers behind a score.
+  </Card>
+  <Card title="Understand scoring and evidence" icon="scale-balanced" href="/user-guides/msp-tools/understand-health-scoring">
+    See what each area measures.
+  </Card>
+  <Card title="AI Assistant" icon="sparkles" href="/user-guides/ai-assistant/index">
+    Ask questions and review proposed changes.
+  </Card>
+</CardGroup>
