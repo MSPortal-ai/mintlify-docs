@@ -37826,6 +37826,221 @@
           "companyId"
         ],
         "description": "Holds the fields the endpoint receives for this event: the ones chosen for it, or its defaults. The id and company are always sent."
+      },
+      "OnboardingTaskTicketsResult": {
+        "type": "object",
+        "properties": {
+          "portalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "taskTitle": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId",
+                "taskTitle",
+                "error"
+              ]
+            }
+          },
+          "people": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "unlinked": {
+                  "type": "integer"
+                },
+                "notAdded": {
+                  "type": "integer"
+                },
+                "ownerNotSet": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "unlinked",
+                "notAdded",
+                "ownerNotSet"
+              ]
+            },
+            "description": "By task id: assignees a created PSA ticket did not get (no PSA member, or refused by the PSA)"
+          }
+        },
+        "required": [
+          "portalId",
+          "created",
+          "failed"
+        ]
+      },
+      "OnboardingTaskAssignmentRequest": {
+        "type": "object",
+        "properties": {
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Tasks to change; required for every change except reassignStaff and assignRole"
+          },
+          "setStaffUserIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200,
+            "description": "MSP tasks: replace the staff, in order. The first owns the linked PSA ticket; [] unassigns."
+          },
+          "addStaffUserIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "MSP tasks: add staff after the current ones"
+          },
+          "removeStaffUserIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "MSP tasks: remove staff"
+          },
+          "setContactIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 1000,
+            "description": "Client tasks: the portal contacts the tasks go to; null or [] = every contact"
+          },
+          "reassignStaff": {
+            "type": "object",
+            "properties": {
+              "fromUserId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "toUserId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "roleName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              }
+            },
+            "required": [
+              "fromUserId",
+              "toUserId"
+            ],
+            "description": "Portal-wide: move one staffer's MSP tasks to another (null removes them), optionally one team role's"
+          },
+          "assignRole": {
+            "type": "object",
+            "properties": {
+              "roleName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "userId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "onlyUnassigned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "roleName",
+              "userId"
+            ],
+            "description": "Portal-wide: add a staffer to every MSP task of a team role"
+          }
+        }
+      },
+      "OnboardingTaskTicketsRequest": {
+        "type": "object",
+        "properties": {
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Only these tasks; default every task without a ticket"
+          }
+        }
+      },
+      "OnboardingTaskAssignmentResult": {
+        "type": "object",
+        "properties": {
+          "portalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setStaff",
+              "editStaff",
+              "setContacts",
+              "reassignStaff",
+              "assignRole"
+            ]
+          },
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "kept": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "portalId",
+          "kind",
+          "taskIds"
+        ]
       }
     },
     "parameters": {}
@@ -51264,7 +51479,7 @@
     "/api/public/v1/surveys/csat-reviews": {
       "get": {
         "summary": "List the CSAT review queue",
-        "description": "Ratings below the review threshold (built-in CSAT plus imported HaloPSA, Autotask, Simplesat, CrewHu and SmileBack ratings) with review status, explanation and any corrected rating. scope=mine (default) lists the linked user's reviews; scope=all the whole queue. Staff only; requires the csat_review_queue feature (403 otherwise). Scope surveys.read; permission view_csat.",
+        "description": "Ratings below the review threshold (built-in CSAT plus imported HaloPSA, Autotask, Simplesat, CrewHu and SmileBack ratings) with review status, explanation and any corrected rating. scope=mine (default) lists the linked user's reviews; scope=all the whole queue. Staff only; requires the csat_review_queue feature (403 otherwise). Scope surveys.read; permission read_csat_reviews or manage_csat_reviews.",
         "tags": [
           "Surveys"
         ],
@@ -51424,7 +51639,7 @@
     "/api/public/v1/surveys/csat-reviews/{id}": {
       "get": {
         "summary": "Get a CSAT review",
-        "description": "One review: original rating, any correction with reason and author, explanation and full audit history. Staff only; requires the csat_review_queue feature (403 otherwise). Scope surveys.read; permission view_csat.",
+        "description": "One review: original rating, any correction with reason and author, explanation and full audit history. Staff only; requires the csat_review_queue feature (403 otherwise). Scope surveys.read; permission read_csat_reviews or manage_csat_reviews.",
         "tags": [
           "Surveys"
         ],
@@ -51511,7 +51726,7 @@
     "/api/public/v1/surveys/csat-reviews/by-response/{responseId}": {
       "get": {
         "summary": "Get the CSAT review of a response",
-        "description": "The review of one CSAT response, with the same detail as the review endpoint. Staff only; requires the csat_review_queue feature (403 otherwise). Scope surveys.read; permission view_csat.",
+        "description": "The review of one CSAT response, with the same detail as the review endpoint. Staff only; requires the csat_review_queue feature (403 otherwise). Scope surveys.read; permission read_csat_reviews or manage_csat_reviews.",
         "tags": [
           "Surveys"
         ],
@@ -51598,7 +51813,7 @@
     "/api/public/v1/surveys/csat-reviews/{id}/decision": {
       "post": {
         "summary": "Decide a CSAT review",
-        "description": "Explain (record what happened and close), correct (change a mis-submitted rating; the original is kept), revert_correction, dismiss, reopen or reassign. Only the assigned reviewer or a survey manager can decide. Staff only; requires the csat_review_queue feature (403 otherwise). Scope surveys.write; permission view_csat.",
+        "description": "Explain (record what happened and close), correct (change a mis-submitted rating; the original is kept), revert_correction, dismiss, reopen or reassign. Only the assigned reviewer or someone with manage_csat_reviews can decide. Staff only; requires the csat_review_queue feature (403 otherwise). Scope surveys.write; permission read_csat_reviews or manage_csat_reviews.",
         "tags": [
           "Surveys"
         ],
@@ -85703,6 +85918,200 @@
           },
           "404": {
             "description": "Webhook endpoint not found, or (mode resend) webhook delivery not found: the delivery does not exist or belongs to another endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/onboarding/portals/{id}/task-assignments": {
+      "post": {
+        "summary": "Assign onboarding portal tasks",
+        "description": "Change who a portal's tasks are assigned to, one change per request: set, add or remove MSP staff on MSP tasks, set the contacts on client tasks, move one staffer's tasks, or give a staffer a team role. A task's linked PSA ticket gets its first staffer as owner and the others as extra resources.",
+        "tags": [
+          "Client Onboarding"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Onboarding portal ID"
+            },
+            "required": true,
+            "description": "Onboarding portal ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingTaskAssignmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assignees changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OnboardingTaskAssignmentResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (onboarding.write) or the linked user lacks staff project access (Projects, MSP staff only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Portal not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/onboarding/portals/{id}/task-tickets": {
+      "post": {
+        "summary": "Create onboarding task tickets",
+        "description": "Create project tickets for the portal's tasks that have none, in its linked PSA or MSPortal project. Each PSA ticket gets its task's first staffer as owner. A large portal stops early and lists the tasks left; call again to finish them.",
+        "tags": [
+          "Client Onboarding"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Onboarding portal ID"
+            },
+            "required": true,
+            "description": "Onboarding portal ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingTaskTicketsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tickets created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OnboardingTaskTicketsResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (onboarding.write) or the linked user lacks staff project access (Projects, MSP staff only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Portal not found",
             "content": {
               "application/json": {
                 "schema": {
