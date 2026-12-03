@@ -10,7 +10,7 @@ The unified page has three top-level tabs.
 
 | Tab | Sections |
 | --- | --- |
-| **Project Settings** | **Display Configuration**, **Client project access**, **Types**, **Kanban Columns**, **Custom Fields**, and, when available, **Upcoming projects** and **Tracker** |
+| **Project Settings** | **Display Configuration**, **Client project access**, **Types**, **Kanban Columns**, **Custom Fields**, **Other Settings**, and, when available, **Upcoming projects** and **Tracker** |
 | **Templates** | **Templates**, **Checklists**, and **Forms** |
 | **Onboarding Portals** | **Portals**, **Client roles**, **Pages**, and **PSA projects** when a supported PSA is active |
 
@@ -24,7 +24,7 @@ The page opens on **Project Settings > Display Configuration**. Your role contro
 - PSA selectors (boards, lines of business, custom fields) depend on the integrations connected to your portal. See [Integrations](/user-guides/integrations/index).
 
 <Warning>
-The header **Save** button applies to **Client project access**, **Display Configuration**, **Kanban Columns**, and **Upcoming projects**. **Types**, custom fields, templates, forms, and onboarding portal sections save on their own.
+The header **Save** button applies to **Client project access**, **Display Configuration**, **Kanban Columns**, and **Upcoming projects**. **Types**, custom fields, **Other Settings**, templates, forms, and onboarding portal sections save on their own.
 </Warning>
 
 ## Choose what projects show
@@ -482,6 +482,44 @@ This tab needs **Projects & Client Onboarding** access. It has **Portals**, **Cl
 
 These are reusable settings and the portal directory. To manage one portal, open its linked project and use **Overview > MSP Dashboard** and the **Client Portal** section.
 
+## Allow executable files
+
+Executable files are installers such as `.exe`, `.msi`, and `.msix` files. They are off by default, so nobody can upload them to a project or client portal. Turn them on when your team needs to send clients an installer, such as a remote support agent, through MSPortal.
+
+You need **Manage** access to project settings to change this setting. Everyone else sees the switch locked.
+
+<Warning>
+MSPortal does not scan uploaded files for malware. An executable can install or change anything on the computer that runs it, so be wary of allowing them.
+</Warning>
+
+<Steps>
+  <Step title="Open Other Settings">
+    Go to **Settings > Projects > Project Settings > Other Settings**. The setting is under **Files**.
+  </Step>
+  <Step title="Turn on Allow executable files">
+    A confirmation explains that MSPortal does not scan uploads for malware.
+  </Step>
+  <Step title="Approve it">
+    Tick the box to confirm you understand, then select **Allow executable files**. The setting saves at once and shows who approved it and when.
+  </Step>
+</Steps>
+
+With the setting on, your team and clients can upload executables in these places:
+
+| Where | Who uploads | Size limit |
+| --- | --- | --- |
+| Project **Documents** tab | Your team | 50 MB |
+| Deliverable attachments | Your team | 4 MB |
+| Client portal document requests | Your team and your clients | 10 MB |
+
+A document request with its own list of accepted formats only takes executables when that list includes them. Larger installers fit best in the project **Documents** tab, where you can share them to the client portal.
+
+Before anyone on your team downloads an executable, MSPortal asks them to confirm. Clients download the files you share with them without an extra prompt.
+
+To stop executable uploads, turn the switch off. It takes effect at once, and files already uploaded stay where they are.
+
+Some file types stay blocked whatever this setting says: scripts such as `.bat`, `.cmd`, `.ps1`, `.vbs`, and `.js`, and other files that run when opened, such as `.scr`, `.jar`, `.reg`, and `.lnk`. Ticket attachments, files sent by email to a project folder, and uploads through the MCP server or public API do not accept executables.
+
 ## Save, leave, or reset
 
 - The header **Save** applies your changes across Client project access, Display Configuration, Kanban Columns, and Upcoming projects. You can switch between these sections, visit Templates or Onboarding Portals, and return to the same unsaved changes.
@@ -500,6 +538,7 @@ These are reusable settings and the portal directory. To manage one portal, open
 | A custom field is missing or read-only | Allow a day for a new PSA field to sync, then check **Show on projects**, role access, **Allow edits**, and your project permissions. |
 | Clients cannot see a project tab | Check that the tab is set to **MSP + clients** under **Display Configuration > Project tabs**. |
 | A client cannot use a form | Check that the form is shared and that the client role has the forms permissions. |
+| An `.exe` or `.msi` upload is refused | Check that **Other Settings > Allow executable files** is on, that the document request's accepted formats include the file type, and that the file is under the size limit. |
 | There is no **Tracker** section | The Project status tracker is not turned on for your MSP. Ask MSPortal support. |
 | A tracker column is empty on every project | It follows a task, and no task in an open project contains its **Task name contains** text. Edit the column and pick one of the suggested task names. |
 
@@ -520,6 +559,9 @@ These are reusable settings and the portal directory. To manage one portal, open
   </Accordion>
   <Accordion title="Where do I find archived project types?">
     On **Types > Project Types**, change the **Status** filter to **Archived**. Select **Restore** from **Project type actions** to bring one back.
+  </Accordion>
+  <Accordion title="Can we send a client an .exe or .msi through the client portal?">
+    Yes, once an admin with **Manage** access turns on **Settings > Projects > Project Settings > Other Settings > Allow executable files**. Upload the installer to the project **Documents** tab and share it to the client portal. MSPortal does not scan uploads for malware, so only share installers you trust.
   </Accordion>
   <Accordion title="Does Reset delete my saved settings?">
     No. It only fills the form with defaults. Your saved settings stay until you select **Save**.
