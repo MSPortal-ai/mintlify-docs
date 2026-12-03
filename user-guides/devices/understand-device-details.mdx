@@ -4,7 +4,7 @@ description: "Read hardware, security, network, warranty, purchase, Intune, and 
 icon: "computer"
 ---
 
-Select a device's **Name** in **Devices** to open its details. **Overview** shows the information currently available for that record. Available sections depend on the connected tools and the data they have supplied.
+Select a device's **Name** in **Devices** to open its details. **Overview** shows the information currently available for that record, starting with **Key information**. Available sections depend on the connected tools and the data they have supplied.
 
 <Note>
   For Company users and MSP staff with access to the device. Provider portal and
@@ -14,34 +14,37 @@ Select a device's **Name** in **Devices** to open its details. **Overview** show
 
 ## Read the Overview
 
-1. Confirm the device name and company in the panel header. A friendly display name may also show the underlying device name.
-2. Review the reported dates, including **Last Seen** in the inventory and any timestamps shown in the panel.
-3. Check the relevant fields below. A dash or absent section means the value is unavailable; it is not a successful health check.
+1. Confirm the device name and company in the panel header. When your RMM gives the device a friendly name, the panel is titled with it and the device name shows in the grey line under the title.
+2. Read **Key information** first. It holds the details most people need: who uses the device, its addresses, hardware identity and warranty end.
+3. Review the reported dates, including **Last Seen** in the inventory and any timestamps shown in the panel.
+4. Check the sections below. A dash or absent section means the value is unavailable; it is not a successful health check.
 
-| Information                   | What to look for                                                                                                          |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Basic inventory               | Operating system, model, manufacturer, serial number, reported IP and MAC address, plus details your RMM or network tool supplies, such as a Datto RMM **Description** or a Meraki network and WAN IPs |
-| Hardware                      | Available processor, memory, and disk information                                                                         |
-| Security                      | Reported protection, encryption, firewall, patching, or enrollment information supported by the connected source. Devices from Datto RMM show **Antivirus**: the installed antivirus product and its status |
-| Network                       | Available hostname, domain, internal/external addresses, and adapters                                                     |
-| Battery                       | Available charge, charging, and cycle information                                                                         |
-| User                          | Reported current or last user details, where supplied                                                                     |
-| System                        | Available uptime, boot, operating-system build, agent, and reboot information                                             |
-| Warranty and purchase         | **Purchase Date** with where it came from, recorded warranty start/end dates, and the remaining-days or expired indicator |
-| Ticket history                | Alert tickets in the last 90 days and 12 months, and all tickets in the last 12 months, from your PSA                    |
-| Microsoft Entra ID and Intune | Join type, compliance, ownership, primary user, and Intune check-in details from CIPP                                     |
-| Custom fields                 | Additional fields configured and made visible to your account                                                             |
+The sections appear in this order:
+
+| Section                       | What to look for                                                                                                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Key information               | The current user (**Current User**, or **Last Logged In** when only the last user is known) and their email, reported IP addresses, operating system, manufacturer, model, serial number, **Warranty End** with a days-left or **Expired** badge, and a Datto RMM **Description** |
+| Ticket history                | Alert tickets in the last 90 days and 12 months, and all tickets in the last 12 months, from your PSA. It appears only when the device has linked tickets                                                                                         |
+| Lifecycle                     | **First Seen**, **Purchase Date** with where it came from, and **Warranty Start**. For an Apple device without warranty dates, guidance to verify coverage with Apple or the purchase receipt                                                    |
+| Hardware                      | Available processor, memory, and disk information                                                                                                                                                                                                 |
+| Security                      | Reported protection, encryption, firewall, patching, or enrollment information supported by the connected source. Devices from Datto RMM show **Antivirus**: the installed antivirus product and its status                                       |
+| System                        | Available uptime, boot, operating-system build, agent, and reboot information                                                                                                                                                                     |
+| Battery                       | Available charge, charging, and cycle information                                                                                                                                                                                                 |
+| Network                       | Hostname, domain, network name, **WAN IP**, **WAN 2**, and MAC addresses. A Meraki device's network and WAN IPs are here                                                                                                                          |
+| IP location                   | An approximate location for the reported external IP. See [Understand the IP location section](#understand-the-ip-location-section)                                                                                                              |
+| Other details                 | For a Meraki device, its product type, claimed date, address, tags, and notes                                                                                                                                                                     |
+| Custom fields                 | Additional fields configured and made visible to your account                                                                                                                                                                                     |
+
+Details from some connected tools sit on the **Integrations** tab instead; see [Open the other tabs](#open-the-other-tabs).
 
 A protection badge or recent inventory entry does not by itself establish that every security control is healthy. Use the relevant reported evidence and ask your provider about missing or unexpected values.
 
-When Asio supplies a **Friendly Name**, it is the first field in the **Overview**
-grid. A separate provider details box is absent when the friendly name would be
-its only content; provider links or other details can still appear there.
+A NinjaOne display name or a ConnectWise Asio friendly name appears only as the panel title. The device's own name shows in the grey line under the title, and **Overview** has no separate friendly name field. To change an Asio friendly name, use **Edit device**; see [Rename a device in your RMM](/user-guides/devices/add-and-edit-devices#rename-a-device-in-your-rmm).
 
-<Frame caption="Asio Friendly Name at the start of Overview on desktop.">
+<Frame caption="Synthetic device Overview on desktop.">
   <img
     src="/images/product/devices-friendly-name-desktop.png"
-    alt="Synthetic device Overview with Friendly Name first and no separate provider details box"
+    alt="Synthetic device Overview on desktop"
     width="1440"
     height="960"
   />
@@ -50,7 +53,7 @@ its only content; provider links or other details can still appear there.
 <Frame caption="The same Overview on a phone.">
   <img
     src="/images/product/devices-friendly-name-mobile.png"
-    alt="Synthetic phone device Overview showing Friendly Name before the other fields"
+    alt="Synthetic phone device Overview"
     width="390"
     height="844"
     style={{ maxWidth: "390px", width: "100%" }}
@@ -59,7 +62,7 @@ its only content; provider links or other details can still appear there.
 
 ## Purchase date and device age
 
-**Purchase Date** appears in the Overview when one is recorded. The line under it shows where the date came from: **Entered manually**, or **From** followed by the source, such as ConnectWise PSA, Autotask, Halo PSA, IT Glue or ConnectWise RMM. Apple and Dell warranty lookups can also supply it.
+**Purchase Date** appears in the **Lifecycle** section of the Overview when one is recorded. The line under it shows where the date came from: **Entered manually**, or **From** followed by the source, such as ConnectWise PSA, Autotask, Halo PSA, IT Glue or ConnectWise RMM. Apple and Dell warranty lookups can also supply it.
 
 A date entered on the device is kept when syncs run. Clear it to use the date from your PSA or IT Glue again. See [Add and edit device records](/user-guides/devices/add-and-edit-devices#set-a-purchase-date).
 
@@ -134,7 +137,7 @@ If the saved serial number changes or the manufacturer no longer identifies an H
 
 ## Review Microsoft Entra ID and Intune details
 
-When your MSP connects CIPP and the device has a matching Intune record, the Overview shows a **Microsoft Entra ID and Intune** section. It can include:
+When your MSP connects CIPP and the device has a matching Intune record, the **Integrations** tab shows a **Microsoft Entra ID and Intune** section. It can include:
 
 | Field                                         | What it shows                                                                                |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -174,8 +177,8 @@ How a ticket is linked to the device in each PSA:
 
 ### Ticket history and alert tickets
 
-When the device has linked tickets, **Overview** shows its ticket history under
-the warranty dates:
+When the device has linked tickets, **Overview** shows its ticket history in a
+**Ticket history** section, below **Key information**:
 
 - **Alerts, last 90 days** and **Alerts, last 12 months**: monitoring alert
   tickets opened in that period.
@@ -219,7 +222,7 @@ MSPortal counts a ticket as an alert from the signal each PSA gives:
 The panel widens on desktop for the table. On a phone, tickets appear as cards
 inside the panel; scroll the cards and use the pagination controls at the bottom.
 
-<Frame caption="Synthetic data: ticket history under the warranty dates.">
+<Frame caption="Synthetic data: ticket history in Overview.">
   <img
     src="/images/product/devices-ticket-health-desktop.png"
     alt="Synthetic device Overview with purchase date, expired warranty and Alerts, last 90 days, Alerts, last 12 months and Tickets, last 12 months"
@@ -322,7 +325,7 @@ If no external IP is reported, the **IP location** section is hidden. Typing an 
 <Frame caption="This Demo device has no Software tab or IP location section because those details are unavailable.">
   <img
     src="/images/product/ninja-empty-device-preview-desktop.png"
-    alt="Demo device Overview with only Overview and Edit tabs and no IP location section"
+    alt="Demo device Overview with no Software tab and no IP location section"
     width="2880"
     height="1920"
   />
@@ -332,29 +335,31 @@ The result is approximate, not GPS tracking or a street address. A VPN, shared o
 
 ## Review merged records
 
-When an RMM lists the same machine more than once, usually because its agent was reinstalled, MSPortal keeps one device and links every record to it. MSP staff see a **Merged records** section in **Overview** for such a device. It lists each record with its RMM ID and when it last checked in, and marks the one MSPortal uses as **In use**.
+When an RMM lists the same machine more than once, usually because its agent was reinstalled, MSPortal keeps one device and links every record to it. MSP staff see a **Merged records** section for such a device. It is the last section of the **Integrations** tab. It lists each record with its RMM ID and when it last checked in, and marks the one MSPortal uses as **In use**.
 
 MSPortal uses the record that checked in most recently, so a record that stopped reporting never overwrites the device's details. This applies to RMMs that report when a machine last checked in, such as NinjaOne, Datto RMM, N-central, ConnectWise Asio and Addigy. When the RMM stops listing the old record, it disappears from this section after the next sync. To find every device with a record to remove, open **MSP Tools > Cleanup > Duplicate records**; see [review duplicate records](/user-guides/msp-tools/cleanup#review-duplicate-records).
 
-The section does not appear for Company users, or for a device with one record from each connected tool.
+The section does not appear for Company users, or for a device with one record from each connected tool. The **Integrations** tab appears only when at least one of its sections has something for the device.
 
-## Open integration tabs
+## Open the other tabs
 
-The detail panel can also offer:
+The tabs appear in this order, when they apply: **Overview**, **Tickets**, **Backup**, **Software**, **Hosted backups**, **Warranty History** and **Integrations**.
 
-- **Cork** or **Liongard**, when the device has corresponding integration data.
-- **IT Glue**, when the portal has an active integration and this device has an IT Glue mapping.
-- **Software**, for MSP staff with device-read access when installed inventory has been confirmed for this device. Review installed versions, lifecycle warnings and **Urgent** and **High** update priorities; see [Software inventory](/user-guides/devices/track-software).
-- **Edit**, when your account has device-management permission.
+- **Tickets**, when the device has linked tickets. See [Review linked tickets](#review-linked-tickets).
 - **Backup**, when a backup provider protects this device. For Acronis it shows the status, last backup and next backup. A virtual machine or database backed up through another machine names that machine, such as **via ACME-HV01**. Select it to open that device.
+- **Software**, for MSP staff with device-read access when installed inventory has been confirmed for this device. Review installed versions, lifecycle warnings and **Urgent** and **High** update priorities; see [Software inventory](/user-guides/devices/track-software).
 - **Hosted backups**, on a machine that Acronis backs other workloads up through, such as a Hyper-V host. It lists each virtual machine or database with its status and last backup. Select a name to open that device.
+- **Warranty History**, for HPE devices. See [Review HPE warranty history](#review-hpe-warranty-history).
+- **Integrations**, when at least one connected tool has something for this device. Each tool is its own section: **Cork**, **Liongard** and **IT Glue** (when the portal has an active IT Glue integration and this device has an IT Glue mapping), plus Domotz, WatchGuard, Fortinet, MySonicWall and **Microsoft Entra ID and Intune** details. For MSP staff, **Merged records** is the last section.
+
+Editing is not a tab. Users with device-management permission see an **Edit device** pencil button in the panel header, beside the close button (and beside the refresh button for Asio and Datto RMM devices). It opens the edit form in place of the tabs. **Cancel** returns to the tab you were on, and **Update Device** saves. Choosing **Edit** in a device's row menu opens the panel straight on the form. See [Add and edit device records](/user-guides/devices/add-and-edit-devices).
 
 An **Acronis backup** badge in the header shows that Acronis backs the device up. When the backup runs through another machine, the badge names it, for example **via ACME-HV01**, and selecting the name opens that device. Devices are matched to Acronis by machine name within the same company, so a device renamed in only one system shows no badge.
 
-These tabs have separate purposes. A missing integration tab is not a finding that the device is unprotected or undocumented in every system. Ask the MSP to check integration availability, mapping, synchronization, and your access.
+These tabs have separate purposes. A missing tab or section is not a finding that the device is unprotected or undocumented in every system. Ask the MSP to check integration availability, mapping, synchronization, and your access.
 
 <Note>
-  Supported device resync controls sit beside the close button. Software
+  Supported device resync controls sit in the panel header, beside the close button. Software
   inventory is available to MSP staff when enabled for the tenant.
 </Note>
 
@@ -429,7 +434,7 @@ If a section fails to load, close and reopen the device after the inventory has 
   <Accordion title="Why does the device name differ from the inventory name?">
     Your RMM can give a device a friendly name (NinjaOne's display name, or
     ConnectWise Asio's friendly name). The panel is titled by that name and
-    shows the underlying device name beside it, so you can identify the same
+    shows the underlying device name under it, so you can identify the same
     record. You can rename an Asio device; see [Rename a device in your
     RMM](/user-guides/devices/add-and-edit-devices#rename-a-device-in-your-rmm).
   </Accordion>
@@ -453,12 +458,13 @@ If a section fails to load, close and reopen the device after the inventory has 
     reported external IP. Check both observation and lookup dates.
   </Accordion>
   <Accordion title="Why is IT Glue missing for this device?">
-    The tab requires an active IT Glue integration and an IT Glue mapping for
-    this device. Ask the MSP to check the saved mapping and your access.
+    The **IT Glue** section on the **Integrations** tab requires an active IT
+    Glue integration and an IT Glue mapping for this device. Ask the MSP to
+    check the saved mapping and your access.
   </Accordion>
-  <Accordion title="Does closing the Edit panel prove my changes were saved?">
+  <Accordion title="Does closing the edit form prove my changes were saved?">
     No. Check any error message, reopen the device, and verify the intended
-    values. A closed panel alone is not confirmation of a successful update.
+    values. A closed form or panel alone is not confirmation of a successful update.
   </Accordion>
 </AccordionGroup>
 
