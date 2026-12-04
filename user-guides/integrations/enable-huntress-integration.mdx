@@ -1,18 +1,19 @@
 ---
 title: 'Configure Huntress Integration'
-description: 'Connect Huntress to MSPortal.ai to sync Managed EDR agents, escalations, incident reports, and Managed SAT training data'
+description: 'Connect Huntress to MSPortal.ai to sync Managed EDR agents, escalations, incident reports, Managed ITDR identities and signals, and Managed SAT training data'
 icon: 'shield-dog'
 ---
 
-Connect Huntress to review Managed EDR agents, escalations, incident reports and summary reports. You can also connect Managed SAT for learner, assignment and phishing information. Setup requires **MSP integration management permission**; Company users access only the resulting views enabled for them.
+Connect Huntress to review Managed EDR agents, escalations, incident reports and summary reports, and the Microsoft 365 and Google Workspace identities Huntress Managed ITDR watches. You can also connect Managed SAT for learner, assignment and phishing information. Setup requires **MSP integration management permission**; Company users access only the resulting views enabled for them.
 
 ## Overview
 
-Huntress provides Managed EDR (endpoint detection and response) and Managed Security Awareness Training (SAT) for MSPs. By integrating Huntress with MSPortal.ai, you can:
+Huntress provides Managed EDR (endpoint detection and response), Managed ITDR (identity threat detection and response) and Managed Security Awareness Training (SAT) for MSPs. By integrating Huntress with MSPortal.ai, you can:
 
 - Link Huntress agents to devices for endpoint security coverage tracking
 - View escalations and incident reports on the Security page
 - Include Huntress summary reports in client reporting
+- Review Managed ITDR signals, identities and identity incidents on **Security > Identity Threats**, and find members without MFA
 - Sync Managed SAT learners, training assignments, and phishing campaign results
 - Track security awareness training progress per user and per company
 
@@ -21,6 +22,7 @@ Huntress provides Managed EDR (endpoint detection and response) and Managed Secu
 - Active Huntress account with API access
 - MSPortal.ai account with integration management permissions
 - Huntress API key pair (public and private key)
+- For Managed ITDR: Huntress Managed ITDR on your Huntress account. The same API key pair reads it
 - For Managed SAT: a separate Managed SAT (Curricula) client ID and secret. Your EDR API keys do not work for SAT
 
 ## Part 1: Generate Huntress API Keys
@@ -60,7 +62,7 @@ Before connecting to MSPortal.ai, create an API key pair in Huntress.
 Open **Settings > Integrations**, choose the **Directory** tab, find **Huntress** and connect it. To maintain a saved account, open that connection. The **Setup guide** lists these tasks:
 
 1. **Connect** - Add EDR API keys and, optionally, Managed SAT credentials
-2. **Choose products** - Choose the datasets to sync
+2. **Choose data** - Choose the datasets to sync
 3. **Import or match companies** - Link Huntress EDR organizations to companies
 4. **Import or match security awareness accounts** - Link Managed SAT accounts to companies (optional; used only when Managed SAT is connected)
 5. **Import devices** - Link agents to devices
@@ -109,7 +111,7 @@ Open **Settings > Integrations**, choose the **Directory** tab, find **Huntress*
   </Step>
 </Steps>
 
-### Choose products
+### Choose data
 
 Choose which Huntress datasets MSPortal syncs. Each switch saves as soon as you change it. Turned-off datasets stop syncing on the next run.
 
@@ -123,6 +125,14 @@ Choose which Huntress datasets MSPortal syncs. Each switch saves as soon as you 
 | **Summary reports** | Reports page source |
 | **Auto-import mapped agents** | Creates devices from mapped Huntress agents during sync (off by default). Appears beneath **Agents** when agent sync is on. |
 | **Retire agents that stop checking in** | Removes a device once its Huntress agent has not checked in for the chosen number of days (30, 60, 90 or 180). Off by default. Found under **Agent import** on the connection page. |
+
+#### Managed ITDR
+
+| Option | Description |
+|--------|-------------|
+| **Identities and signals** | Identity Threats page source: the Microsoft 365 and Google Workspace identities Huntress Managed ITDR watches, and its Signals. On by default. |
+
+The setup wizard's configure step lists **Identities and signals** with the Managed EDR options. A Huntress account without Managed ITDR syncs no identities, so Huntress never appears on **Security > Identity Threats**.
 
 <Tip>
   Leave **Auto-import mapped agents** off during initial setup. Review and import agents in **Import devices**, then enable auto-import once you're confident in your organization mappings.
@@ -188,6 +198,15 @@ Open **Review** and select **Finish setup** once the required tasks are complete
 | **Incident Reports** | Detailed incident reports for detected threats |
 | **Summary Reports** | Periodic account and organization summary reports |
 
+### Managed ITDR
+
+| Data Type | Description |
+|-----------|-------------|
+| **Identities** | Microsoft 365 and Google Workspace accounts Huntress watches: enabled or disabled, MFA, Entra ID risk, member or guest, synced from Active Directory, and when the password last changed |
+| **Signals** | Managed ITDR Signals: the detection, the sign-in country (and whether it came over a VPN) or the Microsoft 365 operation, the Huntress SOC status and the analyst note |
+
+Identity incidents are Huntress incident reports, so they come with **Escalations and incident reports**.
+
 ### Managed SAT
 
 | Data Type | Description |
@@ -205,6 +224,9 @@ Open **Review** and select **Finish setup** once the required tasks are complete
 | Data | Where to find it |
 |------|------------------|
 | **Escalations, incident reports and remediations** | **Security > EDR**, in the **Overview** and the **Detections** table, alongside Acronis incidents |
+| **Managed ITDR signals, identities and identity incidents** | **Security > Identity Threats**, once Managed ITDR data has synced. See [Read identity threats from Huntress](#read-identity-threats-from-huntress). Identity incidents also stay in **Security > EDR** |
+| **Identity protection summary** | The **Identity protection** card on the Security Dashboard, once identities have synced |
+| **Identity protection in reports** | The **Huntress Identity Protection** block, and the Security source of AI reports |
 | **Managed EDR agents** | The Devices page, alongside the rest of your device inventory, and the **Agents online** counts on **Security > EDR** and the Security Dashboard |
 | **Managed SAT assignments** | **Training > Security Training > Assignments** |
 | **Managed SAT learner progress** | **Training > Security Training > Training Status**, next to your other awareness providers |
@@ -217,14 +239,30 @@ See [Security Awareness Training](/msp-guides/training/security-awareness) for h
 Managed SAT data only appears for Huntress organizations mapped to an MSPortal company. Unmapped organizations are skipped by the sync.
 </Note>
 
+### Read identity threats from Huntress
+
+Huntress appears on **Security > Identity Threats** once at least one identity or signal has synced for a mapped organization, within about five minutes of that first Managed ITDR sync. Until then, a tenant with only Huntress has no **Identity Threats** tab, and a tenant with Petra Security sees only Petra there.
+
+Open **Security > Identity Threats**. With Petra Security also connected, choose **Huntress** in the **Petra** | **Huntress** switcher at the top. When the selected companies have no identities protected by Huntress, the view reads **No identity data for these companies**.
+
+- **Summary:** **Open signals**, with the signals of the last 30 days; **Open incidents**, with the incidents of the last 90 days; **Monitored identities**, across how many organizations; **Members without MFA**, with the MFA coverage; and **At-risk identities**, flagged by Entra ID. Each stat opens its section, already filtered.
+- **MFA coverage** is the share of enabled members (not guests) with MFA on. A member whose MFA Huntress does not report counts as neither with nor without MFA, so it lowers the coverage without appearing in **Members without MFA**.
+- **Signals:** **Detected**, **Identity**, **Signal**, **Status**, **Company**, **Investigated** and **Analyst note**. Filter and sort by signal. A signal is something the Huntress SOC investigated, not a confirmed compromise.
+- **Identities:** **Identity**, **Company**, **Account**, **MFA**, **Risk**, **Type**, **Open signals** and **Password changed**.
+- **Incidents:** Huntress identity incident reports with **Reported**, **Incident**, **Severity**, **Status** and **Company**.
+
+The **Company** column is hidden when one company is selected. Company users with Security read access see only their own company.
+
+In reports, add the **Huntress Identity Protection** block (titled **Identity Protection**). It shows identity signals in the report period with how many are open, identity incidents in the period, MFA coverage, monitored and at-risk identities, the top detections and the members without MFA, at-risk members first. MFA and risk are as of today. AI reports can include the same data in their Security source; choose **Identity threat signals** in its security filters to focus on it.
+
 ---
 
 ## Synchronization Schedule
 
-After initial setup, all enabled datasets sync automatically once per day. To sync now, use **Run sync** in the connection header, and check the result in **Sync activity**.
+After initial setup, all enabled datasets sync automatically once per day. Managed ITDR identities and signals sync daily at 06:00 UTC, and again after you change company mappings. To sync now, use **Run sync** in the connection header, and check the result in **Sync activity**.
 
 <Note>
-  Only datasets turned on in **Choose products** are synced. Data from unmapped organizations is skipped.
+  Only datasets turned on in **Choose data** are synced. Data from unmapped organizations is skipped.
 </Note>
 
 ### Agents removed from Huntress
@@ -244,7 +282,7 @@ Huntress keeps an agent on its list until someone removes it, even when the comp
 Open the Huntress connection from **Settings > Integrations** and choose a task in the **Setup guide** to change its settings. Use **Overview** and **Sync activity** to inspect background results.
 
 - **Update API keys:** in **Connect**, enter your new public and private keys. Saved keys show masked; leave masks unchanged to test the saved credentials. Select **Test connection**, then **Save changes**. An existing connected badge does not mean a fresh test ran.
-- **Turn Managed SAT on or off:** change **Huntress products** in **Connect**, test, and select **Save changes**. SAT dataset choices stay in **Choose products**.
+- **Turn Managed SAT on or off:** change **Huntress products** in **Connect**, test, and select **Save changes**. SAT dataset choices stay in **Choose data**.
 - **Map new organizations:** as you onboard new clients in Huntress, open **Import or match companies** after the next sync and match them.
 - **Disconnect:** open **More actions** and choose **Disconnect…**. The confirmation lists what is removed from MSPortal. It does not uninstall Huntress agents and is not an endpoint remediation action.
 
@@ -256,19 +294,20 @@ Open the Huntress connection from **Settings > Integrations** and choose a task 
 |-------|----------|
 | Connection test fails | Verify both API keys are correct and the key pair hasn't been revoked in Huntress |
 | SAT connection test fails | Confirm the client ID and secret are valid Curricula OAuth credentials, not your EDR keys |
-| EDR works but SAT data is missing | Confirm **Managed EDR and Managed SAT** is saved in **Connect**, the SAT datasets are on in **Choose products**, and the SAT accounts are mapped |
+| EDR works but SAT data is missing | Confirm **Managed EDR and Managed SAT** is saved in **Connect**, the SAT datasets are on in **Choose data**, and the SAT accounts are mapped |
 | Test button is disabled with a mask | Keep stored masks unchanged to test saved credentials, or type the actual key; resolve any field or endpoint validation error |
-| Sync choices disappeared | Check the saving state and any error in **Choose products**; switches save when changed |
+| Sync choices disappeared | Check the saving state and any error in **Choose data**; switches save when changed |
 | No organizations appear | Wait a few minutes for the first sync, or use **Run sync** and check **Sync activity** |
 | Agents not creating devices | Check that the agent's organization is mapped to a company, device type mappings are set, and whether **Auto-import mapped agents** is on |
 | Duplicate devices | Agents link to existing devices by identity, serial, MAC, or hostname first; verify the existing device belongs to the mapped company |
-| Data not syncing | Ensure the dataset is on in **Choose products** and the organization is mapped |
+| Data not syncing | Ensure the dataset is on in **Choose data** and the organization is mapped |
+| **Identity Threats** is missing, or has no **Huntress** choice | The tab shows Huntress only after Managed ITDR identities or signals have synced for a mapped organization. Check that **Identities and signals** is on in **Choose data**, that your Huntress account has Managed ITDR, and that the organizations are mapped. Then use **Run sync** and allow about five minutes after it finishes |
 | Security counts are zero | Check that the security dataset is enabled, the organization is mapped and a sync has finished. Zero does not prove there are no threats |
 | Stale data | Use **Run sync** in the connection header to trigger a manual refresh |
 
 <AccordionGroup>
   <Accordion title="Where do I add Huntress Managed SAT credentials?">
-    In **Connect**, choose **Managed EDR and Managed SAT** under **Huntress products**, enter its separate credentials, test and save. Use **Choose products** for dataset choices.
+    In **Connect**, choose **Managed EDR and Managed SAT** under **Huntress products**, enter its separate credentials, test and save. Use **Choose data** for dataset choices.
   </Accordion>
   <Accordion title="Can I use Huntress EDR keys for Managed SAT?">
     No. SAT requires its own client ID and secret. EDR uses the public/private API key pair.
@@ -304,6 +343,9 @@ After setting up the Huntress integration:
 <CardGroup cols={2}>
   <Card title="View Security Data" icon="shield-halved" href="/msp-guides/security/read-edr-incidents">
     Explore escalations, incident reports, and remediations on the EDR tab
+  </Card>
+  <Card title="Security overview" icon="user-shield" href="/msp-guides/security/index">
+    Find Huntress identity threats on the Identity Threats tab
   </Card>
   <Card title="Manage Devices" icon="laptop" href="/msp-guides/devices/index">
     Review imported Huntress agents on the Devices page
