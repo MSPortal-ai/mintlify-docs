@@ -132,7 +132,7 @@ Choose which Huntress datasets MSPortal syncs. Each switch saves as soon as you 
 |--------|-------------|
 | **Identities and signals** | Identity Threats page source: the Microsoft 365 and Google Workspace identities Huntress Managed ITDR watches, and its Signals. On by default. |
 
-The setup wizard's configure step lists **Identities and signals** with the Managed EDR options. A Huntress account without Managed ITDR syncs no identities, so its Identity Threats data stays empty.
+The setup wizard's configure step lists **Identities and signals** with the Managed EDR options. A Huntress account without Managed ITDR syncs no identities, so Huntress never appears on **Security > Identity Threats**.
 
 <Tip>
   Leave **Auto-import mapped agents** off during initial setup. Review and import agents in **Import devices**, then enable auto-import once you're confident in your organization mappings.
@@ -224,7 +224,7 @@ Identity incidents are Huntress incident reports, so they come with **Escalation
 | Data | Where to find it |
 |------|------------------|
 | **Escalations, incident reports and remediations** | **Security > EDR**, in the **Overview** and the **Detections** table, alongside Acronis incidents |
-| **Managed ITDR signals, identities and identity incidents** | **Security > Identity Threats**. See [Read identity threats from Huntress](#read-identity-threats-from-huntress). Identity incidents also stay in **Security > EDR** |
+| **Managed ITDR signals, identities and identity incidents** | **Security > Identity Threats**, once Managed ITDR data has synced. See [Read identity threats from Huntress](#read-identity-threats-from-huntress). Identity incidents also stay in **Security > EDR** |
 | **Identity protection summary** | The **Identity protection** card on the Security Dashboard, once identities have synced |
 | **Identity protection in reports** | The **Huntress Identity Protection** block, and the Security source of AI reports |
 | **Managed EDR agents** | The Devices page, alongside the rest of your device inventory, and the **Agents online** counts on **Security > EDR** and the Security Dashboard |
@@ -241,7 +241,9 @@ Managed SAT data only appears for Huntress organizations mapped to an MSPortal c
 
 ### Read identity threats from Huntress
 
-Open **Security > Identity Threats**. With Petra Security also connected, choose **Huntress** in the **Petra** | **Huntress** switcher at the top.
+Huntress appears on **Security > Identity Threats** once at least one identity or signal has synced for a mapped organization, within about five minutes of that first Managed ITDR sync. Until then, a tenant with only Huntress has no **Identity Threats** tab, and a tenant with Petra Security sees only Petra there.
+
+Open **Security > Identity Threats**. With Petra Security also connected, choose **Huntress** in the **Petra** | **Huntress** switcher at the top. When the selected companies have no identities protected by Huntress, the view reads **No identity data for these companies**.
 
 - **Summary:** **Open signals**, with the signals of the last 30 days; **Open incidents**, with the incidents of the last 90 days; **Monitored identities**, across how many organizations; **Members without MFA**, with the MFA coverage; and **At-risk identities**, flagged by Entra ID. Each stat opens its section, already filtered.
 - **MFA coverage** is the share of enabled members (not guests) with MFA on. A member whose MFA Huntress does not report counts as neither with nor without MFA, so it lowers the coverage without appearing in **Members without MFA**.
@@ -299,7 +301,7 @@ Open the Huntress connection from **Settings > Integrations** and choose a task 
 | Agents not creating devices | Check that the agent's organization is mapped to a company, device type mappings are set, and whether **Auto-import mapped agents** is on |
 | Duplicate devices | Agents link to existing devices by identity, serial, MAC, or hostname first; verify the existing device belongs to the mapped company |
 | Data not syncing | Ensure the dataset is on in **Choose data** and the organization is mapped |
-| Identity Threats shows **No identity data yet** | Check that **Identities and signals** is on in **Choose data**, that your Huntress account has Managed ITDR, and that the organizations are mapped. Then use **Run sync** |
+| **Identity Threats** is missing, or has no **Huntress** choice | The tab shows Huntress only after Managed ITDR identities or signals have synced for a mapped organization. Check that **Identities and signals** is on in **Choose data**, that your Huntress account has Managed ITDR, and that the organizations are mapped. Then use **Run sync** and allow about five minutes after it finishes |
 | Security counts are zero | Check that the security dataset is enabled, the organization is mapped and a sync has finished. Zero does not prove there are no threats |
 | Stale data | Use **Run sync** in the connection header to trigger a manual refresh |
 
