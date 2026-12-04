@@ -16520,6 +16520,14 @@
             },
             "description": "Petra Microsoft 365 account compromises, failed sign-in attacks and posture scores; null when unavailable"
           },
+          "huntressItdr": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {
+              "nullable": true
+            },
+            "description": "Huntress Managed ITDR: monitored identities, members without MFA, MFA coverage and at-risk identities (snapshot), open and 30-day Signals, identity incidents (also counted in huntress); null when unavailable"
+          },
           "cloudflare": {
             "type": "object",
             "nullable": true,
@@ -17289,6 +17297,177 @@
           "companyName",
           "externalUrl"
         ]
+      },
+      "HuntressIdentity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "microsoft_365",
+              "google_workspace",
+              null
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "mfaEnabled": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Null for a disabled identity: Huntress does not report it"
+          },
+          "riskLevel": {
+            "type": "string",
+            "nullable": true
+          },
+          "riskState": {
+            "type": "string",
+            "nullable": true
+          },
+          "external": {
+            "type": "boolean",
+            "description": "A guest account"
+          },
+          "billable": {
+            "type": "boolean"
+          },
+          "onPremisesSync": {
+            "type": "boolean"
+          },
+          "passwordLastChangedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "openSignals": {
+            "type": "integer"
+          },
+          "organizationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "email",
+          "provider",
+          "enabled",
+          "mfaEnabled",
+          "riskLevel",
+          "riskState",
+          "external",
+          "billable",
+          "onPremisesSync",
+          "passwordLastChangedAt",
+          "openSignals",
+          "organizationName",
+          "companyId",
+          "companyName"
+        ]
+      },
+      "HuntressItdrSignal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Detection name"
+          },
+          "identity": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "closed"
+            ],
+            "description": "reported while Huntress still reports the Signal"
+          },
+          "ruleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "countryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "operation": {
+            "type": "string",
+            "nullable": true
+          },
+          "vpn": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "investigatedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "investigationContext": {
+            "type": "string",
+            "nullable": true
+          },
+          "organizationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "name",
+          "identity",
+          "status",
+          "ruleName",
+          "countryCode",
+          "operation",
+          "vpn",
+          "investigatedAt",
+          "investigationContext",
+          "organizationName",
+          "companyId",
+          "companyName"
+        ],
+        "description": "Identity activity the Huntress SOC investigated; not a confirmed compromise."
       },
       "PetraIdentityReport": {
         "type": "object",
@@ -70451,7 +70630,7 @@
     "/api/public/v1/security/summary": {
       "get": {
         "summary": "Get security summary",
-        "description": "Cross-provider security posture: Cork, Acronis EDR, Huntress, Avanan, Petra, Cloudflare, Bitdefender, Fortinet, DNS filtering, RoboShadow and Cyrisma. A provider section is null when its data is unavailable. Requires `security.read`, the linked user's read_security permission and an active security integration.",
+        "description": "Cross-provider security posture: Cork, Acronis EDR, Huntress, Huntress Managed ITDR, Avanan, Petra, Cloudflare, Bitdefender, Fortinet, DNS filtering, RoboShadow and Cyrisma. A provider section is null when its data is unavailable. Requires `security.read`, the linked user's read_security permission and an active security integration.",
         "tags": [
           "Security"
         ],
@@ -71705,6 +71884,338 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PetraIncident"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (security.read), the linked user lacks read_security, or no security integration is active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/security/huntress-identities": {
+      "get": {
+        "summary": "List Huntress ITDR identities",
+        "description": "Microsoft 365 and Google Workspace identities Huntress Managed ITDR watches, people needing attention first (at risk, open Signals, members without MFA): MFA, Entra risk, guest, enabled, password last changed, open Signals and company.",
+        "tags": [
+          "Security"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1,
+              "description": "Page number (at most 100000)"
+            },
+            "required": false,
+            "description": "Page number (at most 100000)",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Items per page"
+            },
+            "required": false,
+            "description": "Items per page",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Restrict to one company"
+            },
+            "required": false,
+            "description": "Restrict to one company",
+            "name": "companyId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Username or email"
+            },
+            "required": false,
+            "description": "Username or email",
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "on",
+                "off"
+              ],
+              "description": "MFA on or off"
+            },
+            "required": false,
+            "description": "MFA on or off",
+            "name": "mfa",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "description": "Only enabled (true) or disabled (false)"
+            },
+            "required": false,
+            "description": "Only enabled (true) or disabled (false)",
+            "name": "enabled",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "atRisk",
+                "low",
+                "remediated",
+                "none"
+              ],
+              "description": "Entra risk"
+            },
+            "required": false,
+            "description": "Entra risk",
+            "name": "risk",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "member",
+                "guest"
+              ],
+              "description": "Members or guests"
+            },
+            "required": false,
+            "description": "Members or guests",
+            "name": "kind",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Huntress ITDR identities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HuntressIdentity"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (security.read), the linked user lacks read_security, or no security integration is active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/security/huntress-itdr-signals": {
+      "get": {
+        "summary": "List Huntress ITDR Signals",
+        "description": "Huntress Managed ITDR Signals, identity threat detections the Huntress SOC investigated, newest first: detection name, identity, status, rule, country, operation, VPN, investigation notes and company.",
+        "tags": [
+          "Security"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1,
+              "description": "Page number (at most 100000)"
+            },
+            "required": false,
+            "description": "Page number (at most 100000)",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Items per page"
+            },
+            "required": false,
+            "description": "Items per page",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Restrict to one company"
+            },
+            "required": false,
+            "description": "Restrict to one company",
+            "name": "companyId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Identity, detection, rule, organization or company"
+            },
+            "required": false,
+            "description": "Identity, detection, rule, organization or company",
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed"
+              ],
+              "description": "Open or closed Signals"
+            },
+            "required": false,
+            "description": "Open or closed Signals",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Exact detection name"
+            },
+            "required": false,
+            "description": "Exact detection name",
+            "name": "signalName",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Raised on or after (YYYY-MM-DD)"
+            },
+            "required": false,
+            "description": "Raised on or after (YYYY-MM-DD)",
+            "name": "since",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Huntress ITDR Signals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HuntressItdrSignal"
                       }
                     },
                     "pagination": {
