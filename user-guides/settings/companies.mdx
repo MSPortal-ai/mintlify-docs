@@ -95,9 +95,7 @@ Matching only suggests records that aren't linked to any company yet, and skips 
 
 If the company is inactive in your PSA, it's created as inactive and the dialog says so. Activate it on its page, then link its tools from Integration Company Mapping.
 
-When a HaloPSA client goes inactive, the next company sync turns off its company in MSPortal. A company linked to several Halo clients is turned off once all of them are inactive. The sync never turns a company back on: after you reactivate the client in Halo, turn on the **Active** switch at the top of the company's page. A company you turn back on stays on until its client goes inactive in Halo again. Other PSA syncs don't change a company's status, so turn the company off with the **Active** switch.
-
-An inactive company drops out of several pickers, of scheduled reports and compliance checks aimed at all active companies, and of the browser extension's company list. The company selector still lists it, its users can still sign in, and its tickets and data stay.
+When a client becomes inactive or is deleted in your PSA, MSPortal can archive its company. See [Archive a company](#archive-a-company).
 
 ## Edit a company
 
@@ -365,6 +363,40 @@ If you use ConnectWise, Autotask or Halo, you can map PSA roles and contact type
 
 A [Global team role](/user-guides/settings/global-team-roles) is held by one named person and has no PSA mapping. Roles you do not map stay manually managed. A manual change to a mapped assignment can be overwritten by the next sync. See [Account teams and Team Roles](/user-guides/getting-started/onboarding/company-roles).
 
+## Archive a company
+
+Archive a company your MSP no longer supports instead of deleting it. An archived company keeps all of its data: tickets, projects, devices, documents and history. Restore it at any time and everything comes back as it was.
+
+While a company is archived:
+
+- It disappears from the company selector, Global View, dashboards, company pickers, and scheduled reports and compliance checks.
+- Its users can't sign in. Anyone signed in is signed out.
+- It isn't counted as a billed company.
+- Company auto-import never creates it again.
+
+<Steps>
+  <Step title="Archive a company">
+    In the company list, open the row's **...** menu and click **Archive**. Review the list of affected companies and their user counts, then click **Archive**. This needs manage access.
+  </Step>
+  <Step title="Find archived companies">
+    The list hides archived companies. Set the **Status** filter to **Archived** to see them.
+  </Step>
+  <Step title="Restore a company">
+    Open the archived company's **...** menu, or its page, and click **Restore**. Its users can sign in again.
+  </Step>
+</Steps>
+
+### Companies that left your PSA
+
+When a client becomes inactive or is deleted in ConnectWise, Autotask, HaloPSA or Syncro, the next company sync notices. What happens next depends on the **Archive departed companies** setting in the connection's **Choose data** task:
+
+- **Off (default):** the home page shows admins a warning that companies are inactive or deleted in your PSA. Click **Review** to open **Companies that left your PSA**, select companies and click **Archive** or **Keep active**. A company you keep active stays off the list until its client becomes active in the PSA and leaves again.
+- **On:** the sync archives the company, and the home page tells admins which companies it archived. A company linked to several PSA clients is archived only once all of them have left.
+
+The sync never restores a company. After you reactivate a client in your PSA, restore its company yourself. A company you restore isn't archived again while its client stays inactive.
+
+HaloPSA reports deleted clients only when its deletion webhook is set up. Syncro reports inactive customers but not deleted ones.
+
 ## Delete a company
 
 <Steps>
@@ -379,7 +411,7 @@ A [Global team role](/user-guides/settings/global-team-roles) is held by one nam
   </Step>
 </Steps>
 
-Do not delete a company to hide it or to fix an import. Change its status to inactive instead. A deleted company is blocked from being imported again. To allow it back, click **Blocked Companies** in the page header, select it and click **Unblock**. Unblocking lets it be imported again. It does not restore deleted data.
+Do not delete a company to hide it or to fix an import. [Archive it](#archive-a-company) instead. A deleted company is blocked from being imported again. To allow it back, click **Blocked Companies** in the page header, select it and click **Unblock**. Unblocking lets it be imported again. It does not restore deleted data.
 
 **Hardware defaults** in the page header sets the global hardware standards that every company inherits. It applies to the whole tenant, not to one company.
 
@@ -390,8 +422,8 @@ Do not delete a company to hide it or to fix an import. Change its status to ina
 | **New from import** is missing | Connect a supported PSA. Your role also needs **Integration Company Mapping** write access |
 | A PSA company isn't in the **New from import** list | It's already linked to a company in MSPortal. Search the company list for it, or check the link in [Integration Company Mapping](/user-guides/settings/integration-company-mapping) |
 | A company is missing | Clear the list filters. Check **Status**, your access and your import mapping before you add a duplicate |
-| A company is still active after it went inactive in your PSA | Halo turns it off at the next company sync. Other PSA syncs don't change a company's status, so turn off the **Active** switch at the top of the company's page |
-| A company went inactive after a Halo sync | Its client is inactive in Halo. Reactivate the client in Halo, then turn on the **Active** switch at the top of the company's page |
+| A company is still active after it left your PSA | Review it from the home page warning, or turn on **Archive departed companies** in the PSA connection's **Choose data** |
+| A company's users can't sign in | Check whether the company is archived. Set the **Status** filter to **Archived** and restore it |
 | The **Actions** menu is missing | Select at least one company. You need write access |
 | **Delete Selected**, **Blocked Companies**, **AI Home** or **Turn off AI** is missing | These need manage access |
 | A company's tickets, devices or reports are missing in Global View | The company is hidden from Global View. Pick it in the company selector, or turn **Show in Global View** back on in its **Global View** card |
