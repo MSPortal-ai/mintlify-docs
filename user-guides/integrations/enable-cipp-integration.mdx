@@ -4,9 +4,7 @@ description: "Connect the CIPP API to power the client-facing Microsoft 365 Post
 icon: "cloud"
 ---
 
-This guide walks you through connecting CIPP (the CyberDrain Improved Partner Portal) to MSPortal.ai. The setup wizard has five steps: **Connect**, **Choose data**, **Map companies**, **Review**, and **Data**.
-
-On the CIPP connection page, the **Setup guide** lists the same work as tasks: **Connect**, **Choose data**, **Import or match companies**, **Configure compliance group** (optional) and **Review**. **Configure compliance group** is the same Compliance group import described in [Part 7](#part-7-import-cipp-standards-into-compliance).
+Connect CIPP (the CyberDrain Improved Partner Portal) to MSPortal, choose the data to sync and match Microsoft 365 tenants to companies. The **Setup guide** also includes the optional **Import devices** and **Configure compliance group** tasks.
 
 Once connected, MSPortal synchronizes security, identity, email, Intune, and tenant configuration data from CIPP and presents it on the [Microsoft 365 Posture](/msp-guides/microsoft-365/posture) page when both the CIPP integration feature and the advanced CIPP feature are enabled, the connection is active, and the user has Cloud and Cloud: Posture read access.
 
@@ -18,15 +16,10 @@ For every mapped tenant, CIPP also supplies Intune managed devices, Windows Auto
   your CIPP instance, contact support@msportal.ai.
 </Note>
 
-<Note>
-  Branch preview: the Current Posture access requirements in this guide
-  accompany an upcoming app update.
-</Note>
-
 ## Prerequisites
 
 - A CIPP instance with the CIPP-API integration enabled
-- MSPortal.ai integration management permission
+- MSPortal integration management permission
 
 ## Part 1: Create CIPP API Credentials
 
@@ -49,7 +42,7 @@ For every mapped tenant, CIPP also supplies Intune managed devices, Windows Auto
 
 <Steps>
   <Step title="Open the Setup Page">
-    Go to **Settings > Integrations**, find the **CIPP** card, and click **Configure**.
+    Open the [CIPP connection page](https://app.msportal.ai/settings/integrations/cipp/new) and select **Connect**.
   </Step>
   <Step title="Enter Your Credentials">
     Fill in the fields:
@@ -63,131 +56,43 @@ For every mapped tenant, CIPP also supplies Intune managed devices, Windows Auto
     | **API scope** | The scope shown for the API client |
 
     <Frame caption="The CIPP Connect step before credentials are entered.">
-      <img src="/images/product/cipp-setup-connection.png" alt="CIPP connection form with blank credential fields and test and save buttons" width="1536" height="1152" />
+      <img src="/images/product/cipp-setup-connection.png" alt="CIPP connection form with blank credential fields and test and save buttons" width="2400" height="1808" />
     </Frame>
 
   </Step>
-  <Step title="Test the Connection">
-    Click **Test Connection**. On success you'll see **Connection Verified**: Microsoft issued an access token for this CIPP API client.
+<Step title="Test and save">
+    Select **Test connection**, then **Save and continue**. A successful credential test checks access to the API. The client's CIPP role determines which tenants and reports it can read.
   </Step>
-  <Step title="Create the Integration">
-    Click **Create Integration** to save. The button stays disabled until the test passes. Credentials are stored only in Vault.
 
-    A token proves the credentials are valid. It does not prove that every CIPP dataset is reachable, because the API client's CIPP role controls which tenants and reports it can read.
-
-  </Step>
 </Steps>
 
 ## Part 3: Choose Data
 
-**Choose data** holds the optional **Document Intune policies** setting. Intune policy documentation is opt-in: the setting is off by default, including for existing connections.
+In **Choose data**, review each dataset you want to sync. Changes save as you go. Enabling a dataset starts its first sync. Disabling it removes its data from MSPortal.
 
-<Steps>
-  <Step title="Open Choose data">
-    After saving credentials, open **Choose data**, before matching companies.
-    The older wizard shows the same **Choose data** step before **Map
-    companies**.
-  </Step>
-  <Step title="Choose whether to document Intune policies">
-    Check **Document Intune policies** to turn it on, or leave it unchecked to
-    keep it off. To read what it does, hover over or tap the (i) beside it. The
-    choice saves immediately. Leaving it unchecked is valid.
-  </Step>
-  <Step title="Continue">
-    Continue to company matching once the choice has saved.
-  </Step>
-</Steps>
+Under **Devices and Intune**, turn on **Document Intune policies** if you want to keep policy versions and readable setting names. This option is off by default. When finished, select **Continue to Import or match companies**.
 
 With the setting on, the nightly CIPP sync saves each Intune policy's versions and looks up readable setting names. The policies appear in [Documentation > Intune](/msp-guides/documentation/view-it-records#review-intune-configuration), where staff can export one company's Intune documentation as a PDF after selecting that company. Clear the checkbox to stop documenting policies on later syncs. A sync that is already running finishes with its saved choice, and versions documented earlier stay available.
 
 Sharing Intune documentation with company users is a separate switch, **Show Intune documentation to company users** in **Settings > Documentation > Intune**. It is off by default.
 
-<Frame caption="Choose data between Connect and company matching.">
-  <img
-    src="/images/product/cipp-choose-data-preview-desktop.png"
-    alt="CIPP Choose data step with Intune documentation unchecked"
-    width="1440"
-    height="960"
-  />
+<Frame>
+  <img src="/images/product/cipp-choose-data-preview-desktop.png" alt="Document Intune policies in the CIPP Choose data task." width="1612" height="190" />
 </Frame>
 
-<Frame caption="Choose data in the older wizard.">
-  <img
-    src="/images/product/cipp-choose-data-legacy-preview-desktop.png"
-    alt="CIPP wizard Choose data step with Document Intune policies unchecked"
-    width="1440"
-    height="960"
-  />
-</Frame>
+## Part 4: Match companies
 
-## Part 4: Map Companies
+Open **Import or match companies**. For each discovered Microsoft 365 tenant, use **Choose company…** to link it to the company you already manage. Use **Import** if it needs a new company, or **Ignore** to exclude it. Check **Matched** to verify the company links. Only mapped tenants contribute data to company pages and reports.
 
-After connecting, MSPortal discovers the Microsoft 365 tenants managed in CIPP. Map each tenant to the matching MSPortal company so security, Intune, and Microsoft 365 data appears in the correct customer context.
-
-<Steps>
-  <Step title="Wait for Tenant Discovery">
-    Tenant discovery can take a few minutes after the connection is created. The page checks automatically while the initial sync runs.
-  </Step>
-  <Step title="Map Tenants to Companies">
-    The table lists each tenant with its **Default domain** and **CIPP status**. Tenants whose Microsoft tenant ID matches an existing Microsoft 365 connection are mapped automatically. For the rest:
-
-    1. Click **Quick Match** to pair tenants and companies by name, or pick a company from the **Select company...** dropdown in the **Mapped** column
-    2. If the company does not exist yet, use **Create new company** to add it and link it in one step. Check for an existing company first to avoid duplicates
-    3. Review the pending links, then click **Import Selected** to save them
-
-    A company you create here is saved immediately. Removing a saved link also takes effect immediately. Clearing a pending link only discards that draft.
-
-  </Step>
-  <Step title="Continue">
-    Click **Next**. **Next** saves any pending links and starts a full data sync for the mapped tenants.
-  </Step>
-</Steps>
-
-<Note>
-  Data is only stored and shown for tenants that are mapped to a company.
-  Unmapped tenants are listed for mapping but their data stays out of every page
-  and report.
-</Note>
+Select **Continue to Import devices** to review the devices discovered for those companies. You can return to these mappings whenever a tenant is added.
 
 ## Part 5: Review
 
-The Review step confirms your data coverage before you finish setup:
-
-- **Tenants discovered**, **Tenants mapped** and **Synced records** counters
-- **Healthy datasets**, **Datasets running**, **Security coverage**, **Intune coverage** and **Dataset issues** indicators
-- **Last data received** time
-- **Start full sync** to run a synchronization on demand
-- **View Microsoft 365 posture** to open the client-facing view when the advanced CIPP feature is enabled, and **Manage company mappings** to return to the Map step
-
-Synchronization continues automatically in the background after setup, with a full refresh every day. A "sync started" message means the sync was requested, not that it finished. Wait for the counters to settle before you judge coverage.
-
-### Which dataset issues count
-
-| Situation                                                                                                                                                                                       | How MSPortal treats it                                                                                            |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| A dataset failed                                                                                                                                                                                | Counted under **Dataset issues**. Data from datasets that succeeded stays available                               |
-| CIPP asks MSPortal to check back while it prepares a report                                                                                                                                     | Counted under **Dataset issues** while waiting. The sync retries that dataset a few minutes later in the same run |
-| A client tenant does not have the feature (for example Autopilot without Intune licensing, Conditional Access blocking partner access, or CSP licenses without the Sherweb integration in CIPP) | Not an issue. MSPortal skips that tenant and keeps data from the rest                                             |
-| No tenant has the feature                                                                                                                                                                       | Left out of the healthy totals                                                                                    |
-
-A failed or missing dataset is never treated as a passing security result.
+Open **Review** to check the status of each setup task and the count of matched companies. Return to **Connect** if the credentials need attention. Once the required tasks are complete, select **Finish setup**. Check **Sync activity** for synchronization progress.
 
 ### Only one tenant appears
 
-If the Review step shows **Only one CIPP tenant was returned** and you expected more, the API client's CIPP role does not cover all tenants.
-
-1. In CIPP, open **Integrations > CIPP-API** and assign the API client a role with AllTenants access, such as the built-in **readonly** role
-2. Return to the Review step and click **Start full sync**
-
-## Part 6: Data
-
-The **Data** step is your admin console for everything CIPP is syncing:
-
-- **Summary cards** for mapped tenants, synced records, and security, Intune, and critical item counts
-- **Dataset coverage** showing every dataset by category, with any sync issues flagged
-- **Record explorer** to search and filter every synced record, including the full source payload from the CIPP API
-
-Use this view to confirm data is flowing, investigate a specific record, or check why a dataset has no data. Filter to the right company and dataset before you open a record, because some records show the full provider payload. This console is for your team; clients with access to Current Posture see the curated [Microsoft 365 Posture](/msp-guides/microsoft-365/posture) page.
+If you expected more tenants, check that the API client's role in CIPP grants read access across the intended tenants. After correcting the role, request a refresh on the connection and check **Import or match companies** again.
 
 ## Import Intune devices
 
@@ -209,7 +114,7 @@ Imported devices appear in **Devices** with CIPP as their source. If your RMM la
 
 ## Part 7: Import CIPP Standards into Compliance
 
-The **Data** step can turn your CIPP standards into a reusable company-level Compliance group. MSPortal creates one check per standard. You then assign the group to runs through your normal Compliance workflow.
+The **Configure compliance group** task can turn your CIPP standards into a reusable company-level Compliance group. MSPortal creates one check per standard. You then assign the group to runs through your normal Compliance workflow.
 
 | Action                     | Permission needed                                   |
 | -------------------------- | --------------------------------------------------- |
@@ -220,32 +125,10 @@ This is a tenant-wide MSP task, so a user limited to specific companies cannot r
 
 ### Create the Group
 
-<Steps>
-  <Step title="Open the Data Step">
-    Open the CIPP connection and select **Data**.
-  </Step>
-  <Step title="Expand the Panel">
-    Select **CIPP Compliance group** to expand the panel.
-  </Step>
-  <Step title="Review the Standards">
-    Check the count line, for example **12 standards available · 0 imported**, and the list of standard names. The list includes standards synced from mapped companies in the last 48 hours.
-
-    If the panel shows **Map companies and sync CIPP standards to see available checks.**, map companies and let a sync finish first. **Create group** stays unavailable until at least one standard is available.
-
-  </Step>
-  <Step title="Choose Automatic Updates">
-    Keep **Automatically update these checks in active runs from CIPP results.** selected if you want CIPP results to set check statuses. It is selected by default.
-  </Step>
-  <Step title="Create the Group">
-    Select **Create group**. A **Compliance group saved.** message confirms the import.
-
-    The import also creates a **CIPP Standards** status list with **Unknown**, **Compliant** and **Noncompliant**. **Unknown** is the default status.
-
-  </Step>
-  <Step title="Review the Group">
-    Select **Open Compliance groups** to review the new **CIPP Microsoft 365 Standards** group in **Settings > Compliance > Groups**.
-  </Step>
-</Steps>
+1. Open **Configure compliance group** on the CIPP connection. If the task asks for Compliance settings access, have a staff member with that permission review the group.
+2. Review the standards available from mapped companies. If none are available, check the company mappings and let a CIPP standards sync finish.
+3. Create the group from those standards. MSPortal creates one check per standard and a status list with Unknown, Compliant and Noncompliant. New checks start at Unknown.
+4. Once the group exists, choose whether CIPP results should automatically update those checks in active runs.
 
 ### Assign the Group to Runs
 
@@ -264,7 +147,7 @@ The import does not add checks to any run.
 
 ### Import Again
 
-After the group exists, the button reads **Update group**. Select it to add checks for standards CIPP has reported since your last import. Existing standards keep their current checks, so repeat imports do not create duplicates. Use the same button to save a change to the automatic updates setting.
+Return to **Configure compliance group** to import newly reported standards. Existing standards keep their current checks, so repeat imports do not create duplicates.
 
 ### How Automatic Updates Set Results
 
@@ -290,12 +173,12 @@ Automatic updates change only the status. They never touch completed runs or not
 
 Deleting **CIPP Microsoft 365 Standards** in **Settings > Compliance > Groups** pauses automatic updates. The imported checks stay in your library.
 
-To restore the group, return to the **Data** step and select **Create group** again. MSPortal rebuilds the group from the same checks and resumes automatic updates if that setting is selected.
+To restore the group, return to **Configure compliance group** and create the group again. MSPortal rebuilds the group from the same checks and resumes automatic updates if that setting is selected.
 
 ## Managing the Connection
 
-- To update credentials later, re-open the setup page, enter the new values, click **Test Connection**, then **Save connection**. Saved secrets stay masked.
-- To disconnect, click the remove button and confirm **Disconnect CIPP?**. This removes the connection, synced CIPP data and its stored Vault credentials, and cannot be undone. It does not disable or revoke the API client in CIPP.
+- To update credentials later, open **Connect**, enter the replacements, test the credentials and save the change. Saved secrets stay masked.
+- To disconnect, open the connection actions, choose to disconnect and review the confirmation. This removes the connection, synced CIPP data and its stored Vault credentials, and cannot be undone. It does not disable or revoke the API client in CIPP.
 - Users without integration management permission see the connection read-only.
 
 ## Troubleshooting
@@ -307,7 +190,7 @@ To restore the group, return to the **Data** step and select **Create group** ag
 | "CIPP did not recognize the access token for this API client"                            | In CIPP, go to **Integrations > CIPP-API**, confirm the API client is registered and enabled, and confirm the API scope was copied from this CIPP instance                                                                                                                                                                                                      |
 | "CIPP accepted the token, but the assigned CIPP role does not grant the required access" | Assign the API client a role with AllTenants read access, such as the built-in readonly role, then test again                                                                                                                                                                                                                                                   |
 | Only one tenant appears                                                                  | The API client's role is limited to one tenant. See [Only one tenant appears](#only-one-tenant-appears)                                                                                                                                                                                                                                                         |
-| Some datasets fail                                                                       | Check **Dataset issues** on the Review step. Data from datasets that succeeded stays available, but coverage is partial until the failures clear                                                                                                                                                                                                                |
+| Some datasets fail                                                                       | Check **Choose data** and **Sync activity**. Data from datasets that succeeded stays available, but coverage is partial until the failures clear                                                                                                                                                                                                                |
 | A company's posture page is empty                                                        | Confirm the tenant mapping is saved, a sync has finished since mapping, and the user can access that company                                                                                                                                                                                                                                                    |
 | "CIPP rejected the application token or the application lacks the required CIPP role"    | Microsoft issued a token, so the Tenant ID, Application ID, secret, and API scope are all valid. The fix is inside CIPP: go to **Integrations > CIPP-API**, confirm the API client is enabled, assign it a CIPP role with AllTenants read access (the built-in readonly role is recommended), and confirm the API scope was copied from that same CIPP instance |
 

@@ -38,7 +38,7 @@ These setup steps are for MSP staff. Viewing the **Networks** tab uses your Devi
 - MSPortal companies to receive your Domotz organization and collector mappings
 
 <Tip>
-Create MSPortal locations before setup if you want to link Domotz sites during the wizard. Site linking is optional and can also be completed later from **Devices > Networks**.
+Create MSPortal locations before setup if you want to link Domotz sites immediately. Site linking is optional and can also be completed later from **Devices > Networks**.
 </Tip>
 
 ## Part 1: Create a Domotz API Key
@@ -61,38 +61,17 @@ Create MSPortal locations before setup if you want to link Domotz sites during t
 
 ## Part 2: Connect and Map Domotz
 
-<Steps>
-  <Step title="Open the Domotz setup wizard">
-    Go to **Settings > Integrations**, find **Domotz**, and open its setup page.
-  </Step>
-  <Step title="Test the connection">
-    On **Connect**, enter the **API server URL** and **API key**, then click **Test connection**.
+1. Open the [Domotz connection page](https://app.msportal.ai/settings/integrations/domotz/new). In **Connect**, enter the **API server URL** assigned to your key and the **API key**.
+2. Select **Test connection**, then **Save and continue**.
 
-    <Frame caption="The Connect step before credentials are entered.">
-      <img src="/images/product/domotz-api-fields.png" alt="Domotz API server URL and blank API key field." width="1404" height="272" />
-    </Frame>
+<Frame>
+  <img src="/images/product/domotz-api-fields.png" alt="Domotz connection page with the API server URL, API key and setup guide." width="2400" height="1808" />
+</Frame>
 
-    A successful test shows how many collectors the API returned. Review any warnings about disabled Collector API access, unavailable optional capabilities, or API quota usage.
-  </Step>
-  <Step title="Create the integration">
-    Click **Create integration**, then click **Next**. MSPortal stores the API key in its secure credential vault and starts the initial discovery.
-  </Step>
-  <Step title="Map companies">
-    On **Map**, link each Domotz organization to the matching MSPortal company. A Collector that does not belong to a Domotz organization appears as an **Orphan Collector** and can be mapped independently.
-
-    Use **Quick Match** or the company picker to stage links, then select **Import Selected** to save them. Leaving the step also saves pending links, and moving forward after edits queues a synchronization. Creating a new company saves the company immediately, but its link stays pending until you save. Removing an existing mapping saves immediately. If a batch save fails part way, some links are saved, so check the list before you retry.
-  </Step>
-  <Step title="Map sites">
-    On **Map sites**, link each mapped Collector to an existing MSPortal location. Use the location picker in the **Site** column.
-
-    A Collector must be mapped to a company before it can be linked to one of that company's locations. Selecting or removing a location saves immediately. This step is optional.
-  </Step>
-  <Step title="Review data coverage">
-    On **Review**, check company and Collector mapping, Collector availability, managed and discovered devices, networks and VLANs, inventory field coverage, monitoring variables, active alerts, and API usage.
-
-    Counts update while the initial synchronization runs. Click **Complete setup** when you are finished; synchronization can continue in the background.
-  </Step>
-</Steps>
+3. In **Import or match companies**, match each discovered organization to its MSPortal company. A Collector without a Domotz organization can be matched separately.
+4. To associate a Collector with a physical site, open **Locations** and choose a location belonging to the matched company. You can skip this task and link the site later.
+5. Open **Import devices** to review devices from the mapped companies and choose which ones to import.
+6. Open **Review** to check the setup tasks. After discovery, use **Devices > Networks** to check what Domotz reported.
 
 ## Review Network Health
 
@@ -144,7 +123,7 @@ Users who can manage Devices can update site links directly from the Networks ta
   </Step>
 </Steps>
 
-To remove an existing link, click **Edit** and select **Remove link**. You can also manage the same links by reopening the Domotz setup wizard and selecting **Map sites**.
+To remove an existing link, click **Edit** and select **Remove link**. You can also manage the same links by opening **Locations** on the Domotz connection.
 
 ## Add Domotz Network Health to a Report
 
@@ -158,20 +137,7 @@ The reporting block requires a Domotz connection and permission to read Devices.
 
 ## Manage the Connection
 
-<Steps>
-  <Step title="Reopen Domotz">
-    Go to **Settings > Integrations** and open Domotz.
-  </Step>
-  <Step title="Update credentials">
-    Enter the new API server URL and key, select **Retest connection**, then select **Save connection**.
-  </Step>
-  <Step title="Change mappings or site links">
-    Reopen the **Map** step for companies, or **Map sites** for locations. You can also edit the **Location** column under **Devices > Networks**.
-  </Step>
-  <Step title="Disconnect">
-    Use the delete action in the wizard and confirm. This removes the integration and its stored credentials.
-  </Step>
-</Steps>
+Open the saved Domotz connection in **Settings > Integrations**. Use **Connect** for credentials, **Import or match companies** for company links, and **Locations** for site links.
 
 Users with integration read access can review the connection. Testing, saving and deleting credentials needs integration management permission.
 
@@ -199,11 +165,11 @@ If an import reports that the integration is paused or inactive, reactivate the 
 | Domotz rejects the API key | Copy the complete key again and confirm it has not been revoked |
 | Full Access is required | Change the API key's Domotz role to **Full Access**, then test again |
 | No API-enabled Collectors are available | Enable API access on at least one Collector in Domotz |
-| A Collector cannot be mapped | Wait for initial discovery to complete, then reload the **Map** step |
+| A Collector cannot be mapped | Wait for initial discovery to complete, then reload **Import or match companies** |
 | A site cannot be linked to a location | Map its organization or orphan Collector to a company first, and confirm that company has locations |
 | Networks is empty | Confirm the Collector is mapped, API-enabled, and included in a successful synchronization; also check the current company scope |
 | Speeds or weekly averages are blank | Domotz has not supplied a recent speed-test result for that Collector |
-| Synchronization needs attention | Open **Review** to read the latest error. Previously synchronized data remains available while you correct the connection |
+| Synchronization needs attention | Check the connection status and recent synchronization attempts. Previously synchronized data remains available while you correct the connection |
 | Connection tests are rate limited | Wait briefly, then try the test again |
 
 ## Frequently asked questions
@@ -213,7 +179,7 @@ If an import reports that the integration is paused or inactive, reactivate the 
     No. Use a Full Access Public API key and its assigned API server URL, with at least one API-enabled Collector.
   </Accordion>
   <Accordion title="Does a successful test save my credentials?">
-    No. Select **Create integration** or **Save connection** after testing.
+    No. For a new connection, select **Save and continue** after testing.
   </Accordion>
   <Accordion title="What is an Orphan Collector?">
     A Collector that does not belong to a Domotz organization. Map it on its own to the MSPortal company it serves.
@@ -227,8 +193,8 @@ If an import reports that the integration is paused or inactive, reactivate the 
   <Accordion title="What happens when I open devices for a site with no location link?">
     Devices opens filtered by company only. Link a location to narrow it.
   </Accordion>
-  <Accordion title="Does Complete setup mean discovery has finished?">
-    No. Synchronization continues in the background. Check the **Review** counts and the **Networks** tab.
+  <Accordion title="Does finishing setup mean discovery has finished?">
+    No. Synchronization continues in the background. Check the **Networks** tab for discovered sites and devices.
   </Accordion>
 </AccordionGroup>
 
