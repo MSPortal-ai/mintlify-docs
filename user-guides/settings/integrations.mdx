@@ -27,7 +27,7 @@ Use **Settings > Integrations** to connect your PSA, RMM, backup, security, docu
 
 The **Connected Services** table has the columns **Integration**, **Category**, **Status**, **Last Sync**, and **Actions**. Click a row (or its **Show details** arrow) to see health and sync details.
 
-Use the **Category** filter to narrow the page to tools such as PSA, RMM, Backup, Security, Documentation, or Cloud. Use the **Status** filter to show **Connected**, **Stopped**, **Error**, or **Disconnected** rows. Click **Clear filters** to reset both.
+Use the **Category** filter to narrow the page to tools such as PSA, RMM, Backup, Security, Documentation, or Cloud. Use the **Status** filter to show **Healthy**, **Setup**, **Needs attention**, or **Paused** rows. Click **Clear filters** to reset both.
 
 ## Connect an integration
 
@@ -104,9 +104,9 @@ ConnectWise, Autotask, Halo PSA, and Syncro setup includes a **Permissions** ste
   </Step>
 </Steps>
 
-## Resume a stopped integration
+## Resume a paused integration
 
-MSPortal stops automatic syncing after repeated connection errors. The row shows **Stopped** (or **Error**) in the **Status** column.
+MSPortal pauses automatic syncing after repeated connection errors and [notifies your integration admins](#get-notified-when-an-integration-is-unhealthy). The row shows **Paused** in the **Status** column.
 
 When the tool's own service stopped responding (an outage on the vendor's side), MSPortal retries on its own: about three hours after the stop, then at most once a day while the service stays down. Click **Reactivate integration** to retry sooner. A stop caused by rejected credentials or missing permissions, or one you paused yourself, never resumes on its own.
 
@@ -124,11 +124,25 @@ When the tool's own service stopped responding (an outage on the vendor's side),
 
 | Status | Meaning |
 | --- | --- |
-| **Connected** | A connection is present. Check **Last Sync** and the imported records to confirm they are current. |
-| **Syncing** | A sync is running now. |
-| **Stopped** | Automatic syncing was paused, usually after repeated errors. |
-| **Error** | The connection has a problem that needs attention. |
-| **Disconnected** | No connection exists yet. Click **Setup** or **Connect**. |
+| **Healthy** | Setup is finished and the latest syncs succeeded. Check **Last Sync** and the imported records to confirm they are current. |
+| **Setup** | Setup is not finished yet. Open the connection to see the next task. |
+| **Needs attention** | Recent syncs failed, or a required setup task, such as matching companies, needs work. MSPortal keeps retrying failed syncs on schedule. |
+| **Paused** | Automatic syncing is paused, usually after repeated errors. |
+
+## Get notified when an integration is unhealthy
+
+MSPortal sends an in-app notification when an integration stops syncing or keeps failing. It goes to everyone whose role has manage access to integration settings, and shows under the **Notifications** bell in the top bar.
+
+| What happened | Notification |
+| --- | --- |
+| A sync was paused after repeated failures | **[Tool] integration paused**, with the last error |
+| A sync failed 10 times in a row but has not paused, for example because the tool keeps timing out | **[Tool] sync failing**, with the last error |
+| Your PSA stopped allowing one kind of data, so MSPortal turned that sync off | A notice naming the data and the PSA permission to grant |
+
+- You get one notification per problem, not one per failed sync. If the integration recovers and the problem comes back later, you get a new one.
+- When a Microsoft 365 or Google Workspace sync fails for several of your companies at once, such as when the app's credentials expire, you get one notification. It names the first company; open **Settings > Integrations** to see the others. A notification about one company goes only to people whose role can see that company.
+- To also get these by email, turn on **Integration alerts** in **Settings > User Settings > Notifications**. See [Choose which notifications you get by email](/user-guides/notifications/notification-emails).
+- Click a row in **Connected Services** to see the last error. Use the **Status** filter set to **Needs attention** or **Paused** to list every connection that needs work.
 
 ## Manage a tool with several connections
 
@@ -262,7 +276,7 @@ Company and integration defaults do not change the role of users who already exi
 | --- | --- |
 | A connection will not save | Check the credentials and the tool's required permissions. For a PSA, run the **Permissions** step and click **Re-check**. Confirm your PSA plan includes API access, and that no firewall blocks MSPortal. |
 | The row says **Connected** but records are old or missing | Check **Last Sync**, click **Resync**, and open the tool's mapping and import pages. Company links, device type mappings, and import settings are separate. |
-| The row says **Stopped** | Open the details, fix the last error, and click **Reactivate integration**. |
+| The row says **Paused** | Open the details, fix the last error, and click **Reactivate integration**. |
 | A sync toggle is locked | The tool has not granted the permission shown next to it. Grant it in the tool and re-check. |
 | You do not see **Connect** or **Configure** | You need manage access for integration settings. |
 | You do not see **Rename** | You need write access for integration settings. |
@@ -295,7 +309,7 @@ Company and integration defaults do not change the role of users who already exi
     No. Company and integration defaults only apply to new automatic imports. A contact-type rule can update a linked user during a PSA sync.
   </Accordion>
   <Accordion title="Does Disconnect pause syncing?">
-    No. It removes the connection and its stored credentials, and synced data may be removed. To stop and restart syncing, use the **Stopped** and **Reactivate integration** flow instead.
+    No. It removes the connection and its stored credentials, and synced data may be removed. To stop and restart syncing, use the **Paused** and **Reactivate integration** flow instead.
   </Accordion>
 </AccordionGroup>
 
