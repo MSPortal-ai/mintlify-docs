@@ -38226,6 +38226,96 @@
           "kind",
           "taskIds"
         ]
+      },
+      "CloudUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "m365",
+              "google_workspace"
+            ]
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Email address, else the user principal name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "enabled",
+              "disabled"
+            ]
+          },
+          "accountType": {
+            "type": "string",
+            "nullable": true,
+            "description": "Microsoft 365: user, shared_mailbox, room, equipment, guest or other. Google Workspace: the account type it reports."
+          },
+          "officeLocation": {
+            "type": "string",
+            "nullable": true
+          },
+          "department": {
+            "type": "string",
+            "nullable": true
+          },
+          "jobTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "licenses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "License names"
+          },
+          "licenseCount": {
+            "type": "integer"
+          },
+          "lastSignInAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastSyncedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "companyId",
+          "companyName",
+          "name",
+          "email",
+          "status",
+          "accountType",
+          "officeLocation",
+          "department",
+          "jobTitle",
+          "licenses",
+          "licenseCount",
+          "lastSignInAt",
+          "lastSyncedAt"
+        ]
       }
     },
     "parameters": {}
@@ -86640,6 +86730,152 @@
           },
           "404": {
             "description": "Portal not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/cloud/users": {
+      "get": {
+        "summary": "List cloud users",
+        "description": "Cloud > Users accounts across Microsoft 365 and Google Workspace, with the Cloud users CSV export fields.",
+        "tags": [
+          "Microsoft 365"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "description": "Page number"
+            },
+            "required": false,
+            "description": "Page number",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Items per page"
+            },
+            "required": false,
+            "description": "Items per page",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filter to one company"
+            },
+            "required": false,
+            "description": "Filter to one company",
+            "name": "companyId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "m365",
+                "google_workspace"
+              ],
+              "description": "Only this provider's users"
+            },
+            "required": false,
+            "description": "Only this provider's users",
+            "name": "provider",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Name, email, user principal name or company name"
+            },
+            "required": false,
+            "description": "Name, email, user principal name or company name",
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "enabled",
+                "disabled"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cloud users",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CloudUser"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365 and read_cloud_users, or no company has Microsoft 365 or Google Workspace connected",
             "content": {
               "application/json": {
                 "schema": {
