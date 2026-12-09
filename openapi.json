@@ -9355,6 +9355,7 @@
           "source": {
             "type": "string",
             "nullable": true,
+            "maxLength": 40,
             "description": "Ignored: GET returns it, so a line can be sent back as read"
           }
         },
@@ -9418,6 +9419,10 @@
                   "$ref": "#/components/schemas/PlannerCostLine"
                 },
                 "description": "Cost lines; costEstimate is their total. Returned by GET, and by create and update when they sent costs."
+              },
+              "costsVersion": {
+                "type": "string",
+                "description": "The cost lines' version, returned with costs. Send it with an update's costs to refuse a list that changed since this read (409 COST_LINES_CHANGED)."
               }
             },
             "required": [
@@ -9820,6 +9825,11 @@
             },
             "maxItems": 20,
             "description": "Cost lines (max 20). The item's costEstimate becomes their total; not with costEstimate. Replaces every line: send the full list from GET, keeping each line's id, plus new lines. Device price lines are always kept. costEstimate is refused on an item with cost lines."
+          },
+          "costsVersion": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "costsVersion from GET. With costs, a 409 COST_LINES_CHANGED when the item's cost lines changed since that read."
           }
         }
       },
@@ -54537,6 +54547,16 @@
           },
           "404": {
             "description": "Planner item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "COST_LINES_CHANGED: costsVersion was sent and the item's cost lines changed since that read",
             "content": {
               "application/json": {
                 "schema": {
