@@ -9260,6 +9260,100 @@
           "name"
         ]
       },
+      "PlannerCostLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Cost line ID"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Description"
+          },
+          "costType": {
+            "type": "string",
+            "enum": [
+              "one_time",
+              "monthly",
+              "annual"
+            ],
+            "description": "one_time, or a recurring monthly or annual (subscription) cost"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Quantity"
+          },
+          "unitCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "Unit cost"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Line total (quantity × unit cost)"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "null for a manual line; otherwise what maintains it: device_standard_price (follows linked devices, always kept), planner_template, psa_opportunity or per_user (quantity is the company's user count)"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "costType",
+          "quantity",
+          "unitCost",
+          "amount",
+          "source"
+        ]
+      },
+      "PlannerCostLineInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "An existing line's ID from GET, to keep the line (and its source while unchanged). Omit for a new line."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "costType": {
+            "type": "string",
+            "enum": [
+              "one_time",
+              "monthly",
+              "annual"
+            ],
+            "description": "one_time, or a recurring monthly or annual (subscription) cost"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Flat amount; or send unitCost and quantity"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Quantity (default 1), with unitCost"
+          },
+          "unitCost": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "costType"
+        ]
+      },
       "PlannerItemDetail": {
         "allOf": [
           {
@@ -9309,6 +9403,13 @@
                   "type": "string"
                 },
                 "description": "Tags"
+              },
+              "costs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PlannerCostLine"
+                },
+                "description": "Cost lines; costEstimate is their total. Returned by GET, and by create and update when they sent costs."
               }
             },
             "required": [
@@ -9587,6 +9688,14 @@
             "nullable": true,
             "format": "uuid",
             "description": "Assignee user ID: an active MSP staff member, or an active user of the item's own company (only on items visible to company users, with Planner client assignees on). List candidates with GET /planner/assignees. MSP staff only."
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannerCostLineInput"
+            },
+            "maxItems": 20,
+            "description": "Cost lines (max 20). The item's costEstimate becomes their total; not with costEstimate."
           }
         },
         "required": [
@@ -9695,6 +9804,14 @@
             "nullable": true,
             "format": "uuid",
             "description": "Assignee user ID: an active MSP staff member, or an active user of the item's own company (only on items visible to company users, with Planner client assignees on). List candidates with GET /planner/assignees. MSP staff only. null clears the assignee."
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannerCostLineInput"
+            },
+            "maxItems": 20,
+            "description": "Cost lines (max 20). The item's costEstimate becomes their total; not with costEstimate. Replaces every line: send the full list from GET, keeping each line's id, plus new lines. Device price lines are always kept. costEstimate is refused on an item with cost lines."
           }
         }
       },
