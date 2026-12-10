@@ -83,6 +83,7 @@ MSPortal signs in to Autotask as one API user. That user can do exactly what its
         | **Notes**: Add, Edit | Yes, All | *Optional:* Used to save account notes written in MSPortal to Autotask |
         | **Opportunities & Quotes**: View | All | *Optional:* Used to sync opportunities |
         | **Opportunities & Quotes**: Add | Yes | *Optional:* Used to create an Autotask opportunity from an MSPortal quote. Also tick **Can modify Opportunity Owner (reassign Opportunities)**. |
+        | **Opportunities & Quotes**: Edit | All | *Optional:* Used by **Send due date changes to Autotask** to write Planner due dates to opportunities |
         | **Configuration Items & Subscriptions**: View | All | *Optional:* Used to import devices from Autotask |
         | **Configuration Items & Subscriptions**: Edit | All | *Optional:* Used to write warranty dates to devices with [warranty writeback](/user-guides/integrations/autotask-warranty-writeback) |
         | **Attachments**: View, Add | All, Yes | Read and upload attachments |
@@ -622,6 +623,19 @@ Set default values for opportunities created from MSPortal. These settings only 
 | **Projected Close Date (Days from Start)** | Number of days from start date for projected close |
 
 This task also controls how synced opportunities reach the Planner. Automatic Planner imports and their filters stay in **Choose data**.
+
+#### Make MSPortal's due date the master
+
+By default, each opportunity sync can refresh a linked Planner item's due date from the opportunity's **Projected Close Date**. If another tool changes that date in Autotask (a quoting tool's quote expiry, for example), linked items move on your clients' roadmaps.
+
+Turn on **Send due date changes to Autotask**, at the top of **Linked planner item refresh**, to make the Planner date the one that counts:
+
+- When someone changes a linked Planner item's due date (on the timeline, in the item, with a bulk update or through AI Apply), MSPortal writes that date to the opportunity's **Projected Close Date** in Autotask.
+- Opportunity syncs stop changing linked items' due dates. The **Due date** switch under the refresh fields shows as off while this setting is on.
+- Opportunities you create from a Planner item take the item's due date as their **Projected Close Date**.
+- New items that auto-import or import from an opportunity still start with the opportunity's date.
+
+The change is credited to the person who made it when they are linked to an Autotask resource and Autotask allows the API user to act for them (**Resource Impersonation** above). Otherwise it is made as the API user. The API user's security level needs **Opportunities & Quotes**: Edit. If Autotask refuses the change, the Planner date is still saved and MSPortal shows Autotask's reason. A Planner item with no due date sends nothing, because Autotask requires a projected close date.
 
 ---
 
