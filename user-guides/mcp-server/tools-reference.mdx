@@ -11,7 +11,7 @@ Use this reference to find the MSPortal MCP tool for a job, see what permission 
 - Connect your client and approve access. See [MCP Server](/user-guides/mcp-server/index).
 - Call **get_current_user** to check the connected user, tenant and company.
 - Your client receives only the tools that your server version, approved areas, role, company scope, integrations and client tool selection allow. A tool in this reference may not be in your session.
-- The catalog groups 387 operations into 120 public tools, so full access stays under a 128-tool client limit.
+- The catalog groups its operations into at most 127 public tools, so full access stays under a 128-tool client limit.
 - Some actions also need a feature turned on for your tenant. Their description ends with the feature they need, such as "Needs the Budget approvals feature." Without it, the action is not in your session.
 
 ## Call a read tool
@@ -78,7 +78,7 @@ Do not resend changed values on a confirmation call. Request a new proposal to c
 
 ## Existing connections and legacy names
 
-Legacy operation names are still accepted by `tools/call` with their original arguments and result shapes. Existing connections keep their OAuth grants and access limits. You do not need a new server URL or grant.
+Legacy operation names are still accepted by `tools/call` with their original arguments and result shapes. An action that moved to another public tool can still be called through the tool that listed it before. Existing connections keep their OAuth grants and access limits. You do not need a new server URL or grant.
 
 Pending confirmations keep their original operation identity. A proposal can be confirmed through its legacy tool name or the matching grouped action, with the same user, client, expiry and replay checks. The compatibility aliases `update_compliance_status` and `list_compliance_templates` work when called directly but are not listed in `tools/list`. A confirmation created through an alias must keep using that alias.
 
@@ -389,12 +389,13 @@ Ownership, company sharing and tenant boundaries are enforced when a change is c
 | Action / legacy name | Public tool | Access | Permissions | Description |
 | --- | --- | --- | --- | --- |
 | `create_survey` | `manage_surveys` | Write (confirm) | `write_surveys` | Stage or create a complete general survey: title, description, and questions with answer types and options. Created inactive by default — chain with set_survey_status to activate, send_survey_invites to email recipients or set_survey_share_link for one shareable link, and list_survey_responses to read results. |
-| `get_csat_review` | `query_surveys` | Read | **MSP staff only.** `read_csat_reviews` or `manage_csat_reviews` | Get one CSAT review by reviewId, or the review of one CSAT response by responseId: the original rating, any correction with its reason and author, the explanation, and the full audit history. Needs the CSAT review queue feature. |
+| `get_csat_review` | `query_csat` | Read | **MSP staff only.** `read_csat_reviews` or `manage_csat_reviews` | Get one CSAT review by reviewId, or the review of one CSAT response by responseId: the original rating, any correction with its reason and author, the explanation, and the full audit history. Needs the CSAT review queue feature. |
 | `get_nps_summary` | `query_surveys` | Read | `read_surveys` | Pre-computed NPS analytics rows (promoters/passives/detractors, NPS score, response rate) bucketed by period (daily/weekly/monthly/quarterly/yearly/all_time), tenant-wide and per company. Filter by companyId for 'NPS by client', by periodType for trend questions, or by surveyId for one NPS campaign. Returns the newest 200 periods; narrow with periodType or a date window for longer histories. |
 | `get_survey` | `query_surveys` | Read | `read_surveys` | Get a general survey with questions. |
-| `get_survey_share_link` | `query_survey_share_links` | Read | `read_surveys` | Get a general or NPS survey's shareable link: URL, access mode, on/off, newsletter merge-tag URLs. Null when none exists. |
+| `get_survey_share_link` | `query_surveys` | Read | `read_surveys` | Get a general or NPS survey's shareable link: URL, access mode, on/off, newsletter merge-tag URLs. Null when none exists. |
 | `get_survey_stats` | `query_surveys` | Read | `read_surveys` | Aggregated stats for one general survey: invites sent, completed responses, response rate, and per-question rollups (average value for numeric/likert/NPS/rating questions, option counts for select questions). Use instead of re-aggregating list_survey_responses. |
-| `list_csat_reviews` | `query_surveys` | Read | **MSP staff only.** `read_csat_reviews` or `manage_csat_reviews` | List the CSAT review queue: ratings below the tenant's review threshold (from built-in CSAT and imported HaloPSA, Autotask, Simplesat and CrewHu ratings, and SmileBack ratings in a US pilot) with their review status, explanation and any corrected rating. Defaults to reviews assigned to the caller (scope 'mine'); pass scope 'all' for the whole queue. Needs the CSAT review queue feature. |
+| `list_csat_responses` | `query_csat` | Read | `view_csat` | List individual CSAT responses (ticket-close survey ratings, built-in and imported), newest first, each with its comment, rating and scale, ticket number, respondent (contact) name, technician and submission time. Filter by `companyId`, `dateFrom`/`dateTo` (a date or an ISO 8601 date-time, both inclusive), `minRating`, `minNormalizedScore`, `hasComment` or `sources`. Ticket title, closed date and ticket ID also need the `tickets.read` scope and a role that sees every ticket. Company users see their own company's responses. For totals, use `get_csat_summary`. |
+| `list_csat_reviews` | `query_csat` | Read | **MSP staff only.** `read_csat_reviews` or `manage_csat_reviews` | List the CSAT review queue: ratings below the tenant's review threshold (from built-in CSAT and imported HaloPSA, Autotask, Simplesat and CrewHu ratings, and SmileBack ratings in a US pilot) with their review status, explanation and any corrected rating. Defaults to reviews assigned to the caller (scope 'mine'); pass scope 'all' for the whole queue. Needs the CSAT review queue feature. |
 | `list_survey_responses` | `query_surveys` | Read | `view_all_survey_answers`, `manage_surveys` | List responses for a general survey. |
 | `list_surveys` | `query_surveys` | Read | `read_surveys` | List general surveys. |
 | `send_survey_invites` | `manage_surveys` | Write (confirm) | `write_surveys` | Stage or send email invitations for an active general survey to a list of recipients. Sends real emails on commit. |
