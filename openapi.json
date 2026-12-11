@@ -39386,8 +39386,8 @@
               "format": "uuid"
             },
             "minItems": 1,
-            "maxItems": 50,
-            "description": "Assigned check ids of one company (1-50); the first holds the original file"
+            "maxItems": 1000,
+            "description": "Assigned check ids of one company, 1-1,000 per request. To link more, POST further batches to /compliance/evidence/{id}/links; an evidence file has no limit on its checks."
           },
           "fileName": {
             "type": "string",
@@ -39456,7 +39456,7 @@
           "sourceAssignedCheckId": {
             "type": "string",
             "format": "uuid",
-            "description": "The check whose folder receives the bytes; keep it first in assignedCheckIds on finalize"
+            "description": "The first check named. Kept for older clients: the file is stored once in its own folder, whatever the order on finalize"
           },
           "uploadUrl": {
             "type": "string",
@@ -50335,7 +50335,7 @@
       },
       "post": {
         "summary": "Upload compliance evidence",
-        "description": "Upload one evidence file inline (contentBase64, up to 3000000 bytes decoded) and link it to assigned checks of one company. Installers and scripts are refused. Larger files: POST /compliance/evidence/uploads.",
+        "description": "Upload one evidence file inline (contentBase64, up to 3000000 bytes decoded), stored once, and link it to up to 1,000 assigned checks of one company; link more with POST /compliance/evidence/{id}/links. The evidenceDate shows in each check's Evidence pane. Installers and scripts are refused. Larger files: POST /compliance/evidence/uploads.",
         "tags": [
           "Compliance"
         ],
@@ -50357,8 +50357,8 @@
                       "format": "uuid"
                     },
                     "minItems": 1,
-                    "maxItems": 50,
-                    "description": "Assigned check ids of one company (1-50); the first holds the original file"
+                    "maxItems": 1000,
+                    "description": "Assigned check ids of one company, 1-1,000 per request. To link more, POST further batches to /compliance/evidence/{id}/links; an evidence file has no limit on its checks."
                   },
                   "fileName": {
                     "type": "string",
@@ -50455,7 +50455,7 @@
     "/api/public/v1/compliance/evidence/uploads": {
       "post": {
         "summary": "Prepare a compliance evidence upload",
-        "description": "Prepare a direct upload of an evidence file up to 52428800 bytes. PUT the raw bytes to uploadUrl with the returned contentType within 2 hours, then POST /compliance/evidence/{evidenceId}/finalize with the same body.",
+        "description": "Prepare a direct upload of an evidence file up to 52428800 bytes. PUT the raw bytes to uploadUrl with the returned contentType within 2 hours, then within a day POST /compliance/evidence/{evidenceId}/finalize with the same body.",
         "tags": [
           "Compliance"
         ],
@@ -50806,7 +50806,7 @@
     "/api/public/v1/compliance/evidence/{id}/links": {
       "post": {
         "summary": "Link compliance evidence to more checks",
-        "description": "Link an existing evidence file to more assigned checks of the same company without uploading it again. Checks already linked are skipped.",
+        "description": "Link an existing evidence file to more assigned checks of the same company without uploading it again, up to 1,000 per request and any number in total (send further batches). Checks already linked are skipped.",
         "tags": [
           "Compliance"
         ],
@@ -50841,8 +50841,8 @@
                       "format": "uuid"
                     },
                     "minItems": 1,
-                    "maxItems": 50,
-                    "description": "Assigned check ids of one company (1-50); the first holds the original file"
+                    "maxItems": 1000,
+                    "description": "Assigned check ids of one company, 1-1,000 per request. To link more, POST further batches to /compliance/evidence/{id}/links; an evidence file has no limit on its checks."
                   }
                 },
                 "required": [
@@ -50915,7 +50915,7 @@
       },
       "delete": {
         "summary": "Unlink compliance evidence from checks",
-        "description": "Remove an evidence file from the named assigned checks; it stays on its other checks. Needs manage_compliance.",
+        "description": "Remove an evidence file from the named assigned checks; it stays on its other checks, and the file is deleted with its last link. Needs manage_compliance.",
         "tags": [
           "Compliance"
         ],
@@ -50950,8 +50950,8 @@
                       "format": "uuid"
                     },
                     "minItems": 1,
-                    "maxItems": 50,
-                    "description": "Assigned check ids of one company (1-50); the first holds the original file"
+                    "maxItems": 1000,
+                    "description": "Assigned check ids of one company, 1-1,000 per request. To link more, POST further batches to /compliance/evidence/{id}/links; an evidence file has no limit on its checks."
                   }
                 },
                 "required": [
