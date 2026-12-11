@@ -4554,6 +4554,10 @@
             "format": "date-time",
             "description": "Last update timestamp (ISO 8601)"
           },
+          "hideFromCompanyUsers": {
+            "type": "boolean",
+            "description": "Hidden from company users; on staff single-check reads"
+          },
           "automation": {
             "type": "object",
             "nullable": true,
@@ -4688,6 +4692,10 @@
             "nullable": true,
             "format": "date",
             "description": "Due date (YYYY-MM-DD)"
+          },
+          "hideFromCompanyUsers": {
+            "type": "boolean",
+            "description": "Hide from company users (staff only)"
           }
         }
       },
@@ -23436,6 +23444,10 @@
                   "nullable": true,
                   "format": "date",
                   "description": "YYYY-MM-DD; null clears"
+                },
+                "hideFromCompanyUsers": {
+                  "type": "boolean",
+                  "description": "Hide from company users (staff only)"
                 }
               },
               "required": [
@@ -23489,7 +23501,37 @@
             },
             "minItems": 1,
             "maxItems": 100,
-            "description": "One run per company"
+            "description": "Companies to run every check for; one run per company"
+          },
+          "locationIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 1000,
+            "description": "Only these sites; their companies get runs"
+          },
+          "deviceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 1000,
+            "description": "Only these devices; their companies get runs"
+          },
+          "deviceTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Device types narrowing device checks; alone, every device of these types"
           },
           "templateIds": {
             "type": "array",
@@ -23540,10 +23582,9 @@
           }
         },
         "required": [
-          "name",
-          "companyIds"
+          "name"
         ],
-        "description": "At least one of templateIds, groupIds or checkIds is required"
+        "description": "At least one of templateIds, groupIds or checkIds, and at least one of companyIds, locationIds, deviceIds or deviceTypeIds, is required"
       },
       "UpdateComplianceRunRequest": {
         "type": "object",
@@ -24484,7 +24525,12 @@
           "findingId": {
             "type": "string",
             "format": "uuid",
-            "description": "Finding id from the risk-gaps endpoint"
+            "description": "Finding id from the risk-gaps endpoint (promote a gap)"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Company of a standalone risk (instead of findingId)"
           },
           "categoryId": {
             "type": "string",
@@ -24532,17 +24578,26 @@
           "saveAsCheckDefault": {
             "type": "boolean",
             "description": "Use this category as the source check's future default"
+          },
+          "dependencyRiskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "description": "Standalone only: same-company risk ids it depends on"
           }
         },
         "required": [
-          "findingId",
           "categoryId",
           "title",
           "riskStatement",
           "likelihood",
           "impact",
           "isClientVisible"
-        ]
+        ],
+        "description": "Exactly one of findingId or companyId"
       },
       "ComplianceRiskDetail": {
         "type": "object",
@@ -24739,6 +24794,15 @@
           },
           "isClientVisible": {
             "type": "boolean"
+          },
+          "dependencyRiskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "description": "Replaces the same-company risks it depends on; [] clears"
           }
         },
         "description": "At least one field is required"
@@ -38451,6 +38515,2202 @@
           "lastSignInAt",
           "lastSyncedAt"
         ]
+      },
+      "AppendComplianceNotesRequest": {
+        "type": "object",
+        "properties": {
+          "assignedCheckIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "noteType": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "description": "private is the internal note, staff only"
+          },
+          "noteHtml": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000,
+            "description": "Note HTML; must contain text"
+          }
+        },
+        "required": [
+          "assignedCheckIds",
+          "noteType",
+          "noteHtml"
+        ]
+      },
+      "AppendComplianceNotesResult": {
+        "type": "object",
+        "properties": {
+          "updatedCount": {
+            "type": "integer"
+          },
+          "updatedIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "notUpdatedIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "updatedCount",
+          "updatedIds",
+          "notUpdatedIds"
+        ]
+      },
+      "ApproveComplianceTemplatesRequest": {
+        "type": "object",
+        "properties": {
+          "checkIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "checkIds"
+        ]
+      },
+      "ComplianceApplicabilityCondition": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "company_platform",
+              "company_device_type",
+              "company_industry",
+              "company_type",
+              "company_tier",
+              "company_field",
+              "device_os",
+              "device_type",
+              "device_manufacturer",
+              "device_rmm"
+            ]
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "in",
+              "not_in",
+              "is_null",
+              "is_not_null",
+              "equals",
+              "not_equals",
+              "contains",
+              "not_contains",
+              "greater_than",
+              "less_than",
+              "is_true",
+              "is_false"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Set conditions: platforms (pc, mac, both), OS families, device type, plan or option ids, or industry, company type, manufacturer or RMM names"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "company_field only"
+          },
+          "valueKind": {
+            "type": "string",
+            "enum": [
+              "option",
+              "text",
+              "number",
+              "date",
+              "boolean"
+            ],
+            "description": "company_field only"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "company_field text, number or date"
+          }
+        },
+        "required": [
+          "type",
+          "operator"
+        ]
+      },
+      "ComplianceApplicabilityRule": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "match": {
+            "type": "string",
+            "enum": [
+              "all",
+              "any"
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceApplicabilityCondition"
+            },
+            "maxItems": 20,
+            "description": "[] = every company"
+          }
+        },
+        "required": [
+          "match",
+          "conditions"
+        ],
+        "description": "null = every company"
+      },
+      "ComplianceCheckApplicability": {
+        "type": "object",
+        "properties": {
+          "catalog": {
+            "type": "object",
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "valueKind": {
+                      "type": "string",
+                      "enum": [
+                        "option",
+                        "text",
+                        "number",
+                        "date",
+                        "boolean"
+                      ]
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "valueKind",
+                    "options"
+                  ]
+                }
+              },
+              "industries": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "companyTypes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tiers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "deviceTypes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "manufacturers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rmmTypes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "fields",
+              "industries",
+              "companyTypes",
+              "tiers",
+              "deviceTypes",
+              "manufacturers",
+              "rmmTypes"
+            ]
+          },
+          "checkId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "checkTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDeviceCheck": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Device conditions apply to device checks only"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/ComplianceApplicabilityRule"
+          }
+        },
+        "required": [
+          "catalog",
+          "checkId",
+          "checkTitle",
+          "isDeviceCheck",
+          "rule"
+        ]
+      },
+      "ComplianceCheckNoteTemplates": {
+        "type": "object",
+        "properties": {
+          "checkId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkTitle": {
+            "type": "string"
+          },
+          "statusListId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "statusOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "statusOptionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "statusName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "templateId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "templateTitle": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "statusOptionId",
+                "statusName",
+                "templateId",
+                "templateTitle"
+              ]
+            }
+          },
+          "availableTemplates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ]
+            },
+            "description": "With includeAvailableTemplates=true"
+          }
+        },
+        "required": [
+          "checkId",
+          "checkTitle",
+          "statusListId",
+          "statusOptions",
+          "links"
+        ]
+      },
+      "ComplianceCheckTicketResult": {
+        "type": "object",
+        "properties": {
+          "assignedCheckId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "connectwise",
+              "halo",
+              "autotask"
+            ]
+          },
+          "linked": {
+            "type": "boolean",
+            "description": "False when the request went to the fallback inbox"
+          },
+          "ticketId": {
+            "type": "string"
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "ticketUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "fallbackEmailSent": {
+            "type": "boolean"
+          },
+          "fallbackEmailTo": {
+            "type": "string"
+          },
+          "warning": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignedCheckId",
+          "provider",
+          "linked"
+        ]
+      },
+      "ComplianceCustomFieldDefinition": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "valueKind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "date",
+              "boolean",
+              "single_option",
+              "multi_option"
+            ]
+          },
+          "appliesToCheck": {
+            "type": "boolean",
+            "description": "true = one value per check definition; false = per assigned check"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "isClientVisible": {
+            "type": "boolean"
+          },
+          "psaManaged": {
+            "type": "boolean",
+            "description": "Owned by a PSA sync; writes skip it"
+          },
+          "typeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "label",
+          "type",
+          "valueKind",
+          "appliesToCheck",
+          "required",
+          "isClientVisible",
+          "psaManaged",
+          "typeId",
+          "options"
+        ]
+      },
+      "ComplianceCustomFields": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "check_definition",
+                  "assigned_check"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string",
+                "nullable": true
+              },
+              "companyId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "checkDefinitionId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "complianceTypeId": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "title",
+              "companyId",
+              "checkDefinitionId",
+              "complianceTypeId"
+            ]
+          },
+          "definitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceCustomFieldDefinition"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "definitionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    {
+                      "nullable": true
+                    }
+                  ],
+                  "description": "text, number, boolean, date (YYYY-MM-DD or ISO date-time), option id, or option id array; null clears"
+                }
+              },
+              "required": [
+                "definitionId",
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "entity",
+          "definitions",
+          "values"
+        ]
+      },
+      "ComplianceDeviceType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "autoCategorization": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "autoCategorization"
+        ]
+      },
+      "ComplianceEvidence": {
+        "type": "object",
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "evidenceDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Evidence date (scan or report date), or null"
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uploadedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceEvidenceLink"
+            }
+          }
+        },
+        "required": [
+          "evidenceId",
+          "fileName",
+          "evidenceDate",
+          "companyId",
+          "uploadedAt",
+          "uploadedById",
+          "links"
+        ]
+      },
+      "ComplianceEvidenceDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ComplianceEvidence"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "integer",
+                "nullable": true
+              },
+              "contentType": {
+                "type": "string",
+                "nullable": true
+              },
+              "downloadUrl": {
+                "type": "string",
+                "nullable": true,
+                "format": "uri",
+                "description": "Signed download link, valid for downloadUrlExpiresInSeconds"
+              },
+              "downloadUrlExpiresInSeconds": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "size",
+              "contentType",
+              "downloadUrl",
+              "downloadUrlExpiresInSeconds"
+            ]
+          }
+        ]
+      },
+      "ComplianceEvidenceDirectUpload": {
+        "type": "object",
+        "properties": {
+          "assignedCheckIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Assigned check ids of one company (1-50); the first holds the original file"
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "File name with extension, no slashes"
+          },
+          "contentType": {
+            "type": "string",
+            "description": "MIME type, e.g. application/pdf"
+          },
+          "evidenceDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Evidence date, e.g. the scan or report date (YYYY-MM-DD)"
+          },
+          "fileSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 52428800,
+            "description": "Exact byte size of the file"
+          }
+        },
+        "required": [
+          "assignedCheckIds",
+          "fileName",
+          "contentType",
+          "fileSize"
+        ]
+      },
+      "ComplianceEvidenceLink": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The upload row on this check (shown in its Evidence pane)"
+          },
+          "assignedCheckId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkDefinitionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "uploadId",
+          "assignedCheckId",
+          "runId",
+          "checkDefinitionId"
+        ]
+      },
+      "ComplianceEvidencePreparedUpload": {
+        "type": "object",
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceAssignedCheckId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The check whose folder receives the bytes; keep it first in assignedCheckIds on finalize"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer"
+          },
+          "expiresInSeconds": {
+            "type": "integer"
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidenceId",
+          "sourceAssignedCheckId",
+          "uploadUrl",
+          "contentType",
+          "fileSize",
+          "expiresInSeconds",
+          "instructions"
+        ]
+      },
+      "ComplianceEvidenceUnlinkResult": {
+        "type": "object",
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceEvidenceLink"
+            }
+          },
+          "remaining": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evidenceId",
+          "removed",
+          "remaining"
+        ]
+      },
+      "ComplianceFolder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "null = top level"
+          },
+          "sortOrder": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "parentId",
+          "sortOrder"
+        ]
+      },
+      "ComplianceHistoryEntry": {
+        "type": "object",
+        "properties": {
+          "assignedCheckId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkDefinitionId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "checkTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "runId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "runName": {
+            "type": "string",
+            "nullable": true
+          },
+          "locationId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "locationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "deviceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "color": {
+                "type": "string",
+                "nullable": true
+              },
+              "isComplete": {
+                "type": "boolean"
+              },
+              "isPositive": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "color",
+              "isComplete",
+              "isPositive"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "nullable": true
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "completedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "completedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "notesPublic": {
+            "type": "string",
+            "nullable": true
+          },
+          "notesPrivate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Internal note; always null for company users"
+          },
+          "fileCount": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "assignedCheckId",
+          "checkDefinitionId",
+          "checkTitle",
+          "companyId",
+          "companyName",
+          "runId",
+          "runName",
+          "locationId",
+          "locationName",
+          "deviceId",
+          "deviceName",
+          "status",
+          "priority",
+          "flagged",
+          "completedAt",
+          "completedById",
+          "completedByName",
+          "updatedAt",
+          "updatedByName",
+          "notesPublic",
+          "notesPrivate",
+          "fileCount"
+        ]
+      },
+      "CompliancePlaybook": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "industryFocus": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "complianceTypeId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "complianceTypeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "defaultFolderPath": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "suggestedDeviceTypeNames": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "checkCount": {
+            "type": "integer"
+          },
+          "imported": {
+            "type": "boolean",
+            "description": "The tenant imported this playbook before"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "defaultPriority": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "defaultFrequency": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "defaultCriticality": {
+                  "type": "number",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "description",
+                "defaultPriority",
+                "defaultFrequency",
+                "defaultCriticality"
+              ]
+            },
+            "description": "With playbookId"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "category",
+          "industryFocus",
+          "version",
+          "updatedAt",
+          "complianceTypeId",
+          "complianceTypeName",
+          "defaultFolderPath",
+          "suggestedDeviceTypeNames",
+          "checkCount",
+          "imported"
+        ]
+      },
+      "ComplianceRiskDependencyOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "severity"
+        ]
+      },
+      "ComplianceRiskSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "initialPreset": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "msp",
+              "nist",
+              "custom",
+              null
+            ]
+          },
+          "categoriesProvisioned": {
+            "type": "boolean"
+          },
+          "dashboardId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "enabled",
+          "initialPreset",
+          "categoriesProvisioned",
+          "dashboardId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ComplianceRunDeleteResult": {
+        "type": "object",
+        "properties": {
+          "deletedRunIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "deletedCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deletedRunIds",
+          "deletedCount"
+        ]
+      },
+      "ComplianceRunSchedule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateName": {
+            "type": "string",
+            "nullable": true
+          },
+          "frequency": {
+            "type": "string",
+            "nullable": true
+          },
+          "frequencyConfig": {
+            "$ref": "#/components/schemas/ComplianceScheduleFrequencyConfig"
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "all",
+              "companies",
+              "groups",
+              "industries"
+            ]
+          },
+          "targetCompanies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "targetGroups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "targetIndustries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "nextRun": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastRun": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "templateId",
+          "templateName",
+          "frequency",
+          "frequencyConfig",
+          "startDate",
+          "targetType",
+          "targetCompanies",
+          "targetGroups",
+          "targetIndustries",
+          "active",
+          "nextRun",
+          "lastRun",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ComplianceScheduleFrequencyConfig": {
+        "type": "object",
+        "properties": {
+          "day_of_week": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "weekly: 0 (Sunday) to 6"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "semi_monthly: two days of the month (1-28 or -1)"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "description": "quarterly, semi_annual, annual: months 1-12"
+          },
+          "pattern": {
+            "$ref": "#/components/schemas/ComplianceSchedulePattern"
+          }
+        }
+      },
+      "ComplianceSchedulePattern": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "day_of_month"
+                ]
+              },
+              "day": {
+                "type": "integer",
+                "description": "1-28, or -1 for last"
+              }
+            },
+            "required": [
+              "type",
+              "day"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "nth_weekday"
+                ]
+              },
+              "nth": {
+                "type": "integer",
+                "description": "1-4, or -1 for last"
+              },
+              "day_of_week": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              }
+            },
+            "required": [
+              "type",
+              "nth",
+              "day_of_week"
+            ]
+          }
+        ],
+        "description": "monthly, quarterly, semi_annual, annual: the day"
+      },
+      "ComplianceScoringConfig": {
+        "type": "object",
+        "properties": {
+          "scopeCompanyWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "scopeLocationWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "scopeDeviceWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "criticalityMultiplier": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "priorityHighWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "priorityMediumWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "priorityLowWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "gradeAThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "gradeBThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "gradeCThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "gradeDThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "scopeCompanyWeight",
+          "scopeLocationWeight",
+          "scopeDeviceWeight",
+          "criticalityMultiplier",
+          "priorityHighWeight",
+          "priorityMediumWeight",
+          "priorityLowWeight",
+          "gradeAThreshold",
+          "gradeBThreshold",
+          "gradeCThreshold",
+          "gradeDThreshold"
+        ]
+      },
+      "ComplianceScoringConfigResult": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/ComplianceScoringConfig"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "True when no config is saved"
+          }
+        },
+        "required": [
+          "config",
+          "isDefault"
+        ]
+      },
+      "ComplianceStatusList": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "positive": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "isComplete": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "isDefault": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "orderIndex": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "color",
+                "positive",
+                "isComplete",
+                "isDefault",
+                "orderIndex"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "isDefault",
+          "options"
+        ]
+      },
+      "CreateComplianceCheckTicketRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "description": "Why the check needs work; goes in the ticket"
+          },
+          "integrationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "PSA integration; defaults to the company's linked PSA"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateComplianceFolderRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Parent folder id; null = top level"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CreateComplianceRiskCategoryRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "color": {
+            "type": "string",
+            "description": "Hex color #RRGGBB"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "color"
+        ]
+      },
+      "CreateComplianceRunScheduleRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Run template id"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "weekly",
+              "semi_monthly",
+              "monthly",
+              "quarterly",
+              "semi_annual",
+              "annual",
+              "one_time"
+            ]
+          },
+          "frequencyConfig": {
+            "$ref": "#/components/schemas/ComplianceScheduleFrequencyConfig"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Default today"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "all",
+              "companies",
+              "groups",
+              "industries"
+            ]
+          },
+          "targetCompanyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Company ids; a repeated id counts once"
+          },
+          "targetGroupIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Company group ids; a repeated id counts once"
+          },
+          "targetIndustries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Default true"
+          }
+        },
+        "required": [
+          "name",
+          "templateId",
+          "frequency",
+          "targetType"
+        ]
+      },
+      "DeleteComplianceRunsRequest": {
+        "type": "object",
+        "properties": {
+          "runIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 25
+          }
+        },
+        "required": [
+          "runIds"
+        ]
+      },
+      "ImportCompliancePlaybooksRequest": {
+        "type": "object",
+        "properties": {
+          "playbooks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "playbookId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "statusListId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "deviceTypeIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50,
+                  "description": "Device playbooks only"
+                }
+              },
+              "required": [
+                "playbookId",
+                "statusListId"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "playbooks"
+        ]
+      },
+      "RemoveComplianceChecksRequest": {
+        "type": "object",
+        "properties": {
+          "assignedCheckIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "assignedCheckIds"
+        ]
+      },
+      "RemoveComplianceChecksResult": {
+        "type": "object",
+        "properties": {
+          "removedCount": {
+            "type": "integer"
+          },
+          "removedIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "notRemovedIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "removedCount",
+          "removedIds",
+          "notRemovedIds"
+        ]
+      },
+      "ReorderComplianceRiskCategoriesRequest": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "swapWithId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "categoryId"
+        ],
+        "description": "Exactly one of direction or swapWithId"
+      },
+      "SaveComplianceApplicabilityRequest": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/ComplianceApplicabilityRule"
+          }
+        },
+        "required": [
+          "rule"
+        ]
+      },
+      "SetComplianceCustomFieldsRequest": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "definitionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    {
+                      "nullable": true
+                    }
+                  ],
+                  "description": "text, number, boolean, date (YYYY-MM-DD or ISO date-time), option id, or option id array; null clears"
+                }
+              },
+              "required": [
+                "definitionId",
+                "value"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "values"
+        ]
+      },
+      "SetComplianceGroupDeviceTypesRequest": {
+        "type": "object",
+        "properties": {
+          "deviceTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "deviceTypeIds"
+        ]
+      },
+      "SetComplianceNoteTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "statusOptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Note template id; null clears"
+          }
+        },
+        "required": [
+          "statusOptionId",
+          "templateId"
+        ]
+      },
+      "UpdateComplianceFolderRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Parent folder id; null = top level"
+          }
+        }
+      },
+      "UpdateComplianceRiskCategoryRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "color": {
+            "type": "string",
+            "description": "Hex color #RRGGBB"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "description": "At least one field"
+      },
+      "UpdateComplianceRiskSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "preset": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "msp",
+              "nist",
+              "custom",
+              null
+            ],
+            "description": "Category preset applied when first enabled"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "UpdateComplianceRunScheduleRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Run template id"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "weekly",
+              "semi_monthly",
+              "monthly",
+              "quarterly",
+              "semi_annual",
+              "annual",
+              "one_time"
+            ]
+          },
+          "frequencyConfig": {
+            "$ref": "#/components/schemas/ComplianceScheduleFrequencyConfig"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Default today"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "all",
+              "companies",
+              "groups",
+              "industries"
+            ]
+          },
+          "targetCompanyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Company ids; a repeated id counts once"
+          },
+          "targetGroupIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Company group ids; a repeated id counts once"
+          },
+          "targetIndustries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Default true"
+          }
+        },
+        "description": "At least one field. Only `active` pauses or resumes. frequency needs frequencyConfig; target ids need targetType."
+      },
+      "UpdateComplianceScoringConfigRequest": {
+        "type": "object",
+        "properties": {
+          "scopeCompanyWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "scopeLocationWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "scopeDeviceWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "criticalityMultiplier": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "priorityHighWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "priorityMediumWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "priorityLowWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "gradeAThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "gradeBThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "gradeCThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "gradeDThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "reset": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Restore every default; send no other field"
+          }
+        },
+        "description": "Scoring fields to save, or reset: true"
       }
     },
     "parameters": {}
@@ -43677,7 +45937,7 @@
       },
       "post": {
         "summary": "Create compliance runs",
-        "description": "Create compliance runs (one per company) and enqueue check assignment from run templates, groups and/or individual check definitions. At least one source is required. Scope compliance.write; permission write_compliance.",
+        "description": "Create compliance runs (one per company) and enqueue check assignment from run templates, groups and/or individual check definitions, for companies, sites, devices and/or device types. At least one source is required. Scope compliance.write; permission write_compliance.",
         "tags": [
           "Compliance"
         ],
@@ -43920,6 +46180,89 @@
             }
           }
         }
+      },
+      "delete": {
+        "summary": "Delete a compliance run",
+        "description": "Delete one compliance run with all its assigned checks and their evidence files. MSP staff only. Scope compliance.write; permission manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceRunDeleteResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compliance run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/public/v1/compliance/checks": {
@@ -44106,7 +46449,7 @@
       },
       "patch": {
         "summary": "Update assigned checks in bulk",
-        "description": "Update one to 25 assigned checks in one call (status, public/private notes, priority, flag, due date). Each check succeeds or fails on its own; failures are listed next to the updated checks. Company users cannot set internal notes. Scope compliance.write; permission write_compliance.",
+        "description": "Update one to 25 assigned checks in one call (status, public/private notes, priority, flag, due date, hideFromCompanyUsers). Each check succeeds or fails on its own; failures are listed next to the updated checks. Company users cannot set internal notes. Scope compliance.write; permission write_compliance.",
         "tags": [
           "Compliance"
         ],
@@ -46170,8 +48513,8 @@
         }
       },
       "post": {
-        "summary": "Promote a compliance gap into a risk",
-        "description": "Promote one eligible unaddressed compliance gap (findingId from the risk-gaps endpoint) into the risk register. Standalone risks cannot be created. Staff only. Scope compliance.write; permission write_compliance.",
+        "summary": "Create a compliance risk",
+        "description": "Promote one eligible unaddressed compliance gap (findingId from the risk-gaps endpoint) into the risk register, or create a standalone risk for a company (companyId). Staff only. Scope compliance.write; permission write_compliance.",
         "tags": [
           "Compliance"
         ],
@@ -46340,7 +48683,7 @@
       },
       "patch": {
         "summary": "Update a compliance risk",
-        "description": "Update a non-closed risk's assessment, status, ownership, treatment, target date, category or client visibility. Closed risks are terminal. Staff only. Scope compliance.write; permission write_compliance.",
+        "description": "Update a non-closed risk's assessment, status, ownership, treatment, target date, category, client visibility or dependencies. Closed risks are terminal. Staff only. Scope compliance.write; permission write_compliance.",
         "tags": [
           "Compliance"
         ],
@@ -46490,6 +48833,98 @@
           },
           "403": {
             "description": "Forbidden - missing scope (compliance.read) or the linked user lacks the compliance permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a compliance risk category",
+        "description": "Create a risk category, placed last. Staff only. Scope compliance.write; permission write_settings_compliance. Risk tracking must be enabled (409 otherwise).",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComplianceRiskCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceRiskCategory"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Risk tracking is disabled",
             "content": {
               "application/json": {
                 "schema": {
@@ -46781,6 +49216,4065 @@
           },
           "404": {
             "description": "Gap not found or no longer eligible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/evidence": {
+      "get": {
+        "summary": "List compliance evidence",
+        "description": "Evidence files on one assigned check, a run, or a company, newest first. Each file appears once with every check it is linked to. Provide assignedCheckId, runId or companyId.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "assignedCheckId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "runId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "companyId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComplianceEvidence"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "rowCapReached": {
+                      "type": "boolean",
+                      "description": "True when more than 1,000 attachment rows matched and older evidence was left out; narrow the filter"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination",
+                    "rowCapReached"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload compliance evidence",
+        "description": "Upload one evidence file inline (contentBase64, up to 3000000 bytes decoded) and link it to assigned checks of one company. Installers and scripts are refused. Larger files: POST /compliance/evidence/uploads.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assignedCheckIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "description": "Assigned check ids of one company (1-50); the first holds the original file"
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "File name with extension, no slashes"
+                  },
+                  "contentType": {
+                    "type": "string",
+                    "description": "MIME type, e.g. application/pdf"
+                  },
+                  "evidenceDate": {
+                    "type": "string",
+                    "nullable": true,
+                    "format": "date",
+                    "description": "Evidence date, e.g. the scan or report date (YYYY-MM-DD)"
+                  },
+                  "contentBase64": {
+                    "type": "string",
+                    "description": "Canonical padded base64 of the file"
+                  }
+                },
+                "required": [
+                  "assignedCheckIds",
+                  "fileName",
+                  "contentType",
+                  "contentBase64"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Uploaded evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceEvidenceDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/evidence/uploads": {
+      "post": {
+        "summary": "Prepare a compliance evidence upload",
+        "description": "Prepare a direct upload of an evidence file up to 52428800 bytes. PUT the raw bytes to uploadUrl with the returned contentType within 2 hours, then POST /compliance/evidence/{evidenceId}/finalize with the same body.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplianceEvidenceDirectUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Signed upload URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceEvidencePreparedUpload"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/evidence/{id}/finalize": {
+      "post": {
+        "summary": "Finalize a compliance evidence upload",
+        "description": "Attach bytes already PUT to the signed uploadUrl to every named check. Send the same body as the prepare call. A retry returns the same evidence.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Evidence id (or the uploadId of a link)"
+            },
+            "required": true,
+            "description": "Evidence id (or the uploadId of a link)",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplianceEvidenceDirectUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Attached evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceEvidenceDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/evidence/{id}": {
+      "get": {
+        "summary": "Get compliance evidence",
+        "description": "One evidence file with its linked checks, size, type and a 5-minute download URL.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Evidence id (or the uploadId of a link)"
+            },
+            "required": true,
+            "description": "Evidence id (or the uploadId of a link)",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceEvidenceDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete compliance evidence",
+        "description": "Delete an evidence file from every check it is linked to. Needs manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Evidence id (or the uploadId of a link)"
+            },
+            "required": true,
+            "description": "Evidence id (or the uploadId of a link)",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceEvidenceUnlinkResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/evidence/{id}/links": {
+      "post": {
+        "summary": "Link compliance evidence to more checks",
+        "description": "Link an existing evidence file to more assigned checks of the same company without uploading it again. Checks already linked are skipped.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Evidence id (or the uploadId of a link)"
+            },
+            "required": true,
+            "description": "Evidence id (or the uploadId of a link)",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assignedCheckIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "description": "Assigned check ids of one company (1-50); the first holds the original file"
+                  }
+                },
+                "required": [
+                  "assignedCheckIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Linked evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceEvidenceDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unlink compliance evidence from checks",
+        "description": "Remove an evidence file from the named assigned checks; it stays on its other checks. Needs manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Evidence id (or the uploadId of a link)"
+            },
+            "required": true,
+            "description": "Evidence id (or the uploadId of a link)",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assignedCheckIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "description": "Assigned check ids of one company (1-50); the first holds the original file"
+                  }
+                },
+                "required": [
+                  "assignedCheckIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Removed links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceEvidenceUnlinkResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Evidence or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/folders": {
+      "get": {
+        "summary": "List compliance folders",
+        "description": "The check library's folders. A check definition's folderId is on the template; move checks with PATCH /compliance/templates/{id}. Staff only; requires `compliance.read` and read_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Folders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComplianceFolder"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.read), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create compliance folder",
+        "description": "Create a check folder at the top level or under parentId. Staff only; requires write_compliance or manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComplianceFolderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Folder created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceFolder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.write), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Parent folder not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/folders/{id}": {
+      "patch": {
+        "summary": "Rename or move compliance folder",
+        "description": "Rename a folder and/or move it under another folder (null = top level). A folder cannot move into itself or a subfolder. Staff only; requires write_compliance or manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Folder id"
+            },
+            "required": true,
+            "description": "Folder id",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateComplianceFolderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Folder updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceFolder"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.write), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Folder not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete compliance folder",
+        "description": "Delete a folder and its subfolders. Their check definitions are kept and move to no folder. Staff only; requires manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Folder id"
+            },
+            "required": true,
+            "description": "Folder id",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Folder deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "folderId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "folderId",
+                        "deleted"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.write), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Folder not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/templates/{id}/note-templates": {
+      "get": {
+        "summary": "Get a check definition's status note templates",
+        "description": "The check definition's status options and the note template each status appends to an assigned check's public notes. includeAvailableTemplates=true also lists the Compliance Check Note templates that can be linked. Staff only; requires read_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Check definition (template) id"
+            },
+            "required": true,
+            "description": "Check definition (template) id",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Also list linkable templates"
+            },
+            "required": false,
+            "description": "Also list linkable templates",
+            "name": "includeAvailableTemplates",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status note templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceCheckNoteTemplates"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.read), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Check definition not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Set a status note template",
+        "description": "Set the Compliance Check Note template one status of the check's status list appends, or clear it with templateId null. statusOptionId must be a status of the check's status list (400 otherwise). Staff only; requires write_compliance or manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Check definition (template) id"
+            },
+            "required": true,
+            "description": "Check definition (template) id",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetComplianceNoteTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Link saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "checkId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "statusOptionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "templateId": {
+                          "type": "string",
+                          "nullable": true,
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "checkId",
+                        "statusOptionId",
+                        "templateId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.write), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Check definition or Compliance Check Note template not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/applicability": {
+      "get": {
+        "summary": "Get the applicability catalog",
+        "description": "What an applicability rule can test (company fields, industries, PSA company types, service plans, device types, manufacturers, RMMs), without a check definition; checkId, checkTitle, isDeviceCheck and rule are null. Staff only; requires write_compliance or manage_compliance (the rule editor's catalog).",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceCheckApplicability"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.read), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/templates/{id}/applicability": {
+      "get": {
+        "summary": "Get a check definition's applicability",
+        "description": "What an applicability rule can test (company fields, industries, PSA company types, service plans, device types, manufacturers, RMMs) and the check definition's rule (null = every company). Staff only; requires write_compliance or manage_compliance (the rule editor's catalog).",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Check definition (template) id"
+            },
+            "required": true,
+            "description": "Check definition (template) id",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalog and rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceCheckApplicability"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.read), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Check definition not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Set a check definition's applicability",
+        "description": "Which companies (and, for device checks, devices) the check definition is assigned to, e.g. {\"match\":\"all\",\"conditions\":[{\"type\":\"company_platform\",\"operator\":\"in\",\"values\":[\"mac\"]}]}. An empty conditions list means every company. Values are checked against the catalog. Staff only; requires write_compliance or manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Check definition (template) id"
+            },
+            "required": true,
+            "description": "Check definition (template) id",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveComplianceApplicabilityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rule saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "checkId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "rule": {
+                          "$ref": "#/components/schemas/ComplianceApplicabilityRule"
+                        }
+                      },
+                      "required": [
+                        "checkId",
+                        "rule"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.write), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Check definition not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/templates/approve": {
+      "post": {
+        "summary": "Approve check definitions",
+        "description": "Approve 1 to 100 check definitions (typically pending review after AI generation) so runs can use them. Staff only; requires manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveComplianceTemplatesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Check definitions approved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "approvedIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "notApprovedIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "description": "Requested ids the update did not change (removed after validation); normally empty"
+                        }
+                      },
+                      "required": [
+                        "approvedIds",
+                        "notApprovedIds"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.write), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A check definition was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/playbooks": {
+      "get": {
+        "summary": "List Standard Playbooks",
+        "description": "The Standard Playbook library with check counts, compliance type and whether the tenant already imported each; playbookId narrows to one playbook and adds its checks. Staff only; requires read_settings_playbooks or manage_settings_playbooks.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "One playbook"
+            },
+            "required": false,
+            "description": "One playbook",
+            "name": "playbookId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Playbooks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CompliancePlaybook"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.read), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Playbook not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/playbooks/import": {
+      "post": {
+        "summary": "Import Standard Playbooks",
+        "description": "Import playbooks into the tenant's check definitions, each with a status list and, for device playbooks, device types. Each playbook becomes a group and folder of approved checks; checks the tenant already has are skipped. Staff only; requires manage_settings_playbooks.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCompliancePlaybooksRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Playbooks imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "imported": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "playbookId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "groupId": {
+                                "type": "string",
+                                "nullable": true,
+                                "format": "uuid",
+                                "description": "The compliance group the playbook became"
+                              }
+                            },
+                            "required": [
+                              "playbookId",
+                              "groupId"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "imported"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.write), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Playbook, status list or device type not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/status-lists": {
+      "get": {
+        "summary": "List compliance status lists",
+        "description": "Status lists a check definition can use (statusListId), with their options. Staff only; requires read_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status lists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComplianceStatusList"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.read), the linked user lacks the required permission, or the key belongs to a client (company) user: staff only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/custom-fields": {
+      "get": {
+        "summary": "List compliance custom fields",
+        "description": "Compliance custom field definitions with value kind and options. Company users see client-visible fields only. Requires read_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Custom field definitions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComplianceCustomFieldDefinition"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.read), the linked user lacks the required permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/custom-fields/{entityId}": {
+      "get": {
+        "summary": "Get compliance custom field values",
+        "description": "The custom fields of one check definition (its appliesToCheck fields) or assigned check (the others) and their values. Company users see client-visible fields only. Requires read_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Check definition (template) id or assigned check id"
+            },
+            "required": true,
+            "description": "Check definition (template) id or assigned check id",
+            "name": "entityId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fields and values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceCustomFields"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.read), the linked user lacks the required permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Check definition or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Set compliance custom field values",
+        "description": "Write values on one check definition or assigned check; null clears and PSA-managed fields are skipped. Check definition values are staff only; a company user may fill client-visible fields on an assigned check of their own company. Requires write_compliance or manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Check definition (template) id or assigned check id"
+            },
+            "required": true,
+            "description": "Check definition (template) id or assigned check id",
+            "name": "entityId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetComplianceCustomFieldsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Values saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "entityId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "written": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "description": "PSA-managed fields left unchanged"
+                        }
+                      },
+                      "required": [
+                        "entityId",
+                        "written",
+                        "skipped"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (compliance.write), the linked user lacks the required permission, or a company user wrote a check definition or another company's check",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Check definition or assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/history": {
+      "get": {
+        "summary": "List compliance history",
+        "description": "Completed assigned checks across runs (the History page), newest update first. With assignedCheckId, or checkDefinitionId and one companyId, returns that check's history for the company. Internal notes are never returned to company users. Scope compliance.read; permission read_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "assignedCheckId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "checkDefinitionId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Company ids, comma-separated (max 100)"
+            },
+            "required": false,
+            "description": "Company ids, comma-separated (max 100)",
+            "name": "companyId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Title contains"
+            },
+            "required": false,
+            "description": "Title contains",
+            "name": "check",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Company, site or device contains"
+            },
+            "required": false,
+            "description": "Company, site or device contains",
+            "name": "entity",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "run",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "completedBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "has-notes",
+                "no-notes"
+              ]
+            },
+            "required": false,
+            "name": "notes",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "YYYY-MM-DD or ISO date-time"
+            },
+            "required": false,
+            "description": "YYYY-MM-DD or ISO date-time",
+            "name": "dateFrom",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "dateTo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "company_name",
+                "check_title",
+                "run_name",
+                "status",
+                "date",
+                "entity",
+                "completed_by",
+                "notes"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "required": false,
+            "name": "sortDesc",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "History entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComplianceHistoryEntry"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/runs/delete": {
+      "post": {
+        "summary": "Delete compliance runs",
+        "description": "Delete one to 25 compliance runs with all their assigned checks and their evidence files, all or nothing. MSP staff only. Scope compliance.write; permission manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteComplianceRunsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceRunDeleteResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compliance run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/checks/remove": {
+      "post": {
+        "summary": "Remove assigned checks from their runs",
+        "description": "Remove one to 100 assigned checks from their runs, with their evidence files. Scope compliance.write; permission manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveComplianceChecksRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Removed checks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RemoveComplianceChecksResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/checks/notes": {
+      "post": {
+        "summary": "Append a note to assigned checks",
+        "description": "Append a public or private (internal) note, as HTML, after the existing note of one to 200 assigned checks. A note that would grow past 100,000 characters refuses the whole batch; checks changed since they were read are skipped and listed in notUpdatedIds. Company users cannot write private notes. Scope compliance.write; permission write_compliance or manage_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppendComplianceNotesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Appended notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AppendComplianceNotesResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No compliance checks found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/checks/{id}/ticket": {
+      "post": {
+        "summary": "Create a ticket for an assigned check",
+        "description": "Create a PSA ticket (ConnectWise, Halo or Autotask linked to the check's company) for one assigned check and link it, using the tenant's compliance ticket defaults. Scope compliance.write; permission write_compliance or manage_compliance, plus write_tickets_create.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Assigned check ID"
+            },
+            "required": true,
+            "description": "Assigned check ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComplianceCheckTicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ticket created and linked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceCheckTicketResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "PSA failed; the request was emailed to the fallback inbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceCheckTicketResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Assigned check not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The check already has a ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The PSA rejected the ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/scoring-config": {
+      "get": {
+        "summary": "Get the compliance scoring config",
+        "description": "Scoring weights and A-D grade thresholds; isDefault is true when none are saved. Scope compliance.read; permission read_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoring config",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceScoringConfigResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update the compliance scoring config",
+        "description": "Save the named scoring fields, or reset: true to restore every default. Grade thresholds, merged with the saved ones, must descend (A > B > C > D). Staff only. Scope compliance.write; permission manage_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateComplianceScoringConfigRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved scoring config",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceScoringConfigResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/schedules": {
+      "get": {
+        "summary": "List compliance run schedules",
+        "description": "Recurring compliance run schedules, newest first, with run template, frequency, start date, targets, active, nextRun and lastRun. Staff only. Scope compliance.read; permission read_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Schedules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComplianceRunSchedule"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a compliance run schedule",
+        "description": "Create a schedule that creates compliance runs from a run template for all companies, or the named companies, company groups or industries. Staff only. Scope compliance.write; permission write_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComplianceRunScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceRunSchedule"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template, company, company group or industry not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/schedules/{id}": {
+      "patch": {
+        "summary": "Update a compliance run schedule",
+        "description": "Update a schedule. A body of only `active` pauses (works with lapsed billing) or resumes it (restarts from now). Staff only. Scope compliance.write; permission write_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Schedule ID"
+            },
+            "required": true,
+            "description": "Schedule ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateComplianceRunScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceRunSchedule"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Schedule or a referenced record not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a compliance run schedule",
+        "description": "Permanently delete a schedule; runs it already created are kept. Staff only. Scope compliance.write; permission manage_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Schedule ID"
+            },
+            "required": true,
+            "description": "Schedule ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "deleted"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Schedule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/device-types": {
+      "get": {
+        "summary": "List device types for compliance groups",
+        "description": "The tenant's device types and, with groupId, the device type ids mapped to that compliance group. Scope compliance.read; permission read_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Compliance group ID"
+            },
+            "required": false,
+            "description": "Compliance group ID",
+            "name": "groupId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "deviceTypes": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ComplianceDeviceType"
+                          }
+                        },
+                        "group": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "deviceTypeIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "deviceTypeIds"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "deviceTypes",
+                        "group"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compliance group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/groups/{id}/device-types": {
+      "put": {
+        "summary": "Set a compliance group's device types",
+        "description": "Set the exact device types a compliance group maps ([] removes all). Adding needs write_compliance; removing any needs manage_compliance. Staff only. Scope compliance.write.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Compliance group ID"
+            },
+            "required": true,
+            "description": "Compliance group ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetComplianceGroupDeviceTypesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Applied change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "groupId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "deviceTypeIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "added": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "removed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        }
+                      },
+                      "required": [
+                        "groupId",
+                        "deviceTypeIds",
+                        "added",
+                        "removed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compliance group or device type not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/risk-settings": {
+      "get": {
+        "summary": "Get compliance risk settings",
+        "description": "Whether the risk register is enabled, its preset, and every risk category (archived too) in sort order. With companyId, also that company's risks usable as dependencyRiskIds. Staff only. Scope compliance.read; permission read_compliance or read_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "companyId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Risk being edited, left out of dependencyOptions"
+            },
+            "required": false,
+            "description": "Risk being edited, left out of dependencyOptions",
+            "name": "excludeRiskId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Risk settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "settings": {
+                          "$ref": "#/components/schemas/ComplianceRiskSettings"
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ComplianceRiskCategory"
+                          }
+                        },
+                        "dependencyOptions": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ComplianceRiskDependencyOption"
+                          }
+                        }
+                      },
+                      "required": [
+                        "settings",
+                        "categories"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Enable or disable the compliance risk register",
+        "description": "Turn the risk register on (with a category preset) or off. Staff only. Scope compliance.write; permission manage_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateComplianceRiskSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceRiskSettings"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/risk-categories/{id}": {
+      "patch": {
+        "summary": "Update a compliance risk category",
+        "description": "Rename, recolor, archive (archived: true) or restore (false) a risk category. Archiving clears it as a check's default category. Staff only. Scope compliance.write; permission write_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Risk category ID"
+            },
+            "required": true,
+            "description": "Risk category ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateComplianceRiskCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ComplianceRiskCategory"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risk category not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Risk tracking is disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/risk-categories/order": {
+      "post": {
+        "summary": "Reorder compliance risk categories",
+        "description": "Move one risk category up or down one place (direction), or swap its position with another (swapWithId). Staff only. Scope compliance.write; permission write_settings_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderComplianceRiskCategoriesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Swapped categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "categoryId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "swappedWithId": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "categoryId",
+                        "swappedWithId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, company user, or billing restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risk category not found",
             "content": {
               "application/json": {
                 "schema": {
