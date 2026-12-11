@@ -9054,7 +9054,8 @@
           "On Hold",
           "Cancelled",
           "Pending Approval"
-        ]
+        ],
+        "description": "Status category: the built-in status an item counts as. Closing, overdue and forecasts read it."
       },
       "BusinessValue": {
         "type": "string",
@@ -9083,6 +9084,16 @@
           },
           "status": {
             "$ref": "#/components/schemas/PlannerStatus"
+          },
+          "statusName": {
+            "type": "string",
+            "description": "The tenant's name for the item's status (Settings > Customization > Statuses)"
+          },
+          "customStatusId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "The item's custom status ID; null on a built-in status"
           },
           "businessValue": {
             "$ref": "#/components/schemas/BusinessValue"
@@ -9160,6 +9171,9 @@
           "type": {
             "$ref": "#/components/schemas/PlannerTypeRef"
           },
+          "assignee": {
+            "$ref": "#/components/schemas/PlannerAssigneeRef"
+          },
           "linkedGoalsCount": {
             "type": "number",
             "description": "Number of linked goals"
@@ -9193,9 +9207,6 @@
             "type": "string",
             "format": "date-time",
             "description": "Last update timestamp (ISO 8601)"
-          },
-          "assignee": {
-            "$ref": "#/components/schemas/PlannerAssigneeRef"
           }
         },
         "required": [
@@ -9203,6 +9214,8 @@
           "title",
           "description",
           "status",
+          "statusName",
+          "customStatusId",
           "businessValue",
           "hours",
           "costEstimate",
@@ -9219,6 +9232,7 @@
           "fiscalQuarter",
           "company",
           "type",
+          "assignee",
           "linkedGoalsCount",
           "linkedComplianceCount",
           "linkedMeetingsCount",
@@ -9226,8 +9240,7 @@
           "linkedSecureScoreCount",
           "tagCount",
           "createdAt",
-          "updatedAt",
-          "assignee"
+          "updatedAt"
         ]
       },
       "PlannerCompanyRef": {
@@ -9431,6 +9444,13 @@
               "costsVersion": {
                 "type": "string",
                 "description": "The cost lines' version, returned with costs. Send it with an update's costs to refuse a list that changed since this read (409 COST_LINES_CHANGED)."
+              },
+              "customFields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Custom field values, label to display value (empty string = unset). Returned by GET, and by create and update when they set a template or custom fields."
               }
             },
             "required": [
@@ -9622,7 +9642,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "Item title (required)"
+            "description": "Item title (required unless the template sets it)"
           },
           "description": {
             "type": "string",
@@ -9640,14 +9660,11 @@
             "description": "Planner item type ID"
           },
           "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PlannerStatus"
-              },
-              {
-                "description": "Status (default: Not Started)"
-              }
-            ]
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "In Progress",
+            "description": "Status category or tenant status name (default: Not Started)"
           },
           "businessValue": {
             "allOf": [
@@ -9717,11 +9734,57 @@
             },
             "maxItems": 20,
             "description": "Cost lines (max 20). The item's costEstimate becomes their total; not with costEstimate."
+          },
+          "isClientVisible": {
+            "type": "boolean",
+            "description": "MSP staff only: false hides the item from company users (Company Admins included)."
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Apply a planner template (GET /planner/templates) as the card's Apply template does: only values the template has, its cost lines replace the item's, and with a company its compliance checks become the item's compliance links. Fields sent in the same request win."
+          },
+          "templateFields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "title",
+                "description",
+                "type",
+                "status",
+                "businessValue",
+                "hours",
+                "costs",
+                "complianceCheckIds",
+                "probability",
+                "publicNotes",
+                "privateNotes",
+                "isClientVisible"
+              ]
+            },
+            "minItems": 1,
+            "description": "Template fields to apply; default all"
+          },
+          "customFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannerCustomFieldValueInput"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Custom field values to set"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannerLinkEntryInput"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Records to link to the new item, as POST /planner/items/{id}/links takes them. Every link and custom field is checked before the item is created."
           }
-        },
-        "required": [
-          "title"
-        ]
+        }
       },
       "UpdatePlannerItemRequest": {
         "type": "object",
@@ -9751,14 +9814,11 @@
             "description": "Planner item type ID (null to clear)"
           },
           "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PlannerStatus"
-              },
-              {
-                "description": "Status"
-              }
-            ]
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "In Progress",
+            "description": "Status category or tenant status name"
           },
           "businessValue": {
             "allOf": [
@@ -9838,6 +9898,46 @@
             "type": "string",
             "maxLength": 100,
             "description": "costsVersion from GET. With costs, a 409 COST_LINES_CHANGED when the item's cost lines changed since that read."
+          },
+          "isClientVisible": {
+            "type": "boolean",
+            "description": "MSP staff only: false hides the item from company users (Company Admins included)."
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Apply a planner template (GET /planner/templates) as the card's Apply template does: only values the template has, its cost lines replace the item's, and with a company its compliance checks become the item's compliance links. Fields sent in the same request win."
+          },
+          "templateFields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "title",
+                "description",
+                "type",
+                "status",
+                "businessValue",
+                "hours",
+                "costs",
+                "complianceCheckIds",
+                "probability",
+                "publicNotes",
+                "privateNotes",
+                "isClientVisible"
+              ]
+            },
+            "minItems": 1,
+            "description": "Template fields to apply; default all"
+          },
+          "customFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannerCustomFieldValueInput"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Custom field values to set"
           }
         }
       },
@@ -9932,9 +10032,12 @@
           "goal",
           "compliance",
           "secure_score",
-          "device"
+          "device",
+          "opportunity",
+          "ticket",
+          "project"
         ],
-        "description": "goal=goal id, compliance=assigned check id (from compliance checks), secure_score=control uuid, device=device id"
+        "description": "goal=goal id, compliance=assigned check id (from compliance checks), secure_score=control uuid, device=device id, opportunity=opportunity id (GET /planner/opportunities), project=project id, ticket=internal ticket id. Opportunities, tickets and projects can instead be named by externalId and provider."
       },
       "PlannerLink": {
         "type": "object",
@@ -9944,16 +10047,37 @@
           },
           "entityId": {
             "type": "string",
-            "format": "uuid"
+            "description": "MSPortal id; a ticket's internal ticket id"
           },
           "customTitle": {
             "type": "string",
             "nullable": true,
-            "description": "Label shown on the planner item (never set for devices)"
+            "description": "Label shown on the planner item (goals, compliance, secure score, tickets)"
           },
           "createdAt": {
             "type": "string",
             "nullable": true
+          },
+          "integrationId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Opportunities, tickets and projects: the PSA integration"
+          },
+          "externalId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The PSA's id (ticket number for tickets)"
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true,
+            "description": "PSA provider, e.g. autotask"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "The PSA record's title or name"
           }
         },
         "required": [
@@ -9969,25 +10093,7 @@
           "links": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "entityType": {
-                  "$ref": "#/components/schemas/PlannerLinkEntityType"
-                },
-                "entityId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "customTitle": {
-                  "type": "string",
-                  "maxLength": 500,
-                  "description": "Optional label shown on the planner item (ignored for devices)"
-                }
-              },
-              "required": [
-                "entityType",
-                "entityId"
-              ]
+              "$ref": "#/components/schemas/PlannerLinkEntryInput"
             },
             "minItems": 1,
             "maxItems": 100,
@@ -40711,6 +40817,870 @@
           }
         },
         "description": "Scoring fields to save, or reset: true"
+      },
+      "SetPlannerItemOrderRequest": {
+        "type": "object",
+        "properties": {
+          "plannerItemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 2000,
+            "description": "Every item of one board column (one quarter, or no due date), top first"
+          }
+        },
+        "required": [
+          "plannerItemIds"
+        ]
+      },
+      "PlannerOpportunityProvider": {
+        "type": "string",
+        "enum": [
+          "autotask",
+          "connectwise",
+          "halo"
+        ]
+      },
+      "DeletedPlannerItemFile": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "plannerItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "plannerItemId",
+          "fileId",
+          "fileName"
+        ]
+      },
+      "ApplyPlannerTemplatesRequest": {
+        "type": "object",
+        "properties": {
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "companyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2027-03-31",
+            "description": "YYYY-MM-DD"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "title",
+                "description",
+                "type",
+                "status",
+                "businessValue",
+                "hours",
+                "costs",
+                "complianceCheckIds",
+                "probability",
+                "publicNotes",
+                "privateNotes",
+                "isClientVisible"
+              ]
+            },
+            "minItems": 1,
+            "description": "Template fields to copy (default all). Title is always copied; costs copies the template's lines, or one one-time line for its cost estimate."
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Retry key: a repeat with the same operationId and inputs returns the first result instead of creating the items again"
+          }
+        },
+        "required": [
+          "templateIds",
+          "companyIds",
+          "dueDate"
+        ]
+      },
+      "PlannerOpportunity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "MSPortal opportunity ID"
+          },
+          "externalId": {
+            "type": "string",
+            "description": "The PSA's opportunity ID",
+            "example": "2747"
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true,
+            "description": "autotask, connectwise or halo"
+          },
+          "integrationId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "nullable": true,
+                "description": "The PSA's status name"
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "won",
+                  "lost",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "category"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "nullable": true
+          },
+          "closeDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Expected close date"
+          },
+          "closedDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the PSA closed it"
+          },
+          "company": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "linkedPlannerItemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "externalId",
+          "provider",
+          "integrationId",
+          "title",
+          "status",
+          "value",
+          "closeDate",
+          "closedDate",
+          "company",
+          "linkedPlannerItemIds"
+        ]
+      },
+      "PlannerTemplateCostLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Always null on a template"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "costType": {
+            "type": "string",
+            "enum": [
+              "one_time",
+              "monthly",
+              "annual"
+            ]
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitCost": {
+            "type": "number",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "description": "Line total"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Always null on a template"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "costType",
+          "quantity",
+          "unitCost",
+          "amount",
+          "source"
+        ]
+      },
+      "PlannerLinkEntryInput": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "$ref": "#/components/schemas/PlannerLinkEntityType"
+          },
+          "entityId": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "MSPortal id (a ticket's internal ticket id). Send this or externalId."
+          },
+          "externalId": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Opportunities, tickets, projects: the PSA's id (e.g. Autotask opportunity 2747; the ticket number for tickets). An opportunity created in the PSA since the last sync is fetched and stored."
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "PSA for externalId: autotask, connectwise, halo, ..."
+          },
+          "integrationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Only when the tenant has several integrations of that PSA"
+          },
+          "customTitle": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional label shown on the planner item (goals, compliance, secure score, tickets)"
+          }
+        },
+        "required": [
+          "entityType"
+        ]
+      },
+      "UploadPlannerItemFileRequest": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "example": "quote.pdf"
+          },
+          "contentType": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 255,
+            "example": "application/pdf"
+          },
+          "contentBase64": {
+            "type": "string",
+            "description": "Canonical padded base64 of the file, at most 3000000 bytes decoded"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType",
+          "contentBase64"
+        ]
+      },
+      "UpdatePlannerTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "typeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Planner type ID (GET /planner/types); null for none"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "In Progress",
+              "Not Started",
+              "Completed",
+              "On Hold",
+              "Cancelled",
+              "Pending Approval"
+            ]
+          },
+          "businessValue": {
+            "type": "string",
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          },
+          "hours": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          },
+          "probability": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "publicNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "privateNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "isClientVisible": {
+            "type": "boolean"
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannerCostLineInput"
+            },
+            "maxItems": 20,
+            "description": "The template's full list of cost lines (max 20); replaces the stored ones, and costEstimate becomes their total. Line ids are ignored."
+          },
+          "complianceCheckIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500
+          }
+        }
+      },
+      "PlannerCustomField": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "text, short_text, long_text, number, decimal, date, datetime, email, phone, url, boolean, checkbox, select, multiselect, radio, priority, impact or urgency"
+          },
+          "valueKind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "date",
+              "boolean",
+              "single_option",
+              "multi_option"
+            ],
+            "description": "What value the field takes"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "typeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Planner type the field applies to; null = every type"
+          },
+          "isClientVisible": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean",
+            "description": "Set by the PSA; values cannot be written here"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "label",
+          "type",
+          "valueKind",
+          "required",
+          "typeId",
+          "isClientVisible",
+          "readOnly",
+          "options"
+        ]
+      },
+      "CreatePlannerTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "typeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Planner type ID (GET /planner/types); null for none"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "In Progress",
+              "Not Started",
+              "Completed",
+              "On Hold",
+              "Cancelled",
+              "Pending Approval"
+            ]
+          },
+          "businessValue": {
+            "type": "string",
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          },
+          "hours": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          },
+          "probability": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "publicNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "privateNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "isClientVisible": {
+            "type": "boolean"
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannerCostLineInput"
+            },
+            "maxItems": 20,
+            "description": "The template's full list of cost lines (max 20); replaces the stored ones, and costEstimate becomes their total. Line ids are ignored."
+          },
+          "complianceCheckIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500
+          },
+          "fromPlannerItemId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Save this planner item as a template: its title, description, type, business value, hours, cost lines, probability, notes and compliance checks. The other fields override them. Status starts Not Started and the template hidden from company users, as in the app."
+          }
+        },
+        "description": "title is required unless fromPlannerItemId is sent."
+      },
+      "PlannerItemOrderResult": {
+        "type": "object",
+        "properties": {
+          "plannerItemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "updated": {
+            "type": "integer",
+            "description": "Items whose rank changed"
+          }
+        },
+        "required": [
+          "plannerItemIds",
+          "updated"
+        ]
+      },
+      "PlannerItemOpportunityResult": {
+        "type": "object",
+        "properties": {
+          "plannerItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "opportunity": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "MSPortal opportunity ID"
+              },
+              "externalId": {
+                "type": "string",
+                "nullable": true,
+                "description": "The PSA's opportunity ID"
+              },
+              "provider": {
+                "type": "string"
+              },
+              "integrationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "externalId",
+              "provider",
+              "integrationId",
+              "title"
+            ]
+          }
+        },
+        "required": [
+          "plannerItemId",
+          "opportunity"
+        ]
+      },
+      "PlannerTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid",
+                "description": "Planner type ID; null for a legacy name-only type"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "Status category the new item gets"
+          },
+          "businessValue": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "number",
+            "nullable": true
+          },
+          "costEstimate": {
+            "type": "number",
+            "nullable": true
+          },
+          "probability": {
+            "type": "number"
+          },
+          "publicNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "privateNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "isClientVisible": {
+            "type": "boolean"
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannerTemplateCostLine"
+            }
+          },
+          "complianceCheckIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Compliance checks; applying links the company's newest assignment of each"
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "type",
+          "status",
+          "businessValue",
+          "hours",
+          "costEstimate",
+          "probability",
+          "publicNotes",
+          "privateNotes",
+          "isClientVisible",
+          "costs",
+          "complianceCheckIds",
+          "updatedAt"
+        ]
+      },
+      "PlannerItemFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plannerItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Bytes"
+          },
+          "contentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uploadedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "uploadedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "downloadUrl": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "description": "Signed link that downloads the file; valid for 300 seconds"
+          },
+          "downloadUrlExpiresInSeconds": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "plannerItemId",
+          "fileName",
+          "size",
+          "contentType",
+          "uploadedAt",
+          "uploadedById",
+          "uploadedByName",
+          "downloadUrl",
+          "downloadUrlExpiresInSeconds"
+        ]
+      },
+      "PlannerCustomFieldValueInput": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Custom field id, key or label (GET /planner/custom-fields)"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "maxItems": 100
+              },
+              {
+                "nullable": true
+              }
+            ],
+            "description": "Value for the field's type; options by label or id; a list for multi-option fields; null clears"
+          }
+        },
+        "required": [
+          "field",
+          "value"
+        ]
+      },
+      "ApplyPlannerTemplatesResult": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "templates": {
+            "type": "integer"
+          },
+          "companies": {
+            "type": "integer"
+          },
+          "costRowsCreated": {
+            "type": "integer"
+          },
+          "complianceLinksCreated": {
+            "type": "integer"
+          },
+          "itemsWithUnlinkedCompliance": {
+            "type": "integer",
+            "description": "Items whose company has no assignment for one or more of the template's compliance checks"
+          }
+        },
+        "required": [
+          "created",
+          "templates",
+          "companies",
+          "costRowsCreated",
+          "complianceLinksCreated",
+          "itemsWithUnlinkedCompliance"
+        ]
       }
     },
     "parameters": {}
@@ -60756,17 +61726,14 @@
           },
           {
             "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/PlannerStatus"
-                },
-                {
-                  "description": "Filter by status"
-                }
-              ]
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "In Progress",
+              "description": "Filter by status: a category matches every status counting as it; a tenant status name matches that status only"
             },
             "required": false,
-            "description": "Filter by status",
+            "description": "Filter by status: a category matches every status counting as it; a tenant status name matches that status only",
             "name": "status",
             "in": "query"
           },
@@ -60851,6 +61818,28 @@
             "required": false,
             "description": "Only items linked to this goal ID",
             "name": "goalId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true,
+              "description": "true: items visible to company users; false: items hidden from them"
+            },
+            "required": false,
+            "description": "true: items visible to company users; false: items hidden from them",
+            "name": "isClientVisible",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true,
+              "description": "true: only overdue items (due before today, not Completed or Cancelled)"
+            },
+            "required": false,
+            "description": "true: only overdue items (due before today, not Completed or Cancelled)",
+            "name": "overdue",
             "in": "query"
           }
         ],
@@ -61535,7 +62524,7 @@
     "/api/public/v1/planner/items/{id}/links/{entityType}/{entityId}": {
       "delete": {
         "summary": "Unlink entity from planner item",
-        "description": "Remove one linked goal, assigned compliance check, secure score control or device from a planner item. Requires `planner.write` and manage_planner.",
+        "description": "Remove one linked goal, assigned compliance check, secure score control, device, opportunity, ticket or project from a planner item. With by=externalId the path's entityId is the PSA's id, with provider or integrationId. Requires `planner.write` and manage_planner.",
         "tags": [
           "Planner"
         ],
@@ -61561,20 +62550,54 @@
               "$ref": "#/components/schemas/PlannerLinkEntityType"
             },
             "required": true,
-            "description": "goal=goal id, compliance=assigned check id (from compliance checks), secure_score=control uuid, device=device id",
+            "description": "goal=goal id, compliance=assigned check id (from compliance checks), secure_score=control uuid, device=device id, opportunity=opportunity id (GET /planner/opportunities), project=project id, ticket=internal ticket id. Opportunities, tickets and projects can instead be named by externalId and provider.",
             "name": "entityType",
             "in": "path"
           },
           {
             "schema": {
               "type": "string",
-              "format": "uuid",
-              "description": "Entity ID to unlink"
+              "description": "Entity ID to unlink, as the links list returns it (or the PSA's id with by=externalId)"
             },
             "required": true,
-            "description": "Entity ID to unlink",
+            "description": "Entity ID to unlink, as the links list returns it (or the PSA's id with by=externalId)",
             "name": "entityId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "entityId",
+                "externalId"
+              ],
+              "description": "externalId: entityId is the PSA's id"
+            },
+            "required": false,
+            "description": "externalId: entityId is the PSA's id",
+            "name": "by",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "PSA for by=externalId"
+            },
+            "required": false,
+            "description": "PSA for by=externalId",
+            "name": "provider",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Integration, when the tenant has several of that PSA"
+            },
+            "required": false,
+            "description": "Integration, when the tenant has several of that PSA",
+            "name": "integrationId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -93515,6 +94538,1332 @@
           },
           "403": {
             "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365 and read_cloud_users, or no company has Microsoft 365 or Google Workspace connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/templates": {
+      "get": {
+        "summary": "List planner templates",
+        "description": "The tenant's Planner templates with their full body, by title. MSP staff only. Requires `planner.read` and read_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Title contains"
+            },
+            "required": false,
+            "description": "Title contains",
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlannerTemplate"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.read), the linked user lacks read_planner, or is a company user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a planner template",
+        "description": "Create a Planner template, or save a planner item as one with fromPlannerItemId. MSP staff only. Requires `planner.write` and manage_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlannerTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Template created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlannerTemplate"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.write), the linked user lacks manage_planner, or is a company user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The fromPlannerItemId item was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/templates/{id}": {
+      "get": {
+        "summary": "Get a planner template",
+        "description": "One Planner template with its full body. MSP staff only. Requires `planner.read` and read_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Planner template ID"
+            },
+            "required": true,
+            "description": "Planner template ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Template",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlannerTemplate"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.read), the linked user lacks read_planner, or is a company user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template not found (PLANNER_TEMPLATE_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a planner template",
+        "description": "Edit a Planner template; only the fields sent change. MSP staff only. Requires `planner.write` and manage_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Planner template ID"
+            },
+            "required": true,
+            "description": "Planner template ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlannerTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Template updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlannerTemplate"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.write), the linked user lacks manage_planner, or is a company user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template not found (PLANNER_TEMPLATE_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a planner template",
+        "description": "Delete a Planner template. Items created from it are kept. MSP staff only. Requires `planner.write` and manage_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Planner template ID"
+            },
+            "required": true,
+            "description": "Planner template ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Template deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "deletedIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        }
+                      },
+                      "required": [
+                        "deletedIds"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.write), the linked user lacks manage_planner, or is a company user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template not found (PLANNER_TEMPLATE_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/templates/apply": {
+      "post": {
+        "summary": "Apply planner templates to companies",
+        "description": "Create one planner item per template and company, due on dueDate, copying the chosen fields; at most 500 items, all or nothing. MSP staff only. Requires `planner.write` and manage_planner for every company.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyPlannerTemplatesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Items created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ApplyPlannerTemplatesResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.write), the linked user lacks manage_planner, or is a company user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A template was not found (PLANNER_TEMPLATE_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "operationId already used with different inputs (OPERATION_CONFLICT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/opportunities": {
+      "get": {
+        "summary": "List planner opportunities",
+        "description": "Synced PSA opportunities (Halo, ConnectWise, Autotask) a planner item can link, as the card's Select Opportunity picker lists them. externalId matches the PSA's ID exactly; search matches text in the title or the PSA's ID; status matches text in the PSA's status name. An opportunity created in the PSA since the last sync is not listed yet: link it by provider and externalId (POST /planner/items/{id}/links), which reads it from the PSA. Requires `planner.read` and read_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "companyId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "required": false,
+            "name": "externalId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/PlannerOpportunityProvider"
+            },
+            "required": false,
+            "name": "provider",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opportunities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlannerOpportunity"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.read) or the linked user lacks read_planner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/items/{id}/opportunity": {
+      "post": {
+        "summary": "Create planner item opportunity",
+        "description": "Create an opportunity in the PSA (Halo, ConnectWise or Autotask) from the planner item's title, description, public notes, due date, hours, cost and cost type, and probability, as the item's Create opportunity button does, then link it to the item. The integration's opportunity defaults apply. The item's company must be linked to the PSA, and the item must have no linked opportunity. MSP staff only. Requires `planner.write` and write_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Planner item ID"
+            },
+            "required": true,
+            "description": "Planner item ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "integrationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The PSA integration, when the item's company is linked to more than one"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Opportunity created and linked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlannerItemOpportunityResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.write) or the linked user lacks write_planner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Planner item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The item already has a linked opportunity, or its company is linked to several PSA integrations (pass integrationId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The item's company is not linked to the PSA, or the PSA refused the opportunity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The PSA did not create the opportunity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/items/{id}/files": {
+      "get": {
+        "summary": "List planner item files",
+        "description": "Files uploaded to a planner item, oldest first, each with a short-lived download link. Requires `planner.read` and read_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Planner item ID"
+            },
+            "required": true,
+            "description": "Planner item ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Files on the item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlannerItemFile"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.read), or the linked user lacks read_planner on the item's company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Planner item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload planner item file",
+        "description": "Attach a file to a saved planner item, as its Uploads section does. Installers and scripts are refused. Requires `planner.write` and write_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Planner item ID"
+            },
+            "required": true,
+            "description": "Planner item ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadPlannerItemFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "File uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "plannerItemId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "fileName": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Bytes"
+                        },
+                        "contentType": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "uploadedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "uploadedById": {
+                          "type": "string",
+                          "nullable": true,
+                          "format": "uuid"
+                        },
+                        "uploadedByName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "downloadUrlExpiresInSeconds": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "plannerItemId",
+                        "fileName",
+                        "size",
+                        "contentType",
+                        "uploadedAt",
+                        "uploadedById",
+                        "uploadedByName",
+                        "downloadUrlExpiresInSeconds"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid base64 or a file over the size limit (INVALID_FILE), an unsupported type (UNSUPPORTED_FILE_TYPE) or another validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.write), or the linked user lacks write_planner on the item's company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Planner item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/items/{id}/files/{fileId}": {
+      "delete": {
+        "summary": "Delete planner item file",
+        "description": "Remove a file from a planner item. The file is deleted, not archived. Requires `planner.write` and manage_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Planner item ID"
+            },
+            "required": true,
+            "description": "Planner item ID",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "File ID"
+            },
+            "required": true,
+            "description": "File ID",
+            "name": "fileId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DeletedPlannerItemFile"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.write), or the linked user lacks manage_planner on the item's company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Planner item not found, or the file is not on this item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/items/order": {
+      "put": {
+        "summary": "Set planner item order",
+        "description": "Save a board column's manual order, as drag-to-reorder does: each item's rank becomes its position. The items must share a quarter (or all have no due date). An unknown, hidden or read-only id refuses the whole request. Requires `planner.write` and write_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPlannerItemOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlannerItemOrderResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (planner.write), or the linked user lacks write_planner on the item's company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A planner item was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The items no longer share a quarter (CONFLICT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/planner/custom-fields": {
+      "get": {
+        "summary": "List planner custom fields",
+        "description": "The planner's custom fields (Settings > Custom Fields) with their options. typeId narrows to the fields an item of that type shows. Set values with customFields on POST or PATCH /planner/items; GET /planner/items/{id} returns them. Company users see only fields shared with them. Requires `planner.read` and read_planner.",
+        "tags": [
+          "Planner"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Planner type id"
+            },
+            "required": false,
+            "description": "Planner type id",
+            "name": "typeId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Custom fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlannerCustomField"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Needs the planner.read scope and read_planner",
             "content": {
               "application/json": {
                 "schema": {
