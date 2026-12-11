@@ -175,6 +175,9 @@ What to know:
 - A company's own default import role, set on the company, comes before **Role for everyone else**.
 - **Contact deactivated or deleted** is built in. When someone's last active contact goes away, they're disabled and signed out, unless they still have an enabled Microsoft 365 account.
 - The connection must sync users. If the row says **Not importing**, turn on **Sync Users** on the connection's page.
+- Contacts are imported by the users sync, which runs every 2 hours. A new contact becomes a portal user on the next one. You don't need to add them by hand. To import sooner, click **Run sync** on the connection's page.
+- A contact isn't imported while it's inactive in the PSA, has no email address, or is on the **Blocked Contacts** list. Its PSA company must also be imported or matched in MSPortal. A contact whose email belongs to one of your staff stays a staff user.
+- One email address is one portal user. Someone who is a contact at several PSA companies is imported once, on one of those companies, and later syncs never move them. To let them see the other companies, link those companies under one parent and make them a Parent Admin. See [Parent-company access](/user-guides/settings/parent-company-access).
 - Syncro and NinjaOne contacts aren't imported automatically. Use [Import users](/user-guides/integrations/import-users).
 
 ## Use Microsoft 365 and your PSA together
@@ -312,6 +315,8 @@ To add one, click **Add rule** in the **Exclusion rules** panel, add conditions,
 | **Pick a default role** on a PSA row | Choose a **Role for everyone else**. |
 | **You can't give this role** | Pick a role whose permissions you have, or ask someone who does. |
 | A PSA row says **Not importing** | Click **(i)** beside the switch for the reason. Usually the API key can't read contacts, or user sync is off. |
+| A new PSA contact isn't a portal user yet | Wait for the next users sync (every 2 hours), or click **Run sync** on the connection's page. If they still don't appear, check the contact is active and has an email address, its company is imported or matched, and it isn't on **Blocked Contacts**. |
+| A PSA contact landed on a different company than expected | The same email is a contact at another PSA company, and one email is one portal user. Give them the other companies through [Parent-company access](/user-guides/settings/parent-company-access). |
 | **The connection's settings changed while saving** | Someone else changed it. Check the reloaded settings and try again. |
 | No Microsoft 365 source under staff | Connect your own Microsoft tenant on the Microsoft 365 Companies page, and sign in to MSPortal with an account from it. |
 | A disable rule shows **disables held back** | Click **Review** on the rule and confirm. |
@@ -328,6 +333,12 @@ To add one, click **Add rule** in the **Exclusion rules** panel, add conditions,
   </Accordion>
   <Accordion title="If I import from my PSA, does blocking someone in Microsoft 365 still disable them?">
     Yes, as long as their company's Microsoft 365 is connected. It works even with the Microsoft 365 switch off.
+  </Accordion>
+  <Accordion title="How long until a new PSA contact becomes a portal user?">
+    Up to 2 hours with the PSA row turned on: the users sync imports new contacts every 2 hours. To import sooner, click **Run sync** on the PSA connection's page. With the row off, contacts aren't imported until you use [Import or match users](/user-guides/integrations/import-users#import-or-match-psa-contacts-in-the-connection-page).
+  </Accordion>
+  <Accordion title="A person is a contact at several companies in our PSA. How do they get all of them?">
+    MSPortal keeps one user per email address, so they're imported once, on one company. Link the other companies under one parent company and add the person to its Parent Admin role. See [Parent-company access](/user-guides/settings/parent-company-access).
   </Accordion>
   <Accordion title="Does an import rule invite people?">
     No. Send invitations from **Users** or **Company Users** when you're ready.
