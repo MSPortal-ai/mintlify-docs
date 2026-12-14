@@ -1,0 +1,79 @@
+---
+title: 'Connect Level.io and import devices'
+description: 'Match Level.io groups to companies and choose which devices to import in the limited US pilot.'
+icon: 'server'
+---
+
+<Note>
+  **Branch preview for selected US MSPs in the Level.io pilot.** The steps and screenshots show the pilot workflow. You need MSP staff permissions to manage integrations and match companies.
+</Note>
+
+MSPortal reads groups, devices and available updates from Level.io. You choose which devices enter your inventory. The connection does not sync installed software or write changes back to Level.io.
+
+## Start the first sync
+
+### If you already submitted a key
+
+Open your existing **Level.io** connection in **Settings > Integrations**. MSPortal keeps the saved key. In the **Setup guide**, select **Import or match companies** and click **Sync now** to start the first sync. You can skip creating a new key.
+
+### If you need a new connection
+
+<Steps>
+  <Step title="Create a read-only key">
+    In Level.io, go to **Settings > API keys > Create API key**. Name it **MSPortal**, choose **Read-only** access and copy the key from the row menu.
+  </Step>
+  <Step title="Connect Level.io">
+    In MSPortal, go to **Settings > Integrations > Directory**. Find **Level.io** and select **Connect**. Paste the key into **API key** and select **Test connection**.
+  </Step>
+  <Step title="Save the connection">
+    Once Level.io accepts the key, select **Save and continue**. Saving a new key queues the first sync immediately.
+  </Step>
+</Steps>
+
+<Frame caption="Branch preview of the Level.io setup guide for MSP staff.">
+  <img
+    src="/images/product/level-setup.png"
+    alt="Connect Level.io with the API key field highlighted and the setup tasks on the left"
+    width="1602"
+    height="680"
+  />
+</Frame>
+
+## Match groups to companies
+
+After the first sync, open **Import or match companies**. For each group you want to import from, check the full path and select **Choose company…** to match it to the right MSPortal company. Each match saves immediately.
+
+Match the exact group that contains the device. For example, if a device belongs to **North / Office / Laptops**, match that full path. Matching **North / Office** leaves **North / Office / Laptops** unmatched. Repeat this for each nested group you need.
+
+If Level.io reports devices without a group, review **Level.io / Ungrouped** before matching it. Only match it if those devices belong to the same company.
+
+## Choose which devices to import
+
+Open **Import devices**. Under **Match device types**, choose the MSPortal device type for each Level.io type you want to import. Type matches save immediately.
+
+- **Review devices individually.** Under **Staged devices**, select the rows you want. Click the import button that shows the selected count, such as **Import 3 selected**.
+- **Import a type automatically.** Turn on **Auto-import** for a matched type to import new devices of that type from matched groups after each sync.
+
+After the first successful sync, MSPortal refreshes groups and devices every two hours. See [Import devices](/user-guides/integrations/import-devices) for more about reviewing staged devices and ignoring types.
+
+## Check inventory and patch health
+
+Open an imported record in **Devices** to review hardware and system details. Under **Security**, check **Patches** for pending updates. Missing patch data does not confirm that a device is up to date. Eligible devices can also use MSPortal's warranty lookup.
+
+<Frame caption="Branch preview with sample device data. This device has three pending patches.">
+  <img
+    src="/images/product/level-device.png"
+    alt="Sample device showing hardware, three pending patches under Security, and the operating system build"
+    width="588"
+    height="438"
+  />
+</Frame>
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The connection test fails | Confirm the key is active in Level.io and copy it again. Read-only access is sufficient. |
+| No groups appear | If you submitted a key earlier, select **Sync now** in **Import or match companies**. Wait for the sync to finish. |
+| A device shows **Match company first** | Match the device's exact Level.io group, including any nested groups. |
+| A device is missing from inventory | Check **Staged devices** for the device, confirm its type is matched and import it if it is still waiting. |
