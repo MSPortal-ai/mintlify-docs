@@ -1,0 +1,97 @@
+---
+title: 'Manage meeting types and internal meetings'
+description: 'Add, rename, reorder and archive meeting types, set their rules, and keep a type or a single meeting internal so client users never see it.'
+icon: 'shapes'
+---
+
+Use this page to set up the meeting types your staff pick on a meeting, and to keep internal meetings away from client users. It is for MSP administrators. Meeting types apply to your whole MSP. Company users never see this page, and they never see an internal meeting.
+
+## Before you start
+
+- You need Calendar settings access. Viewing needs read access, adding and editing need write access, and archiving or restoring a type needs manage access.
+- Every MSP starts with the nine built-in types: **QBR**, **On-site Tech Visit**, **Internal Meeting**, **Client Call**, **Project Milestone**, **Compliance Review**, **Business Review**, **Service Call** and **Other**. They start visible to client users, so nothing changes until you edit them.
+
+## Open the meeting types
+
+Go to **Settings > Calendar** and select the **Meeting types** tab. The table lists your active types in the order the meeting form shows them. Use **Status** to switch between **Active** and **Archived** types.
+
+| Column | What it shows |
+| --- | --- |
+| **Name** | The type's name. A built-in type shows its name in each person's language until you rename it. |
+| **Counts as** | The built-in type it reports as. Reports, QBR logging and automations treat the type like this built-in type. |
+| **Client visibility** | **Visible to client users** or **Internal only**. |
+| **Follow-up** | Whether completing a meeting of this type offers the post-meeting follow-up. |
+| **Default length** | The length a new meeting of this type starts with, or **Calendar default**. |
+| **Meetings** | How many meetings use the type. |
+
+## Add a meeting type
+
+<Steps>
+  <Step title="Click Add type">
+    The button is in the page header.
+  </Step>
+  <Step title="Name the type and choose Counts as">
+    For example, an **Account Planning** type that counts as **Business Review** reports with your business reviews.
+  </Step>
+  <Step title="Set its rules">
+    Choose **Client visibility**, a **Default length** and whether **Post-meeting follow-up** is on.
+  </Step>
+  <Step title="Click Save">
+    The new type is added at the end of the list. **Meeting type saved** confirms it.
+  </Step>
+</Steps>
+
+## Edit, reorder and set the default
+
+- **Edit:** click the pencil on a type's row to change its name and rules. A built-in type always counts as itself. Clear its name to go back to its built-in name.
+- **Reorder:** drag a row by its handle, or use the up and down arrows. The new order saves when you drop the row, and the meeting form lists types in this order.
+- **Default type:** click the star on a row. New meetings start on this type. Click the filled star again to clear it.
+
+## Archive and restore a type
+
+Click the archive icon on a row. An archived type leaves the meeting form, and its meetings keep it. To bring it back, set **Status** to **Archived** and click the restore icon. Nothing is ever deleted.
+
+## Keep meetings internal
+
+A type set to **Internal only** keeps all of its meetings from client users. They never see these meetings anywhere: not on the Calendar, the company's page, meeting lists, exports, reports, the AI assistant, the MCP server or the public API. Changing a type's rule applies to its existing meetings straight away.
+
+When a meeting turns internal, its company's contacts are removed from the attendees, so they get no invitation or reminder. Your staff and external guests stay on the meeting.
+
+To set one meeting on its own:
+
+<Steps>
+  <Step title="Open the meeting from the Calendar">
+    The **Visibility** switch sits above **Teams meeting** in the meeting form.
+  </Step>
+  <Step title="Flip the switch">
+    **Internal only** hides this meeting from client users, and **Visible to client users** shows it, whatever its type's rule. The text under the switch says **Set for this meeting only**.
+  </Step>
+  <Step title="Save the meeting">
+    To follow the type's rule again, click **Use the type's rule**, then save.
+  </Step>
+</Steps>
+
+A meeting with no company is always internal.
+
+## How staff see an internal meeting
+
+Hover over a meeting on the Calendar to see its details. An internal meeting shows a yellow lock beside its title. The meeting page shows **Internal only** beside its type.
+
+## Use the MCP server and the public API
+
+- **MCP:** `list_meeting_types` lists types and their rules. `create_meeting_type` and `update_meeting_type` add and change them, including archive and restore. `create_meeting` and `update_meeting` accept `meetingTypeId` and `internalOverride`.
+- **Public API:** `GET /calendar/types` lists types (`includeArchived=true` adds archived ones). `POST /calendar/types` and `PATCH /calendar/types/{id}` add and change them. Writes need the `calendar.write` scope and Calendar settings write access. Meetings return `meetingTypeId`, `isInternal` and `internalOverride`.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| **Save** fails with a name error | Another meeting type already has this name. Choose a different one. |
+| The list reloaded while you were editing | Someone else changed the meeting types. Your list was refreshed; make your change again. |
+| The archive icon is missing | Archiving needs permission to manage Calendar settings. |
+| A client user still sees a meeting | Check its type's **Client visibility** and the meeting's own **Visibility** switch. |
+
+## Related
+
+- [Configure the post-meeting workflow](/user-guides/calendar/configure-post-meeting)
+- [Configure Calendar defaults and work hours](/user-guides/calendar/configure-calendar-defaults)
