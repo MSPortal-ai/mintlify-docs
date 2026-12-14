@@ -1,0 +1,110 @@
+---
+title: 'Connect Level.io and import devices'
+description: 'Match groups, import devices and optionally send warranty dates to Level.io in the limited US pilot.'
+icon: 'server'
+---
+
+<Note>
+  **Branch preview for selected US MSPs in the Level.io pilot.** The steps and screenshots show the pilot workflow. You need MSP staff permissions to manage integrations and match companies.
+</Note>
+
+MSPortal reads groups, devices and available updates from Level.io. You choose which devices enter your inventory. Installed software does not sync. Sending warranty expiration dates back to Level.io is optional and **Off** by default.
+
+## Start the first sync
+
+### If you already submitted a key
+
+Open your existing **Level.io** connection in **Settings > Integrations**. MSPortal keeps the saved key. In the **Setup guide**, select **Import or match companies** and click **Sync now** to start the first sync. You can skip creating a new key.
+
+### If you need a new connection
+
+<Steps>
+  <Step title="Create an API key">
+    In Level.io, go to **Settings > API keys > Create API key**. Name it **MSPortal**. Choose **Read-only** for inventory, patch data and warranty checks. Give the key write access only if you plan to send warranty dates back to Level.io. Copy the key from the row menu.
+  </Step>
+  <Step title="Connect Level.io">
+    In MSPortal, go to **Settings > Integrations > Directory**. Find **Level.io** and select **Connect**. Paste the key into **API key** and select **Test connection**.
+  </Step>
+  <Step title="Save the connection">
+    Once Level.io accepts the key, select **Save and continue**. Saving a new key queues the first sync immediately.
+  </Step>
+</Steps>
+
+<Frame caption="Branch preview of the Level.io setup guide for MSP staff.">
+  <img
+    src="/images/product/level-setup.png"
+    alt="Level.io setup with an empty API key field and the access required for inventory, warranty checks and writing dates"
+    width="1610"
+    height="700"
+  />
+</Frame>
+
+## Match groups to companies
+
+After the first sync, open **Import or match companies**. For each group you want to import from, check the full path and select **Choose company…** to match it to the right MSPortal company. Each match saves immediately.
+
+Match the exact group that contains the device. For example, if a device belongs to **North / Office / Laptops**, match that full path. Matching **North / Office** leaves **North / Office / Laptops** unmatched. Repeat this for each nested group you need.
+
+If Level.io reports devices without a group, review **Level.io / Ungrouped** before matching it. Only match it if those devices belong to the same company.
+
+## Choose which devices to import
+
+Open **Import devices**. Under **Match device types**, choose the MSPortal device type for each Level.io type you want to import. Type matches save immediately.
+
+- **Review devices individually.** Under **Staged devices**, select the **Ready** rows you want. Click the import button that shows the selected count, such as **Import 3 selected**.
+- **Import a type automatically.** Turn on **Auto-import** for a matched type to import new devices of that type from matched groups after each sync.
+
+After the first successful sync, MSPortal refreshes groups and devices every two hours. See [Import devices](/user-guides/integrations/import-devices) for more about reviewing staged devices and ignoring types.
+
+## Check inventory and patch health
+
+Open an imported record in **Devices** to review hardware and system details. Under **Security**, check **Encryption**, **Patch Status** and the number of pending updates under **Patches**.
+
+The **Device Management** dashboard and reports include imported Level.io devices. Patch health counts offline devices with current patch data and excludes patch data last synced more than three days ago. Missing patch data does not confirm that a device is up to date.
+
+<Frame caption="Branch preview of a sample device with encryption enabled and three pending patches.">
+  <img
+    src="/images/product/level-device.png"
+    alt="Sample device with Encryption checked, Patch Status marked Not compliant and 3 pending patches"
+    width="568"
+    height="476"
+  />
+</Frame>
+
+## Send warranty dates to Level.io (optional)
+
+MSPortal runs its own manufacturer and Apple warranty checks for eligible devices. A read-only Level.io key is enough for these checks.
+
+To send expiration dates back, you need permission to manage integrations, access to all companies and a Level.io API key with write access. This setting applies to all matched companies on the connection.
+
+1. In Level.io, set aside a device custom field just for warranty expiration dates. MSPortal will replace any existing value in that field for each matching device.
+2. After the first successful sync, open **Import devices** on the Level.io connection in MSPortal.
+3. Under **Write warranty dates to Level.io**, choose the existing custom field in **Warranty expiration field** and select **Save**.
+
+<Frame caption="Branch preview of the default setting before you choose a Level.io custom field.">
+  <img
+    src="/images/product/level-warranty.png"
+    alt="Warranty expiration field set to Off beside the Save button"
+    width="858"
+    height="138"
+  />
+</Frame>
+
+When a warranty check returns an expiration date, the next successful sync writes it in `YYYY-MM-DD` format if the device's group and serial number still match. Later syncs send changed dates and retry failed writes.
+
+To stop future writes, choose **Off** and select **Save**. Dates already in Level.io stay in place.
+
+## Troubleshooting
+
+For both manual import and **Auto-import**, the device must appear in the latest sync. Resolve any company or device type matching issues before import.
+
+| Symptom | What to check |
+| --- | --- |
+| The connection test fails | Confirm the key is active in Level.io and copy it again. Read-only access is enough to test the connection. |
+| A warranty date is missing in Level.io | Confirm the warranty check returned a date. Check the device's group and serial number, the saved custom field and the key's write access. MSPortal retries failed writes on the next sync. |
+| No groups appear | If you submitted a key earlier, select **Sync now** in **Import or match companies**. Wait for the sync to finish. |
+| **Match company first** | Match the device's exact Level.io group, including any nested groups. |
+| **Match device type first** | Under **Match device types**, choose the MSPortal type for this Level.io device type. |
+| **Missing from last sync** | Check that the device still appears in Level.io and wait for the next sync to include it. |
+| **Review match** | The existing device link conflicts with the group's company match. Check which company owns the device and verify the group match in **Import or match companies**. |
+| A device is missing from inventory | Check **Staged devices** for the device, confirm its type is matched and import it if it is still waiting. |
