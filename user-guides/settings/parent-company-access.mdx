@@ -1,40 +1,46 @@
 ---
-title: "Give a parent-company user access to child companies"
+title: "Give a client user access to more companies"
 sidebarTitle: "Parent-company access"
-description: "Fix a client admin at a holding or parent company who only sees their own company's tickets and data."
+description: "Make a client user the admin of a parent company and its child companies, or give them access to individual other companies."
 icon: "sitemap"
 ---
 
 This page is for MSP staff. Company users ask their IT provider to make this change.
 
+A Company user sees only their own company by default. There are two ways to give them more:
+
+- **Parent Admin**: the user sees a parent company and every child company linked under it. Use this for a group, such as practices owned by one holding company.
+- **Also has access to**: the user sees individual other companies you pick. Use this for companies that are not linked as parent and child, such as two sister companies.
+
 ## Before you start
 
 - You need write access to Companies settings (`write_settings_companies`) and to Company Users (`write_settings_company_users`).
-- The user must be a Company user of the parent company.
-- The companies the user should see are linked to the parent company. If they aren't yet, the first step below links them.
+- For Parent Admin, the user must be a Company user of the parent company or of one of its child companies. The companies the user should see are linked to the parent company. If they aren't yet, the first step below links them.
 
 ## Symptom
 
-A Company user belongs to a parent company that has child companies linked in MSPortal. When they sign in, or when you impersonate them:
+A Company user should see several companies. When they sign in, or when you impersonate them:
 
 - The ticket list shows only a few tickets, while the PSA shows many more across the group.
 - The company selector is missing from the top bar, or lists only their own company.
-- Devices, reports and other company data cover only the parent company.
+- Devices, reports and other company data cover only their own company.
 
 For example, Nick is IT Admin at Burando Holding. Nine companies are linked under Burando Holding, and Autotask shows 33 tickets across all of them. Nick sees only the tickets logged against Burando Holding itself.
 
-The same fix applies when you want to make someone an admin of another company and they already have a portal user. MSPortal keeps one user per email address, so you can't add them to a second company as a separate user, even when your PSA lists them as a contact at several companies. Their user stays on one company, and Parent Admin adds the others.
+The same fix applies when you want to make someone an admin of another company and they already have a portal user. MSPortal keeps one user per email address, so you can't add them to a second company as a separate user, even when your PSA lists them as a contact at several companies. Their user stays on one company, and Parent Admin or **Also has access to** adds the others.
 
 ## Cause
 
-A Company user sees only their own company by default. Their Permissions Group and their ticket display group do not add other companies, even when both are admin-level.
+A Company user's Permissions Group and ticket display group do not add other companies, even when both are admin-level.
 
-To reach child companies, the user needs the **Parent Admin** Team Role for their parent company. MSPortal creates this role automatically for every company that has children, and names it after the parent, such as **Parent Admin: Burando Holding**.
+To reach child companies, the user needs the **Parent Admin** Team Role of the parent company. MSPortal creates this role automatically for every company that has children, and names it after the parent, such as **Parent Admin: Burando Holding**. The user can belong to the parent company or to one of its child companies, so a group IT manager employed by one practice can administer the whole group.
 
 Assigning the role on the parent company does two things:
 
 - MSPortal adds the same role for that user on every child company.
-- The user gets a company selector listing their own company, each child company and **Global View**.
+- The user gets a company selector listing the parent company, each child company and **Global View**.
+
+Only MSP staff can assign a Parent Admin role. A contact can be Parent Admin of one group.
 
 ## Give the user access to the child companies
 
@@ -43,24 +49,24 @@ Assigning the role on the parent company does two things:
     In **Settings > Companies**, select the companies the user should also see, then choose **Actions > Set Parent Company** and pick the parent. This creates the parent's **Parent Admin** role. Skip this step when the companies are already linked.
   </Step>
   <Step title="Confirm the user's company">
-    Open **Settings > Users & Roles > Company Users** and find the user. Their company must be the parent company. If the user record sits on one of the child companies, change it to the parent company first.
+    Open **Settings > Users & Roles > Company Users** and find the user. Their company must be the parent company or one of its child companies. Leave it as it is: the user keeps their own company.
   </Step>
   <Step title="Open the parent company's Team tab">
     Open **Settings > Companies**, find the parent company and choose **Edit Company** from the row menu. Select the **Team** tab.
   </Step>
   <Step title="Add the user to the Parent Admin role">
-    Find the role named **Parent Admin:** followed by the parent company's name. It is highlighted in blue and shows a **Parent Company Role** badge. Use the role's user picker to add the user.
+    Find the role named **Parent Admin:** followed by the parent company's name. It is highlighted in blue and shows a **Parent Company Role** badge. Use the role's user picker to add the user. The picker lists contacts of the parent company and of its child companies, with each contact's company after their email, so two contacts with the same name are easy to tell apart.
   </Step>
   <Step title="Save">
     Select **Save Changes**. MSPortal adds the role for this user on every child company.
   </Step>
   <Step title="Verify">
-    Open one child company's **Team** tab and confirm the user appears under the Parent Admin role. Then impersonate the user, open the company selector and choose **Global View**. The ticket list now includes tickets from every child company.
+    Open the user in **Settings > Users & Roles > Company Users**: their details show the group under **Company access**. Then impersonate the user, open the company selector and choose **Global View**. The ticket list now includes tickets from every child company.
   </Step>
 </Steps>
 
 <Note>
-Impersonation opens on the user's own company. Choose **Global View** in the company selector to see every company at once, or pick a single child company to check it alone.
+Impersonation opens on the user's own company. Choose **Global View** in the company selector to see every company at once, or pick a single company to check it alone.
 </Note>
 
 ## Add a child company later
@@ -84,53 +90,71 @@ A Parent Admin sees every child company by default, including child companies li
 
 <Steps>
   <Step title="Open the user">
-    Open **Settings > Users & Roles > Company Users**, find the Parent Admin and choose **Edit User** from the row menu. The **Edit Company User** dialog opens.
+    Open **Settings > Users & Roles > Company Users**, select the Parent Admin and choose **Edit** in the user's details.
   </Step>
   <Step title="Choose the companies">
-    In **Child company access**, choose **Selected companies**, then pick the child companies in **Companies this admin can see**. With no companies selected, the admin sees only their own company.
+    In **Company access**, under **Parent admin of** the parent company, choose **Selected companies**, then pick the child companies in **Companies this admin can see**. With no child companies selected, the admin sees only the parent company and their own company.
   </Step>
   <Step title="Save">
-    Select **Save Changes**. The admin's company selector, pages, reports, API and MCP access now cover their own company and the selected child companies.
+    Select **Save Changes**. The admin's company selector, pages, reports, API and MCP access now cover the parent company, their own company and the selected child companies.
   </Step>
 </Steps>
 
-**Child company access** appears only for users who hold the Parent Admin role on their own company. **All child companies** includes child companies added later. **Selected companies** includes only the companies you choose, so a child linked later stays hidden from this admin until you add it, and **Sync Roles to Children** leaves their list unchanged.
+The child company controls appear in **Company access** only for a Parent Admin. **All child companies** includes child companies added later. **Selected companies** includes only the companies you choose, so a child linked later stays hidden from this admin until you add it, and **Sync Roles to Children** leaves their list unchanged.
 
 To give the admin every child company again, edit the user and choose **All child companies**.
+
+## Give a user access to other companies
+
+When a user needs a company outside their own group, such as two sister companies that are not linked as parent and child, give them access to that company directly.
+
+<Steps>
+  <Step title="Open the user">
+    Open **Settings > Users & Roles > Company Users**, select the user and choose **Edit** in the user's details.
+  </Step>
+  <Step title="Pick the companies">
+    In **Company access**, pick the companies in **Also has access to**. Each one adds that company only, not its child companies. Companies the user already reaches as a Parent Admin are not listed.
+  </Step>
+  <Step title="Save">
+    Select **Save Changes**. The user's company selector, pages, reports, API and MCP access now cover these companies too, and the user's details list them under **Company access**.
+  </Step>
+</Steps>
+
+The user's Permissions Group applies in every company they can see. Access to other companies is removed when you move the user to a different company, or when the user is disabled: add it again after a move if they still need it. Company users, even with an admin Permissions Group, cannot change the email, Permissions Group or company of someone who can see other companies.
 
 ## Troubleshooting
 
 ### The user still sees too few tickets
 
-Once the user holds the Parent Admin role and the selector is on **Global View**, any remaining gap comes from ticket rules or sync.
+Once the user can see the companies and the selector is on **Global View**, any remaining gap comes from ticket rules or sync.
 
 | Problem | What to do |
 | --- | --- |
 | The display group uses **Same Location Only** or **Own Tickets Only** | In **Settings > Tickets > Display Groups**, open the display group for the user's Permissions Group and choose **All Tickets**. |
 | Board, queue or **Allowed Ticket Statuses** limits hide the tickets | Open the same display group and widen those limits. |
-| A child company's tickets are missing | Confirm the child company is imported and linked to its PSA company. See [Integration Company Mapping](/user-guides/settings/integration-company-mapping). |
+| A company's tickets are missing | Confirm the company is imported and linked to its PSA company. See [Integration Company Mapping](/user-guides/settings/integration-company-mapping). |
 | The ticket list shows fewer tickets than expected | Clear the status and other filters on the ticket list. |
 
 ## Frequently asked questions
 
 <AccordionGroup>
-  <Accordion title="The user has an admin Permissions Group. Why can't they see child companies?">
-    The Permissions Group controls what the user can do. Which companies they can see comes from the Parent Admin Team Role.
+  <Accordion title="The user has an admin Permissions Group. Why can't they see other companies?">
+    The Permissions Group controls what the user can do. Which companies they can see comes from the Parent Admin Team Role and from **Also has access to** in the user's **Company access**.
   </Accordion>
-  <Accordion title="Does All Tickets in a display group add child companies?">
+  <Accordion title="Does All Tickets in a display group add companies?">
     No. All Tickets widens ticket visibility inside the companies the user can already access. It does not add companies.
   </Accordion>
   <Accordion title="Can I use a different Team Role, such as Account Manager?">
-    No. Only the Parent Admin role for the user's own parent company turns on the company selector and adds the child companies.
+    No. Only the parent company's Parent Admin role adds the child companies. To add a single company, use **Also has access to** in the user's **Company access**.
   </Accordion>
   <Accordion title="Can the user see some child companies but not others?">
-    Yes. Edit the user and choose **Selected companies** under **Child company access**, then pick the child companies they should see. See [Limit a parent admin to selected child companies](#limit-a-parent-admin-to-selected-child-companies). While the user has **All child companies**, removing them from a child's Team tab does not hide that child.
+    Yes. Edit the user and choose **Selected companies** under **Company access**, then pick the child companies they should see. See [Limit a parent admin to selected child companies](#limit-a-parent-admin-to-selected-child-companies). While the user has **All child companies**, removing them from a child's Team tab does not hide that child.
   </Accordion>
   <Accordion title="Our PSA lists the person as a contact at several companies. Can I add them to each one?">
-    No. MSPortal keeps one user per email address, so the PSA import puts them on one company and never moves them. Link the other companies under that company with **Set Parent Company** and add the person to its Parent Admin role. Their Permissions Group, such as Company Admin, then applies to each company they can see.
+    No. MSPortal keeps one user per email address, so the PSA import puts them on one company and never moves them. Add the other companies under **Also has access to** in the user's **Company access**, or, when the companies belong together, link them under one parent with **Set Parent Company** and add the person to its Parent Admin role. Their Permissions Group, such as Company Admin, then applies to each company they can see.
   </Accordion>
   <Accordion title="Can a Company user see companies that aren't linked to their company?">
-    No. A Company user sees only their own company and, as a Parent Admin, its child companies. Link companies under one parent only when they belong together, such as practices owned by one group.
+    Yes, when you add them under **Also has access to** in the user's **Company access**. See [Give a user access to other companies](#give-a-user-access-to-other-companies).
   </Accordion>
   <Accordion title="The Parent Admin role is missing from the Team tab">
     Check that the company has children in **Settings > Companies**. If it does, select one child, choose **Set Parent Company** and apply the same parent again. This creates the Parent Admin role for the parent company.
