@@ -14,8 +14,8 @@ Your clients keep rating their support the way they do today, in the survey your
 
 | Source | How to turn it on | Notes |
 | --- | --- | --- |
-| HaloPSA | Turn on **Import satisfaction ratings** in the integration's **Sync** settings, and choose the matching **Rating scale**. | Off by default. See [Import HaloPSA native CSAT](/user-guides/integrations/enable-halo-integration#import-halopsa-native-csat-for-dashboards-and-reports). |
-| Autotask | Turn on **Import satisfaction ratings** in the integration's data settings, and grant the API user survey rating rights. | Off by default. Ratings only, because Autotask does not share comments. See [Import Autotask native CSAT](/user-guides/integrations/enable-autotask-integration#import-autotask-native-csat-for-dashboards-and-reports). |
+| HaloPSA | Open the connection's **Choose data** task, turn on **Import satisfaction ratings**, and choose the matching **Rating scale**. | Off by default. See [Import HaloPSA native CSAT](/user-guides/integrations/enable-halo-integration#import-halopsa-native-csat-for-dashboards-and-reports). |
+| Autotask | Grant the API user survey rating rights, then open the connection's **Choose data** task and turn on **Import satisfaction ratings**. | Off by default. Ratings only, because Autotask does not share comments. See [Import Autotask native CSAT](/user-guides/integrations/enable-autotask-integration#import-autotask-native-csat-for-dashboards-and-reports). |
 | Simplesat | Connect the integration. | See [Enable the Simplesat integration](/user-guides/integrations/enable-simplesat-integration). |
 | CrewHu | Connect the integration. | See [Enable the CrewHu integration](/user-guides/integrations/enable-crewhu-integration). |
 | SmileBack | Connect the integration and match the companies its reviews name. | CSAT reviews only. See [Enable the SmileBack integration](/user-guides/integrations/enable-smileback-integration). |
@@ -42,17 +42,15 @@ MSPortal turns every rating into a 0 to 100 score, so different scales compare f
   </Step>
 </Steps>
 
-<Frame caption="Settings > Surveys > CSAT > Display on the Demo tenant.">
-  <img src="/images/product/csat-settings-display.png" alt="The Dashboard Display card, with the lookback window, recent responses to list and switches for written feedback, respondent details and the team member breakdown" width="1080" height="1270" />
-</Frame>
-
 ### Who can do what
 
 | Task | Permission |
 | --- | --- |
 | Read CSAT dashboards, CSAT report blocks and the home and company CSAT cards | **Surveys** read and **View CSAT dashboards** |
+| Open **Settings > Surveys** | **Survey Settings** read |
+| See the **CSAT** tab there | **Survey Settings** read, plus **Surveys** read and **View CSAT dashboards** |
 | Change the **Display** settings and the **Low scores** alerts | **Survey Settings** manage |
-| Turn on follow-up issues and review requests, and change their settings | **CSAT review** manage (MSP staff only) |
+| Turn on follow-up issues and review requests, or change their settings | **Survey Settings** manage, which shows the **Save score settings** button, and **CSAT review** manage (MSP staff only) |
 | Open **CSAT Follow-up** and work the issues and review requests you own | **CSAT review** read (MSP staff only) |
 | Work or reassign any issue or review request | **CSAT review** manage (MSP staff only) |
 
@@ -88,10 +86,6 @@ The **Low scores** card on the **Scores** section alerts your team when a rating
 
 Alerts start with ratings that arrive after you turn them on, so the first sync of a source does not alert on its history.
 
-<Frame caption="The Low scores card on Settings > Surveys > CSAT > Scores, on the Demo tenant.">
-  <img src="/images/product/csat-settings-low-scores.png" alt="The Low scores card with the Low-score alerts and PSA follow-up activity switches" width="2208" height="660" />
-</Frame>
-
 See [Get alerts for low ratings](/user-guides/surveys/review-low-csat-ratings#get-alerts-for-low-ratings).
 
 ## Use CSAT in your own tools
@@ -99,7 +93,6 @@ See [Get alerts for low ratings](/user-guides/surveys/review-low-csat-ratings#ge
 | Tool | What you can do | Access |
 | --- | --- | --- |
 | Public API | List individual ratings with `GET /api/public/v1/surveys/csat-responses`, filtered by date, rating, comment, source and company | An API key with the **surveys.read** scope, acting as a user with **Surveys** read and **View CSAT dashboards**. See [Read responses through the API](/msp-guides/surveys/read-csat-feedback#read-responses-through-the-api). |
-| Webhooks | Receive a `csat.response.created` event each time a client rates a ticket | See [Webhooks](/user-guides/settings/webhooks). |
 | MCP server | Read ratings with `list_csat_responses` and `get_csat_summary`; read and decide follow-up issues with `list_csat_reviews`, `get_csat_review` and `update_csat_review` | The issue tools are for MSP staff with **CSAT review** access. See the [MCP tools reference](/user-guides/mcp-server/tools-reference). |
 
 ## Troubleshooting
@@ -108,7 +101,7 @@ See [Get alerts for low ratings](/user-guides/surveys/review-low-csat-ratings#ge
 | --- | --- |
 | **CSAT Dashboard** is missing from the Surveys menu | Check that a source is active and that your role has **Surveys** read and **View CSAT dashboards**. |
 | The dashboard shows dashes or no responses | Check the lookback window, the company selection, and that the source's companies are linked. Then check the source's last sync. |
-| The **CSAT** tab is missing from **Settings > Surveys** | It needs an active source, plus **Survey Settings** access and **View CSAT dashboards** on your role. |
+| The **CSAT** tab is missing from **Settings > Surveys** | It needs an active source, and a role with **Survey Settings** read, **Surveys** read and **View CSAT dashboards**. |
 | **CSAT Follow-up** is missing from **MSP Tools** | It needs MSP staff with **CSAT review** read or manage. |
 | A low rating opened no issue or alert | Check that issues or alerts are on, the threshold covers the rating, the source is selected, and the rating is linked to a company. Alerts skip ratings that arrived before you turned them on. |
 
