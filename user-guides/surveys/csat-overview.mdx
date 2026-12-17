@@ -1,0 +1,140 @@
+---
+title: 'CSAT overview'
+description: 'How client satisfaction ratings reach MSPortal, who can see them, and where to set up dashboards, follow-up, review requests, alerts and API access.'
+icon: 'face-smile'
+---
+
+CSAT (customer satisfaction) is the rating a client gives after a support ticket closes. MSPortal brings in the ratings your PSA or CSAT tool already collects and puts them in one place: dashboards and reports, a follow-up queue for low ratings, review requests, alerts, and API access.
+
+This guide is for MSP staff who set up CSAT. It explains how the parts fit together and links to the detailed guides.
+
+## How ratings reach MSPortal
+
+Your clients keep rating their support the way they do today, in the survey your PSA or CSAT tool sends when a ticket closes. MSPortal imports the completed ratings from that tool. It does not send these surveys itself, so you don't need to change your ticket emails.
+
+| Source | How to turn it on | Notes |
+| --- | --- | --- |
+| HaloPSA | Turn on **Import satisfaction ratings** in the integration's **Sync** settings, and choose the matching **Rating scale**. | Off by default. See [Import HaloPSA native CSAT](/user-guides/integrations/enable-halo-integration#import-halopsa-native-csat-for-dashboards-and-reports). |
+| Autotask | Turn on **Import satisfaction ratings** in the integration's data settings, and grant the API user survey rating rights. | Off by default. Ratings only, because Autotask does not share comments. See [Import Autotask native CSAT](/user-guides/integrations/enable-autotask-integration#import-autotask-native-csat-for-dashboards-and-reports). |
+| Simplesat | Connect the integration. | See [Enable the Simplesat integration](/user-guides/integrations/enable-simplesat-integration). |
+| CrewHu | Connect the integration. | See [Enable the CrewHu integration](/user-guides/integrations/enable-crewhu-integration). |
+| SmileBack | Connect the integration and match the companies its reviews name. | CSAT reviews only. See [Enable the SmileBack integration](/user-guides/integrations/enable-smileback-integration). |
+| TeamGPS | Connect the integration and match the companies its reviews name. | See [Enable the TeamGPS integration](/user-guides/integrations/enable-teamgps-integration). |
+
+New ratings arrive with each integration sync, so a rating can appear in MSPortal a few hours after the client gave it. A rating counts in company views only once its company is linked to a company in MSPortal, and its ticket shows only once that ticket has synced.
+
+MSPortal turns every rating into a 0 to 100 score, so different scales compare fairly. Each response keeps its original rating and scale, such as 4/5. See [how CSAT is calculated](/msp-guides/surveys/read-csat-feedback#read-the-dashboard).
+
+## Set up CSAT
+
+<Steps>
+  <Step title="Connect a source">
+    Turn on at least one source from the table above. CSAT appears in MSPortal once a source is active.
+  </Step>
+  <Step title="Give roles access">
+    In **Settings > Users & Roles**, give each role that should read CSAT **Surveys** read access and **View CSAT dashboards**. General survey access alone does not show CSAT. Company roles can get it too, and they see only their own company. The other CSAT permissions are listed in [Who can do what](#who-can-do-what).
+  </Step>
+  <Step title="Choose what the dashboards show">
+    Open **Settings**, click **Surveys** under **Operations**, select the **CSAT** tab, then **Display**. Choose the **Lookback window**, **Recent responses to list**, and whether to **Show written feedback**, **Show respondent details** and **Show team member breakdown**. These settings apply to the CSAT dashboards and the **Client Feedback** card on the home page. Report blocks have their own options.
+  </Step>
+  <Step title="Decide what happens after a rating">
+    On the same **CSAT** tab, select **Scores**. Turn on [follow-up issues for low ratings](#follow-up-low-ratings), [review requests](#ask-clients-for-reviews) and [low-score alerts](#get-alerts-for-low-ratings) as you need them, then select **Save score settings**. Each one is off until you turn it on.
+  </Step>
+</Steps>
+
+<Frame caption="Settings > Surveys > CSAT > Display on the Demo tenant.">
+  <img src="/images/product/csat-settings-display.png" alt="The Dashboard Display card, with the lookback window, recent responses to list and switches for written feedback, respondent details and the team member breakdown" width="1080" height="1270" />
+</Frame>
+
+### Who can do what
+
+| Task | Permission |
+| --- | --- |
+| Read CSAT dashboards, CSAT report blocks and the home and company CSAT cards | **Surveys** read and **View CSAT dashboards** |
+| Change the **Display** settings and the **Low scores** alerts | **Survey Settings** manage |
+| Turn on follow-up issues and review requests, and change their settings | **CSAT review** manage (MSP staff only) |
+| Open **CSAT Follow-up** and work the issues and review requests you own | **CSAT review** read (MSP staff only) |
+| Work or reassign any issue or review request | **CSAT review** manage (MSP staff only) |
+
+## Read ratings
+
+| Where | What it shows | Guide |
+| --- | --- | --- |
+| **Surveys > CSAT Dashboard** | CSAT %, responses, trend, score distribution, CSAT by company and by technician, recent responses and **Export CSV** | [Read and export support satisfaction feedback](/msp-guides/surveys/read-csat-feedback) |
+| Home page | The **Client Feedback** card with CSAT % for the lookback window and the three newest responses | [Choose what the dashboards show](#set-up-csat) |
+| Company overview | The **CSAT** summary card and **Recent CSAT** widget for the selected company | [Read the company overview](/msp-guides/company-overview/read-company-overview) |
+| Reports and dashboards | **CSAT Overview**, **CSAT Trend**, **CSAT by Company** and **Recent CSAT Feedback** blocks, plus the **CSAT responses** dataset for custom blocks | [Reporting](/user-guides/reporting/index#native-psa-csat-in-reports), [Create and edit a dashboard](/user-guides/dashboards/create-and-edit-dashboard), [Custom blocks](/user-guides/reporting/custom-blocks) |
+| Client Health | **Recent CSAT** and **CSAT response rate** feed each company's health score | [Understand health scoring](/user-guides/msp-tools/understand-health-scoring) |
+
+## Follow up low ratings
+
+**CSAT Follow-up**, in the **MSP Tools** section of the sidebar, gives every low rating an owner. When you turn on **Open issues for low ratings**, each rating below your threshold opens an **issue**. Its **issue owner** reads the ticket behind the rating, then explains and closes the issue, closes it without an explanation, or corrects a rating the client submitted by mistake.
+
+You choose which sources open issues, who owns them (one person, or a company team role with a fallback), the threshold, and which managers are copied. A corrected rating keeps the original and the reason, and dashboards, reports and exports use the corrected rating. Company users never see issues or corrections.
+
+See [Follow up low CSAT ratings](/user-guides/surveys/review-low-csat-ratings).
+
+## Ask clients for reviews
+
+Review requests ask the clients you choose for a public review, for example on Google or G2. Turn on **Ask clients for reviews** in the **Advocacy** section of the **CSAT follow-up** card, choose **Ratings to queue**, pick who sends the requests, and add your **Review links**.
+
+Queued contacts appear in **CSAT Follow-up**. Their advocate previews and sends the request from your verified email domain, or records that they asked another way, then records **Review left** or **No review**. The email never mentions the client's rating and includes an unsubscribe link. A contact can be asked once every 90 days and is never asked again after leaving a review. You can also mark standout feedback as a **Testimonial candidate**.
+
+See [Ask clients for public reviews](/user-guides/surveys/ask-clients-for-reviews).
+
+## Get alerts for low ratings
+
+The **Low scores** card on the **Scores** section alerts your team when a rating at or below a threshold arrives, by email, Slack or Microsoft Teams. For HaloPSA, Autotask, CrewHu, SmileBack and TeamGPS ratings, it can also create a follow-up activity in your PSA. With more than one source, choose the source under **Ratings from** and set each one up.
+
+Alerts start with ratings that arrive after you turn them on, so the first sync of a source does not alert on its history.
+
+<Frame caption="The Low scores card on Settings > Surveys > CSAT > Scores, on the Demo tenant.">
+  <img src="/images/product/csat-settings-low-scores.png" alt="The Low scores card with the Low-score alerts and PSA follow-up activity switches" width="2208" height="660" />
+</Frame>
+
+See [Get alerts for low ratings](/user-guides/surveys/review-low-csat-ratings#get-alerts-for-low-ratings).
+
+## Use CSAT in your own tools
+
+| Tool | What you can do | Access |
+| --- | --- | --- |
+| Public API | List individual ratings with `GET /api/public/v1/surveys/csat-responses`, filtered by date, rating, comment, source and company | An API key with the **surveys.read** scope, acting as a user with **Surveys** read and **View CSAT dashboards**. See [Read responses through the API](/msp-guides/surveys/read-csat-feedback#read-responses-through-the-api). |
+| Webhooks | Receive a `csat.response.created` event each time a client rates a ticket | See [Webhooks](/user-guides/settings/webhooks). |
+| MCP server | Read ratings with `list_csat_responses` and `get_csat_summary`; read and decide follow-up issues with `list_csat_reviews`, `get_csat_review` and `update_csat_review` | The issue tools are for MSP staff with **CSAT review** access. See the [MCP tools reference](/user-guides/mcp-server/tools-reference). |
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| **CSAT Dashboard** is missing from the Surveys menu | Check that a source is active and that your role has **Surveys** read and **View CSAT dashboards**. |
+| The dashboard shows dashes or no responses | Check the lookback window, the company selection, and that the source's companies are linked. Then check the source's last sync. |
+| The **CSAT** tab is missing from **Settings > Surveys** | It needs an active source, plus **Survey Settings** access and **View CSAT dashboards** on your role. |
+| **CSAT Follow-up** is missing from **MSP Tools** | It needs MSP staff with **CSAT review** read or manage. |
+| A low rating opened no issue or alert | Check that issues or alerts are on, the threshold covers the rating, the source is selected, and the rating is linked to a company. Alerts skip ratings that arrived before you turned them on. |
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Does MSPortal send the CSAT survey to my clients?">
+    No. Your PSA or CSAT tool sends it, as it does today. MSPortal imports the completed ratings.
+  </Accordion>
+  <Accordion title="Can I use more than one source?">
+    Yes. Ratings from every active source appear together in the dashboards and reports. Each response shows its source, and the export and API include it.
+  </Accordion>
+  <Accordion title="Does correcting a rating change it in my PSA or CSAT tool?">
+    No. The correction stays in MSPortal, and the source keeps the client's original rating. The next import does not undo the correction.
+  </Accordion>
+  <Accordion title="Can my clients see CSAT?">
+    Only when you give their company role **Surveys** read and **View CSAT dashboards**. They then see their own company's ratings, never follow-up issues, corrections or review requests.
+  </Accordion>
+  <Accordion title="Is CSAT the average rating?">
+    No. It is the share of responses scored satisfied (80 or more out of 100). See [Read the dashboard](/msp-guides/surveys/read-csat-feedback#read-the-dashboard).
+  </Accordion>
+</AccordionGroup>
+
+## Related guides
+
+- [Read and export support satisfaction feedback](/msp-guides/surveys/read-csat-feedback)
+- [Follow up low CSAT ratings](/user-guides/surveys/review-low-csat-ratings)
+- [Ask clients for public reviews](/user-guides/surveys/ask-clients-for-reviews)
+- [Surveys](/user-guides/surveys/index)
