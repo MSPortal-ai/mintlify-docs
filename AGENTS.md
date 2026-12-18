@@ -5,8 +5,12 @@ pull request, so pending work stays visible on GitHub instead of sitting in a
 checkout. A merge to `main` publishes the docs.
 
 Edit in the worktree that `bun run agent:docs worktree [branch]` prints from
-the sibling msportal-main checkout; this shared checkout stays on `main` for
-reading. The workflow (branch names, when a docs PR merges, release notes,
+the sibling msportal-main checkout. The shared checkout (`~/src/mintlify-docs`)
+mirrors `origin/main` for reading: before reading it, run
+`bun run agent:docs sync` from msportal-main. Commits or edits found there are
+leftovers, not work to protect; sync saves them to a backup branch and a patch
+file, then resets to `origin/main`. Never read around a stale or dirty checkout
+through `origin/main`. The workflow (branch names, when a docs PR merges, release notes,
 handoffs) is in that checkout's `docs/agents/git.md` › Mintlify documentation.
 For product media and content verification, follow `claude.md` and the app
 checkout's `msportal-docs` skill.
