@@ -105,7 +105,7 @@ The page follows the Company Selector in the top bar. With one company or an ass
 
 <Steps>
   <Step title="Click Review likely matches">
-    The **Company mapping cleanup** card sits above the grid. Click **Review likely matches** in its **Recommended matches** section. If nothing is found, a message says no new matches were found.
+    The **Company mapping cleanup** bar sits above the grid. Click **Review likely matches** on it. The button shows while some records need review. If nothing is found, a message says no new matches were found.
   </Step>
   <Step title="Set the confidence slider">
     The slider is labeled **Auto-select by confidence**. It runs from 70 to 100 percent in steps of 5 and starts at 70. Suggestions at or above the slider value are checked for you. Moving the slider replaces your checks, so set it before you change individual rows.
@@ -127,15 +127,30 @@ Each link is saved on its own. If a message reports errors, some links may still
 The suggestions can include records from every connected tool, not only the companies shown in the grid. The Company Selector and **Blank links** do not limit them. Review every row before you apply.
 </Note>
 
+## Auto-map exact matches
+
+Turn on **Auto-map exact matches** to have MSPortal link records for you when the name is an exact match. Click **Auto-map rules** in the page header to open the switch. Turning it on or off needs manage access to **Integration Company Mapping** or to integration settings, and a role that can see every company.
+
+While it is on, MSPortal links an unlinked record when its name matches exactly one active MSPortal company. Capitals, accents, punctuation and **&** versus **and** are ignored, so **Acme & Sons, Inc.** matches **ACME and Sons Inc**. It runs right after you turn it on and then every hour, and each new link starts the same follow-up sync as a link you make yourself.
+
+It leaves a record for you to review when:
+
+- two MSPortal companies have that name, or two unlinked records in the same connection do;
+- the company is already linked to another record in that connection;
+- the record is in **Ignored groups**, or is one the cleanup list skips (inactive, deleted, prospect or non-customer records);
+- the record was linked while auto-map was on and someone unlinked it since, here or on the tool's own connection page. Auto-map never links a record twice and never undoes an unlink.
+
+Turning the switch off stops new links. Links it already made stay until you unlink them.
+
 ## Review unlinked records
 
 Records that exist in your tools but are not linked to a company are listed in **Unlinked customer records**. Records that look like the same customer are grouped into one row, even when they come from different tools.
 
-The **Company mapping cleanup** card appears above the grid while some records need attention or you have ignored groups. It shows the number of groups to review and, when you have ignored any, an **Ignored groups** count. When everything is linked, ignored groups still keep the card visible, and **Review unlinked records** opens on the **Ignored groups** tab so you can restore them. The card is hidden only when no records are unlinked and none are ignored.
+The **Company mapping cleanup** bar appears above the grid while some records need attention or you have ignored groups. It shows the number of groups to review and, when you have ignored any, an **Ignored groups** count. When everything is linked, it shrinks to one line with a **Review ignored** button that opens the **Ignored groups** tab so you can restore them. The bar is hidden only when no records are unlinked and none are ignored.
 
 <Steps>
   <Step title="Click Review unlinked records">
-    The button is on the **Company mapping cleanup** card.
+    The button is on the **Company mapping cleanup** bar.
   </Step>
   <Step title="Choose a tab">
     **To review** lists groups that need a decision. **Ignored groups** lists groups you set aside.
@@ -167,7 +182,7 @@ The **Your Companies** dashboard shows a banner titled **Likely customer matches
 
 ## Import companies from your PSA
 
-If you have write access and an active Halo, ConnectWise, Syncro, ConnectWise Asio, or Autotask connection, an **Import** menu appears above the grid. Pick **Import from** and the tool name to start an import. See [Import Companies](/user-guides/integrations/import-companies) for the full steps.
+If you have write access and an active Halo, ConnectWise, Syncro, ConnectWise Asio, or Autotask connection, an **Import** menu appears in the page header. Pick **Import from** and the tool name to start an import. See [Import Companies](/user-guides/integrations/import-companies) for the full steps.
 
 ## Connect Microsoft 365 for a company
 
@@ -197,10 +212,12 @@ For a company that is not on Microsoft 365, open the cell and click **Mark as no
 | No records appear in the picker | Search by a different name. An empty cell lists only records that are not linked yet. |
 | **Review likely matches** is missing or disabled | You need write access and at least one connected tool. |
 | **Review likely matches** finds nothing | No unlinked record scored 70 percent or higher. Use **Review unlinked records** to link by hand. |
+| Auto-map did not link a record with the same name | Two companies or two records share the name, the company is already linked in that connection, or someone unlinked the record before. Link it by hand. |
+| The **Auto-map exact matches** switch is greyed out | Turning it on or off needs manage access to **Integration Company Mapping** or to integration settings, and a role that can see every company. |
 | A cell shows **+1** or more | The company has several links in that tool. Click the button and **Unlink** the wrong ones. |
 | **Apply** reports errors | Some links may have saved. Check the grid, then try the rest. |
 | The company is linked but its data is missing | Linking does not import data. Check the tool's sync, its device and record mapping, and its import settings. |
-| The **Company mapping cleanup** card is gone | Every record is linked and you have no ignored groups. |
+| The **Company mapping cleanup** bar is gone | Every record is linked and you have no ignored groups. |
 
 ## Frequently asked questions
 
@@ -219,6 +236,9 @@ For a company that is not on Microsoft 365, open the cell and click **Mark as no
   </Accordion>
   <Accordion title="Can I lower the confidence below 70 percent?">
     No. The slider starts at 70 percent and goes up to 100.
+  </Accordion>
+  <Accordion title="Will auto-map link a record I unlinked?">
+    No. Auto-map links each record once at most, and never one that was unlinked after auto-map saw it linked. Link it again by hand if you change your mind.
   </Accordion>
   <Accordion title="Does Ignore from cleanup delete anything?">
     No. It only removes the group from **To review**. Click **Restore** on the **Ignored groups** tab to bring it back.
