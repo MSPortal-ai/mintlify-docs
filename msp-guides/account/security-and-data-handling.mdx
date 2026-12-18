@@ -1,0 +1,121 @@
+---
+title: 'Security, privacy and data handling'
+description: 'Where MSPortal stores your data in each region, how AI features process it and how to turn them off, certifications, retention, deletion and how customers are kept apart.'
+icon: 'shield-halved'
+---
+
+This page answers the questions MSPs and their clients' compliance teams most often ask about MSPortal. It summarizes the [Data Processing Agreement](https://www.msportal.ai/dpa) (DPA) and the [sub-processor list](https://www.msportal.ai/subprocessors). The documents are what apply, and if this page and a document differ, the document wins.
+
+## Where your data is stored
+
+You choose a region when you sign up: EU or US. Your account's data is stored and processed in that region.
+
+| Service | EU region | US region |
+| --- | --- | --- |
+| Database, sign-in, file storage and encrypted credential vault (Supabase on AWS) | eu-west-1, Ireland | us-east-1, N. Virginia |
+| Application (Vercel) | Dublin, Ireland | Washington, D.C. area |
+| Background jobs, such as PSA syncs (Trigger.dev workers) | Frankfurt, Germany | United States |
+| AI processing | EU | United States |
+| Logs (Axiom) | Frankfurt, Germany | N. Virginia |
+| Error monitoring (Sentry) | EU organisation | US organisation |
+| Encrypted backups (Backblaze) | Separate EU account | US bucket |
+
+For the EU region, a small set of records is processed outside the EEA under Standard Contractual Clauses:
+
+- background-job records, which are redacted before storage and expire within 30 days;
+- email delivery records;
+- request metadata at Vercel's edge network;
+- sign-in identity data when users sign in with Microsoft or Google.
+
+The [sub-processor list](https://www.msportal.ai/subprocessors#eu-region-customer-data-processed-outside-the-eea) names each one with its data, location and safeguard. MSPortal gives 30 days' notice before adding or replacing a sub-processor. MSPortal Inc. operates from Canada, which has an EU adequacy decision. Our EU and UK representative under GDPR Article 27 is DataRep.
+
+## How AI features process data
+
+- **Regional routing.** AI requests go through the Vercel AI Gateway and are pinned to your region. EU requests are only served by inference hosts in the EU, and US requests by hosts in the United States. If a model is not available in your region, the request fails rather than leaving it.
+- **Zero retention.** The gateway and the model providers don't keep prompts or outputs after the request. The [sub-processor list](https://www.msportal.ai/subprocessors#managed-ai-inference-hosts) names the models and hosts used in each region.
+- **No training.** Your data is never used to train or improve any model. MSPortal runs no training pipeline and creates no embeddings of your data.
+- **Minimum data.** Each request carries only the data that feature needs, and record content is kept separate from instructions as a defence against prompt injection.
+- **Stored results.** AI results you choose to keep, such as ticket summaries or assistant conversations, are stored in your own MSPortal database in your region.
+
+### Turn AI off
+
+There are three switches, from broadest to narrowest:
+
+1. **Settings > Customization > AI > Enable all AI-powered features.** Turning it off stops all AI for every user, automation and background job. See [AI Settings](/user-guides/settings/ai).
+2. **Enable AI features for client users**, on the same page. Turning it off keeps AI for your team, while your clients' users get the portal with no AI features.
+3. **Use AI with this company's data**, on a company's **Overview** tab in **Settings > Companies**. Turning it off excludes that client completely: its data is sent to no AI model by any feature. See [Turn off AI for a company](/user-guides/settings/companies#turn-off-ai-for-a-company).
+
+One platform function is not covered by these switches: software-name classification. It processes only software product names and publishers from synced device inventory, and runs in your region.
+
+## Certifications and assurance
+
+- **SOC 2 Type 2** (Security, Availability, Confidentiality) is in progress, with the audit in the first quarter of 2027. Status is published on the [Trust Center](https://trust.msportal.ai).
+- **Penetration testing.** An independent firm tests the web application and API every year. The most recent summary is available under NDA from the Trust Center.
+- **GDPR.** The [Data Processing Agreement](https://www.msportal.ai/dpa) (GDPR Article 28) applies to every customer and includes the Standard Contractual Clauses.
+- **Infrastructure providers.** Vercel, Supabase, Resend, Axiom, Sentry and Backblaze each hold their own SOC 2 Type 2 reports.
+- MSPortal does not hold ISO 27001.
+
+## Ticket data from your PSA
+
+MSPortal keeps a synced copy of your PSA tickets in its database in your region, so people can search, filter and report quickly without waiting on the PSA's API.
+
+- **What is synced.** Tickets and their notes sync on a schedule and, where your PSA supports webhooks, as they change. With Autotask, ConnectWise, NinjaOne and Syncro, opening a ticket also refreshes it from the PSA.
+- **Scope.** Only the PSA companies you map to MSPortal companies are synced. You can limit the sync further, for example by board or queue and status, and exclude companies with **Exclude Companies** in the connection's ticket sync settings.
+- **Internal notes** are stored with the PSA's visibility setting. Client users never see them.
+- **Attachments** on PSA tickets are not stored. They are listed and downloaded live from the PSA. A file a user uploads in MSPortal is stored in MSPortal file storage and also sent to the PSA.
+- **Writes.** New tickets and replies are written to the PSA first, so the PSA stays your system of record.
+
+## Deleting data
+
+### A client company
+
+- Unmapping a company from its PSA company, excluding it with **Exclude Companies**, or [deleting the company](/user-guides/settings/companies#delete-a-company) removes its synced tickets from MSPortal, with their notes, search entries, AI summaries and cached copies. Excluding a company removes them right away. Unmapping or deleting removes them during the connection's next scheduled ticket syncs.
+- Turning off ticket sync for a connection, or disconnecting the integration, deletes all of its synced tickets and notes. Disconnecting also deletes the stored credentials.
+- [Archiving a company](/user-guides/settings/companies#archive-a-company) keeps its PSA records. Use it for a client you might bring back.
+
+### A user at a client
+
+- Deleting a company user in MSPortal removes their sign-in identity and profile right away. Tickets they raised stay, because they are the company's records and also live in your PSA, so the contact's name and email remain on those tickets.
+- For a full erasure request, you instruct MSPortal and we delete that person's personal data from the production platform within 10 business days (DPA Section 10).
+
+### Your whole account
+
+A Tenant Settings manager can [delete the tenant](/user-guides/settings/tenant#delete-the-tenant) at any time. Your Primary Admin and billing contact then receive a certificate of deletion.
+
+## How long data is kept
+
+- **While you use MSPortal.** Synced data is kept while its company stays synced. It isn't purged by age, and you control its scope with the sync settings above.
+- **After cancellation.** An account whose trial or subscription has ended without payment, and that no one has signed in to for 14 days, is deleted 30 days after the first warning email. It is deleted sooner if you ask, or right away if you delete it yourself.
+- **What remains after deletion.** Some data stays only in backups and logs. It is never restored to production and expires on a fixed schedule:
+
+| Where | Kept for |
+| --- | --- |
+| Encrypted backups | 35 days, rolling |
+| Infrastructure and application logs | Up to 365 days |
+| Error events | 90 days |
+| Background-job records | 30 days |
+| Email delivery records | 30 days, plus up to 7 days in the provider's backups |
+
+- **Audit logs** are kept for the life of the account.
+
+## How customers are kept apart
+
+- **Accounts.** MSPortal is multi-tenant: all accounts in a region share one database, hosted in that region. Each MSP is a separate account (a tenant), and each of its clients is a separate company within it. The database itself keeps them apart.
+- **Row Level Security** is enforced by the database on every application table, not just in application code. Every query passes three checks: the account, the companies the user may see, and the user's role permissions.
+- **Session tokens.** A user's account is looked up in the database, not taken from the session token. A token whose account doesn't match the database is rejected.
+- **Client users** see only their own company's data.
+- **Encryption.** Data is encrypted with AES-256 at rest and TLS 1.2 or higher in transit. Integration credentials are kept in an encrypted vault.
+- **Audit logging.** Every data change is recorded with the user, the change and where it came from.
+
+## Other security measures
+
+- **Sign-in** uses Microsoft Entra ID or Google single sign-on, so your identity provider's MFA and conditional access apply. MSPortal also supports TOTP multi-factor authentication.
+- **Breach notification** within 48 hours of MSPortal becoming aware (DPA Section 8.1).
+- **Vulnerability reports** go to security@msportal.ai. See [Report a security vulnerability](https://www.msportal.ai/security).
+
+## Related guides
+
+- [What changed in our Terms, Privacy Policy and DPA](/msp-guides/account/legal-agreements-2026-update)
+- [AI Settings](/user-guides/settings/ai)
+- [Companies](/user-guides/settings/companies)
+- [Tenant Settings](/user-guides/settings/tenant)
