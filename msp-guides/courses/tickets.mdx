@@ -1,146 +1,315 @@
 ---
 title: "Tickets from start to finish"
-description: "Connect a PSA, build a request template, set ticket visibility and follow a test request from submission through closure."
+description: "Connect your PSA, build a ticket template with the Assistant, route it to the right board, choose who sees it, set display groups and co-managed support, add approvals and test as a client user."
 icon: "ticket"
 ---
 
-You'll set up ticket delivery, build a template and use display groups to control which tickets clients can see. Then you'll impersonate two test users to verify access, trace one request to the service desk, reply and confirm closure.
+Every client request should reach your PSA on the right board, from a form you built, seen only by the right people. This guide sets that up in seven steps, from the PSA connection to a check of the finished form through a client user's eyes.
 
-In this example, Rosa Chen at Larkspur Print has a brochure proof due at noon. Her proof printer has jammed. The form should tell the technician which printer and tray to check, and Rosa's coworker Neil should only see tickets linked to his own account.
-
-This walkthrough uses ConnectWise Manage. Other PSAs have different routing fields, note types and status choices. See [Ticket settings](/user-guides/settings/tickets) for the options for your provider.
+The example client is Clearwater Engineering, which needs a form for new hires. The walkthrough uses ConnectWise PSA. Autotask and HaloPSA show their own routing fields, such as queues and teams. See [Ticket settings](/user-guides/settings/tickets) for each provider's options.
 
 ## Before you start
 
-<Warning>
-  Use an isolated practice portal and test PSA with mail, notifications and automation limited to your team. Delivery settings affect other companies. Impersonation records your actions and can create real tickets, post notes and trigger notifications. Stop at **Preview** unless you have authorization and a safe place to test.
-</Warning>
+- To change ticket settings and templates, your role needs the **write** or **manage** Tickets settings permission. Co-managed support needs **manage**, and adding its dashboard also needs **manage** on Dashboards settings.
+- To review the PSA connection, you need access to **Settings > Integrations**.
+- To test as a client user, you need the **Impersonate client users** permission.
+- The Assistant needs AI turned on for your portal.
 
-- You need access to manage the integration, write or manage ticket settings, manage company roles and edit company users. For the final steps, you need **Impersonate client users**, ticket access, **Add notes** and **Update statuses**.
-- Use a test company with two dedicated accounts and corresponding PSA contacts. In this example, Rosa Chen and Neil Park both work at Larkspur Print.
-- Choose a test service board with an open status and a closing status. Our examples use **Practice Desk**, **New** and **Closed**. Have one existing test ticket on the board with Neil as the linked PSA contact. We use **701**. Substitute your own names and numbers.
+## 1. Connect your PSA and set ticket defaults
 
-## 1. Connect the service desk
+Set the board and status once, and every new template starts with them filled in.
 
 <Steps>
-  <Step title="Open the test connection">
-    Go to **Settings > Integrations**. Open the existing test connection or find **ConnectWise Manage** in **Directory** and select **Connect**. For a new connection, enter the **ConnectWise site** without the protocol, the **Company sign-in ID** and the API member's public and private keys. Select **Test connection**, then **Save and continue**. A successful test alone leaves the connection unsaved.
+  <Step title="Check the ConnectWise connection">
+    Open **Settings > Integrations** and open your ConnectWise connection. The list on the left shows each setup step, with a check mark once it's done.
+
+    1. **Permissions** runs a read-only check of what MSPortal can access in ConnectWise and shows what to grant if something is missing.
+    2. **Choose data** decides what syncs. Turn on **Enable Ticket Sync** to bring your ConnectWise tickets into the portal.
+    3. **Import or match companies** and **Import or match users** match ConnectWise companies and contacts to your clients. The count shows how many are matched so far. Matching is how each ticket lands on the right client and contact.
+    4. **Configure tickets** sets which ticket statuses count as closed.
+
+    New connection? Follow [Configure ConnectWise Manage Integration](/user-guides/integrations/enable-connectwise-integration) first.
   </Step>
-  <Step title="Check permissions and ticket sync">
-    Open **Permissions** and run the check. Resolve missing required access and select **Re-check**. In **Choose data**, turn on **Sync Companies**, **Sync Users** and **Enable Ticket Sync**. Include Practice Desk in **Boards to Sync**. Leave New and Closed out of **Exclude Statuses**. Changes save as you make them. Wait for the sync to finish.
+  <Step title="Deliver tickets through the PSA">
+    Open **Settings > Tickets**. On **General**:
+
+    1. Set **Delivery Method** to **PSA Integration**, so every request becomes a ticket in your PSA.
+    2. If you've connected more than one PSA, choose the one that gets tickets in **PSA Integration**.
+    3. Enter a **Fallback Email Address**. If the PSA connection fails, tickets are emailed there so requests still reach your team.
+    4. Optional: **Webhook failure alert emails** warns up to five addresses when a form's webhook fails after its last retry. Webhooks come up in step 4.
+    5. Click **Save delivery settings**.
   </Step>
-  <Step title="Link the company and its contacts">
-    In **Import or match companies**, match the Larkspur Print record to the practice company. Then open **Import or match users** and match Rosa and Neil to their test accounts. Compare both the company and email before accepting a match.
+  <Step title="Save ticket defaults">
+    Under **Ticket Defaults**, pick a **Default Service Board** and a **Default Status**. Both are required. Priority, ticket type and source are optional. Click **Save Defaults**.
+
+    The **Compliance** view, beside **Standard**, holds a separate set of defaults for compliance tickets.
+  </Step>
+  <Step title="Set defaults per company where needed">
+    Some clients need their own routing. On the **Companies** tab, give a company its own **Service Board**, priority and status. Changes save automatically. **Manage type mappings** sets the same routing for a whole company type at once. A template can follow these per-company settings (step 4).
+  </Step>
+  <Step title="Choose the ticket description layout">
+    Back on **General**, **Ticket description layout** decides how a template's answers read inside the PSA ticket. With **Use a structured layout** off, the ticket lists every question and answer. Turn it on to group answers under section headings with short labels. Check the preview, then click **Save layout**.
   </Step>
 </Steps>
 
-See [ConnectWise setup and API member permissions](/user-guides/integrations/enable-connectwise-integration) for the full connection procedure.
+You should see check marks on the connection's setup steps, and your default board and status saved on **General**. More detail: [Ticket settings](/user-guides/settings/tickets) and [Ticket description layout](/user-guides/ticketing/ticket-description-layout).
 
-## 2. Route new requests
+## 2. Build a template with the Assistant
 
-Sync brings tickets into MSPortal. Delivery determines where MSPortal sends a new request.
-
-1. Open **Settings > Tickets > General**. Set **Delivery Method** to **PSA Integration** and select the test ConnectWise connection under **PSA Integration**.
-2. Enter a monitored **Fallback Email Address** that stays within the practice setup, then click **Save delivery settings**. The portal can send requests here when PSA delivery fails.
-3. Under **Ticket Defaults**, choose **Standard**. Pick the **Default Service Board** first, then a **Default Status** on that board. Use Practice Desk, New and a suitable **Default Priority**. Select **Save Defaults** and wait for confirmation.
-4. Open **Companies** and check Larkspur Print for routing overrides. Individual changes in this grid save immediately. Leave the row unchanged for this exercise.
-
-## 3. Build and preview the form
+Clearwater is hiring, and every new starter brings the same questions: start date, job title, manager, laptop. The Assistant drafts the whole form in a minute or so, and you decide what goes in.
 
 <Steps>
-  <Step title="Start an inactive template">
-    In **Settings > Tickets > Templates**, select **New Template**. Enter **Printer jam** as the **Template Name** and describe when to use it. New templates start active. Clear **Template is active and available for use**.
+  <Step title="Start a new template">
+    Open **Settings > Tickets > Templates**. Each row is a form your clients can use: **Companies** shows how many companies can use it, **Roles** which roles can, and **Status** whether it's switched on. Click **New Template**.
   </Step>
-  <Step title="Choose a route and subject">
-    Under **PSA Integration Settings**, leave **Use Client's PSA Defaults** off and confirm **Service Board** is Practice Desk and **Default Status** is New. Under **Subject Configuration**, enter `TEST 418 Proof printer jam` in **Subject Template**. Leave **Lock subject** off so you can use a fresh reference on each run.
-  </Step>
-  <Step title="Ask two questions">
-    Under **Sections & Fields**, select **Add Section**. Rename it **Printer details**. Select **Add field** twice, once for each question below. Keep the unique generated field keys.
+  <Step title="Switch it off while you build">
+    The template opens on **Template Details**. Switch off **Template is active and available for use**.
 
-    | Label | Type | Required | Example answer |
-    | --- | --- | --- | --- |
-    | Printer label | Text | Required | D14 |
-    | What does the display say? | Text | Required | Jam in tray two |
-
-    In **Help Text** for the first field, tell Rosa to read the sticker on the front of the printer. A **Placeholder** disappears when she types.
+    <Warning>
+      New templates start active. Switch this off first so clients don't see a half-built form. You'll switch it back on in step 7, after testing.
+    </Warning>
   </Step>
-  <Step title="Preview and save">
-    Select **Preview**, enter the example answers, then select **Reset** to restore defaults. Close the preview. Confirm the active switch is off and click **Save Template**. Reopen the saved draft and check both fields.
+  <Step title="Open the Assistant and pick a starter">
+    Click the sparkle tab on the right edge of the page to open the Assistant. On a template, it only proposes changes. Starters include **New User Onboarding**, **Generic Issue**, **Hardware Request**, **Password Reset**, **Software Install** and **Network Access**. Click **New User Onboarding**. It fills the message box with a request for sections on employee details, equipment, software access and IT setup.
+  </Step>
+  <Step title="Add what only you know, then send">
+    Add your client's specifics, such as start date, job title, manager and whether the new hire needs a laptop. Say which answers are required and which questions only matter sometimes. You can also skip the starter and write your own request. Send it.
+  </Step>
+  <Step title="Review and apply the suggested changes">
+    The Assistant answers with **Suggested Template Changes**: the template's name and description, then each section with its fields. Nothing is on your template yet. Accept or reject each section or field, or click **Accept All**. Then scroll to the end of the card and click **Apply Selected Changes**. **Discard** throws the whole suggestion away.
+  </Step>
+  <Step title="Name it and save">
+    The fields now fill **Sections & Fields** in your draft. Give the template a clear **Template Name**, such as New user onboarding, and click **Save Template**.
   </Step>
 </Steps>
 
-[Form Preview](/user-guides/ticketing/create-and-preview-ticket-template) uses your own access and creates no ticket. Check client visibility and PSA delivery separately.
+You should see the saved template on the **Templates** list with its **Status** off.
 
-## 4. Set the role and display group
+The Assistant drafts the name, description, subject and fields. It doesn't set where tickets go or who sees the form; that's steps 4 and 5. It also works on templates you already have: open one, describe the change (for example, a field for a desk phone) and review it the same way. **Reject All** or **Discard** leaves the template as it was. More detail: [Create a ticket template](/user-guides/ticketing/how-to-create-a-ticket-template).
 
-The company role controls actions. The display group controls which tickets and fields people in that role can see.
+## 3. Edit it by hand and preview
 
-1. In **Settings > Users & Roles > Roles**, select **Add Role** under **Company Roles**. Name it **Printer Testers**. Give it Tickets **Read**, **Create tickets** and **Add notes**. Leave **Update statuses** off and select **Create Role**.
-2. Open **Settings > Tickets > Display Groups** and select **Create Group**. Name it **Personal requests**, choose **ConnectWise** as **PSA Provider** and select **Printer Testers** under **Assigned Roles**.
-3. Set **Ticket Visibility** to **Own Tickets Only**. The ticket's PSA contact must match the user's linked account. Check this even if the user submitted the request. Under **Restrict to Boards / Queues**, choose Practice Desk. An empty selection allows every board. Leave **Hide Ticket Types** empty for this exercise.
-4. Under **Field Visibility**, select **Status** and **Priority**. Leave **Hours Worked** and **Billing Amount** unchecked. **Allowed Ticket Statuses** limits choices for people who can update status. An empty list allows all status choices for those users.
-5. Select **Create Group** to save. For an existing group, select **Update Group**.
-6. In **Settings > Users & Roles > Company Users**, open Rosa's test record and select **Edit**. Choose **Printer Testers** in **Permissions Group**, then **Save Changes**. Repeat for Neil. Check both assignments in the list.
-
-See [Company roles](/user-guides/getting-started/how-to-create-a-new-user-role) and [Assign a permissions group](/user-guides/settings/change-company-user-permissions).
-
-## 5. Limit the form and impersonate Rosa
+You know your client better than the Assistant does. A few minutes in the field editor and in **Preview** catch a confusing question before a client ever sees it.
 
 <Steps>
-  <Step title="Make the form available to one audience">
-    Reopen Printer jam in **Templates**. Under **Company Visibility**, set **New Companies** to **Disabled**. On this new form, choose **Disable All**, then enable Larkspur Print alone. Under **Role Access**, leave only Printer Testers enabled and check for **Restricted**. **Open** allows every role. Select **Save Template**. Reopen the draft, verify its audience, enable the active switch and select **Save Template** again.
+  <Step title="Set up a field">
+    In **Sections & Fields**, click a field to open its settings, for example Laptop Type.
+
+    - **Label** is the question people see.
+    - **Field Key** names the answer for variables, such as the subject.
+    - **Type** sets the kind of answer, such as **Dropdown**. **Edit Options** holds its choices.
+    - **Required** is **Optional**, **Required** or **Conditional**.
   </Step>
-  <Step title="Switch to the test account">
-    As staff, verify that ticket 701 is visible on Practice Desk. Save work in other portal tabs because they can reload. Under **Company Users**, open Rosa's record and confirm her company, email and role. Select **More actions** (the three dots), then **Impersonate**. Enter a **Reason** and select **Start impersonation**. Check Rosa's name in the banner and confirm Larkspur Print is selected.
+  <Step title="Show a field only when it applies">
+    Turn on **Only show this field when another field has a specific value** to add a rule, such as: when Needs Laptop is checked, Laptop Type shows and becomes required. A rule can watch a checkbox, dropdown, radio, priority, impact or urgency field above this one.
+
+    Add **Help Text** with the hint you'd give on the phone, and a **Default Value** when one answer is the usual one.
   </Step>
-  <Step title="Inspect without submitting">
-    Open **Tickets > All** and clear filters. Neil's 701 should be absent. Under **New Ticket**, find **Printer jam** and check both questions. Leave the form unsubmitted. Click **Stop impersonation** in the banner and confirm you are back in your own account.
+  <Step title="Add text people must acknowledge">
+    Add a field and set its **Type** to **Label (display text)**. Write the text in **Label Content**, such as your equipment policy. Turn on **Require acknowledgment**, and requesters must tick a checkbox before they can submit.
+  </Step>
+  <Step title="Build and lock the subject">
+    Open **Subject Configuration**. **Subject Template** builds each ticket's subject from the answers, such as New User Onboarding followed by the employee's name and start date. **Variables** inserts any field, plus **Reporting User** and **Company Name**. Tick **Lock subject (users cannot modify it)** so every ticket from this form reads the same on your board.
+  </Step>
+  <Step title="Generate the AI Description">
+    In **Template Details**, **AI Description** tells the AI on the home page when to pick this template. Once your fields are in place, click **Generate**. Read the result and edit anything that's off.
+  </Step>
+  <Step title="Test it in Preview">
+    Click **Preview**. **Form Preview** shows the form as requesters see it, with a tab for each section. Walk every path, such as ticking Needs Laptop and checking that Laptop Type appears. At the bottom, **Ticket description** shows how the answers will read in the PSA ticket, using your layout from step 1. **Reset** clears your test answers. Click **Save Template** when you're done editing.
+
+    <Note>
+      Nothing you enter in **Form Preview** creates a ticket.
+    </Note>
   </Step>
 </Steps>
 
-If Rosa sees Neil's ticket, stop here. Review the contact on 701, the user's role and its display group before continuing.
+### Field types
 
-## 6. Submit one authorized request
-
-1. Confirm your team expects a real test ticket. Check notification recipients, the fallback mailbox and any automation. Use a plain template with no approval rules, embedded requests or webhooks for this exercise.
-2. Impersonate Rosa again, record the reason and verify the banner. Open **Tickets > New Ticket**. If the assistant opens, close it and choose **Select Template Manually** when offered. Search **Request Service** or open **Choose a template** in the list view.
-3. Select **Printer jam**. Check the subject includes a unique reference, enter **D14** and **Jam in tray two**, then select **Create Ticket** once. Wait for the result.
-4. Record the number and time. Find the request under **Tickets > All** as Rosa. Select **Stop impersonation**. As staff, look up the same number in ConnectWise and compare the company, contact, board, status and both answers. We use **702** below.
-
-If an approval page appears, check whether the rule [holds the request or creates a waiting ticket](/user-guides/ticketing/ticket-approval-chains). Leave decisions to an authorized approver outside impersonation. If the result mentions email, check the fallback mailbox. For an unclear result, search both systems by subject and time before retrying.
-
-## 7. Reply, close and verify
-
-<Steps>
-  <Step title="Ask Rosa to confirm the fix">
-    As staff, open ticket 702 and expand **Add Note**. Select **Discussion** and write “I cleared tray two. Can you print two test pages?” Check **Email to** if present. Recipients can carry over from earlier notes. Leave it empty for this test. Select **Add Note** and verify the question appears in the activity.
-
-    ConnectWise **Internal** notes stay hidden from company users. **Resolution** notes depend on **Show resolution notes to company users** in the integration.
-  </Step>
-  <Step title="Verify the reply">
-    With authorization, impersonate Rosa again. Open 702 and read the question. In **Add Note**, enter “Both pages printed. The design desk is back to work.” Select **Add Note** and verify the reply. Stop impersonation and confirm the reply reached ConnectWise.
-  </Step>
-  <Step title="Close as staff">
-    On 702, open **Status** and choose the board's closing status. Wait for confirmation and verify the change in ConnectWise. Look under **Closed** or **All** in MSPortal.
-  </Step>
-  <Step title="Check each account separately">
-    Repeat the authorized visibility check under **All** with filters cleared. Stop impersonation between accounts and when finished.
-
-    - **Rosa** should see 702, both public notes and the final status. Verify that 701, **Hours Worked** and **Billing Amount** stay hidden.
-    - **Neil** should see 701. Verify that 702 stays hidden.
-
-    Back as staff, reopen Printer jam, clear the active switch and select **Save Template**. Record any mismatch before using this setup for clients.
-  </Step>
-</Steps>
-
-## Troubleshooting
-
-| Symptom | What to check |
+| Group | Types |
 | --- | --- |
-| A board or status is missing | In the ConnectWise connection, select **Run sync > PSA reference data** and check **Sync activity**. See [Refresh PSA settings](/user-guides/integrations/connectwise-resync-psa-settings). |
-| Rosa cannot find the form | Verify **Create tickets**, the active switch, company and role access, and **Groups** in the Templates list. [Company Gating](/user-guides/ticketing/how-to-create-a-ticket-template) can limit forms by company type or industry. |
-| The ticket exists in ConnectWise only | Check the matched company and contact, ticket sync, board and status exclusions, display group and list filters. |
-| The ticket left the Open list early | ConnectWise statuses with an SLA setting of **Resolved** can count as closed. Review **Resolved statuses that stay open** in **Configure tickets**. |
-| A reply or status control is missing | Check the role's **Add notes** or **Update statuses**, field visibility and available statuses for that board. |
+| Everyday answers | Text, Long Text, Number, Decimal, Dropdown, Multi-Select, Radio Buttons, Checkbox, Date, Date & Time, Email, Phone, URL |
+| Pickers | User, Device, Location, Site, Asset, Project |
+| Files | File Upload, File Attachment, Screenshot |
+| Connected tools | Hudu / IT Glue Asset Field (once Hudu or IT Glue is connected), Microsoft 365 / Google Group |
+| Display text | Label |
+| Embedded Template | Brings another template's questions into this form. On submit, that template creates its own ticket on its own board. Embedding goes one level deep. |
 
-For the company user's steps, see [Open a ticket](/msp-guides/ticketing/open-a-ticket) and [Find and follow up on a ticket](/msp-guides/ticketing/follow-up-on-a-ticket).
+More detail: [Create and preview a ticket template](/user-guides/ticketing/create-and-preview-ticket-template) and [Create a ticket template](/user-guides/ticketing/how-to-create-a-ticket-template).
+
+## 4. Route it into the PSA
+
+A ticket on the wrong board waits until someone moves it. Each template makes three routing choices: where tickets go, how urgent they are, and whether anything else needs the answers.
+
+<Steps>
+  <Step title="Set the board and defaults">
+    On the template, open **PSA Integration Settings**. Pick the **Service Board**, then set **Default Priority**, **Default Status** and **Default Ticket Type**. **Default Ticket Type** waits until you pick a board, because types belong to a board. A new template starts with your ticket defaults from step 1, so change only what's different.
+
+    Or tick **Use Client's PSA Defaults** to use each company's own board, priority and status from the **Companies** tab. **Clear PSA defaults** empties these fields, so your ticket settings, the company's settings or a Flow webhook take over.
+  </Step>
+  <Step title="Raise the priority from an answer">
+    Open **Priority Override** and tick **Enable Priority Override**. Click **Add Rule**, pick a field in **When field**, an operator and a value, then the priority in **Override to**. For example, a start date within 48 hours can come in as high priority using the **Within hours** operator. When several rules match, the first one wins.
+  </Step>
+  <Step title="Send the answers to a workflow (optional)">
+    Open **Flow Webhook (JSON)** and tick **Send submissions to a Flow webhook**. With **Create PSA ticket + webhook**, the ticket is created as usual and the answers also go to your workflow, such as a Power Automate flow.
+
+    1. Paste the workflow's URL.
+    2. Click **Send test event** to check it without creating a ticket.
+    3. Optional: add a **Shared secret** to sign each request so the workflow can check it came from you.
+
+    **Submissions** lists every request the form sent, newest first, with **Export CSV**.
+
+    <Warning>
+      **Webhook only** sends the answers and skips the PSA ticket. The template's PSA settings and appointment scheduling are switched off. Use it only when the workflow handles the request itself.
+    </Warning>
+  </Step>
+  <Step title="Send an answer to a PSA field (optional)">
+    A text field can send its answer into a custom field in ConnectWise, Autotask or HaloPSA, so the detail lands where technicians already look. Set it in the field's settings.
+  </Step>
+  <Step title="Offer appointment scheduling (optional)">
+    When TimeZest is connected, **TimeZest appointment scheduling** lets requesters pick an appointment time once the ticket is created.
+  </Step>
+  <Step title="Export a copy">
+    Once the template is saved, open **Import / Export**. **Export JSON** downloads the whole template, including sections, fields, rules and PSA defaults, for a backup or to reuse elsewhere. **Select JSON File** imports one. The **CSV** tab is for bulk edits to field labels, help text and options in a spreadsheet.
+  </Step>
+</Steps>
+
+Click **Save Template** to keep your routing choices. More detail: [Set PSA defaults](/user-guides/ticketing/how-to-create-a-ticket-template#set-psa-defaults), [Flow Webhook Recipient](/user-guides/ticketing/flow-webhook-recipient) and [Send template answers to PSA fields](/user-guides/ticketing/send-answers-to-psa-fields).
+
+## 5. Choose who sees it
+
+An onboarding form built for Clearwater's engineers could confuse a law firm. Each client should see only the forms that fit them, without a separate form per client.
+
+<Steps>
+  <Step title="Pick the companies">
+    Open **Company Visibility** on the template. **New Companies** decides whether companies you add later get this form, and the count shows how many companies have it on. Search for a company, such as Clearwater Engineering, and use its switch, or use **Enable All** and **Disable All**. These choices save with the template, so click **Save Template**. If you save with **New Companies** set to **Enabled** while some existing companies are off, you're asked to confirm.
+  </Step>
+  <Step title="Restrict roles">
+    **Role Access** limits the form to certain company roles. While every role is on, every role can use it. Switch a role off, and the form is restricted to the roles left on. This suits admin forms, such as a new-user request only a Company Admin should send. **Allow All Roles** opens it up again. Branches inherit role restrictions from the main form.
+  </Step>
+  <Step title="Gate by company type and industry">
+    On the **Templates** list, click the value in the **Groups** column to open **Company Gating**. Restrict the form to company types, industries, or both. With both set, a company has to match each one. Industries come from each company's **Industry**, which ConnectWise fills from its market field.
+
+    <Note>
+      **Company Gating** saves as soon as you click a switch. The **Groups** column then shows how many restrictions apply.
+    </Note>
+  </Step>
+  <Step title="Give one client its own branch">
+    When one client needs its own version, such as an extra question for Clearwater, click **Create Branch**. Enter a **Branch Name**, optionally choose its **Companies**, and click **Create & Edit**.
+
+    A branch is an independent copy. Fields, rules and PSA defaults carry over, but later changes to the main form don't sync to it. Only companies on the branch see it, so check the branch is active. On the branch, **Company Visibility** chooses its companies; turning one off puts that company back on the main form.
+  </Step>
+  <Step title="Translate the form">
+    Open **Languages** and click **Translate**. **Form is written in** shows the source language; pick languages under **Translate into**. Leave **Turn each language on when it's ready** unticked to review each version first. New versions are drafts: review each one in the form's **Languages** section, then save and turn it on. Requesters see the form in their language; your team's ticket stays the same.
+  </Step>
+</Steps>
+
+More detail: [Control who can use a template](/user-guides/ticketing/how-to-create-a-ticket-template#control-who-can-use-a-template), [Create a branch](/user-guides/ticketing/how-to-create-a-ticket-template#create-a-branch) and [Translate ticket forms](/user-guides/ticketing/translate-ticket-forms).
+
+## 6. Display groups and co-managed support
+
+At Clearwater, employees should see their own tickets, while the office manager may need every ticket at the company. Display groups decide that, role by role, across the portal's ticket lists. Co-managed support lets a client's own technician work a shared board in the portal.
+
+<Steps>
+  <Step title="Create a display group">
+    Open **Settings > Tickets > Display Groups**. Each group belongs to one PSA and lists its allowed statuses and assigned roles. One group can serve many roles. Click **Create Group**, give it a name that explains its job, such as Employees, and pick the **PSA Provider**.
+  </Step>
+  <Step title="Choose the ticket visibility">
+    **Ticket Visibility** is the key choice:
+
+    | Option | Shows |
+    | --- | --- |
+    | **All Tickets** | Every ticket at their company |
+    | **Own Tickets Only** | Just their own tickets; suits a typical employee |
+    | **Same Location Only** | Tickets from their site |
+    | **Own and All Reports' Tickets** | Their own and their reports' tickets, using who reports to whom in Microsoft 365 |
+    | **Own Department's Tickets** | Tickets from their department |
+
+    **Ticket Preview** on the right shows a sample ticket with the fields you choose.
+  </Step>
+  <Step title="Limit boards, statuses and fields">
+    - **Assigned Roles** connects the group to company roles.
+    - **Restrict to Boards / Queues** limits the role to tickets on the boards you pick, everywhere tickets appear.
+    - **Allowed Ticket Statuses** limits which statuses they can choose when they update a ticket.
+    - **Field Visibility** picks which ticket details they see; **Select All Fields** shows everything.
+    - **Hide Ticket Types** hides tickets of the types you pick from their list.
+
+    Leave boards, statuses and types empty, and nothing is restricted. Click **Create Group**.
+  </Step>
+  <Step title="Turn on co-managed support">
+    Open the **Co-managed** tab and turn on **Enable co-managed support**. Pick the **PSA**, then the co-managed companies. Only their users get the co-managed views: **All**, **Assigned to me** and **Mine** on their Tickets page.
+  </Step>
+  <Step title="Choose the shared service board">
+    With **Use one service board for every company** on, pick one shared service board and category. Tickets there are marked Co-managed, and the Co-managed dashboard counts that board. Turn the switch off to set a service board or category per company instead.
+  </Step>
+  <Step title="Name the technician role and save">
+    **Mark tickets assigned to the user** adds a **You** badge to a technician's own tickets. Under **Co-managed roles**, choose the client role whose members are co-managed technicians; you manage client roles under **Settings > Users & Roles**. Click **Save**, then **Add dashboard** to share a Co-managed dashboard with those roles.
+  </Step>
+  <Step title="Give the technician role its own display group">
+    Create a display group for the co-managed role with **All Tickets**, and set **Restrict to Boards / Queues** to the shared board.
+
+    <Warning>
+      The Co-managed marker doesn't limit what technicians see. Their display group does. Without the board restriction, they see every ticket at their company.
+    </Warning>
+  </Step>
+</Steps>
+
+More detail: [Create a display group for a role](/user-guides/settings/tickets#create-a-display-group-for-a-role) and [Co-managed support](/user-guides/settings/comanaged-support).
+
+## 7. Approvals, then test as the client
+
+Some requests need a yes before work starts; a new hire means a laptop to buy. Then see the finished form exactly as a client user does, before they do.
+
+<Steps>
+  <Step title="Start an approval chain">
+    Open **Settings > Tickets > Approvals** and click **New approval chain**. Choose the **Templates** it covers; requests from their branches wait too. Pick a **Company**, such as Clearwater Engineering, or leave **Every company**. With a company picked, **Site** can narrow it to one site.
+  </Step>
+  <Step title="Set each step's approver">
+    Under **Approved by**, choose holders of a company role, contacts with a PSA contact type, the requester's manager, or named people. Named people need a chain for one company. For a role, choose the **Company role** that approves.
+
+    - **Approvals needed** sets how many must say yes. If fewer people can approve, all of them must.
+    - **Remind after** nudges approvers who haven't answered.
+    - **Expire after** ends a request nobody decides.
+    - **Add step** adds another approver after this one. Steps run in order.
+  </Step>
+  <Step title="Decide who asks and how the request waits">
+    Under **Who needs approval**, choose who must ask. For example, everyone except people with certain roles lets managers submit directly while their staff need sign-off.
+
+    - **Hold in MSPortal** keeps the request out of your PSA until the last step approves.
+    - **Create the ticket right away** creates it in a waiting status and moves it when the decision comes. Choose the waiting, approved and not-approved statuses for each board.
+
+    **Let approvers forward the request by email** lets an approver email a rejected request on, to themselves or to addresses you list.
+  </Step>
+  <Step title="Create the chain">
+    Leave **Use this chain** on and click **Create chain**. Only one active chain can cover a template for the same company and site.
+
+    <Note>
+      Tickets sent to HaloPSA use Halo's own approval processes instead.
+    </Note>
+  </Step>
+  <Step title="Turn the form on">
+    On the **Templates** list, switch the template's **Status** on.
+  </Step>
+  <Step title="Impersonate a client user">
+    Open **Settings > Companies**, pick the company, then its **Users** tab. Choose someone whose role matches the people who'll use the form, and click them to open their details. Open **More actions**, choose **Impersonate**, enter a **Reason** and click **Start impersonation**.
+
+    <Warning>
+      Impersonation is a real, audited session. The banner says who you're impersonating and that every action is logged. Look, but don't submit a ticket.
+    </Warning>
+  </Step>
+  <Step title="Check what they see, then stop">
+    Open **Tickets > New Ticket** and search for the form. It should appear under **Request Service** if this user can use it. Their **Tickets** page should show only what their display group allows. When you're done, click **Stop impersonation** to return to your own view.
+  </Step>
+</Steps>
+
+More detail: [Ticket approval chains](/user-guides/ticketing/ticket-approval-chains). To test the form itself without impersonating, use **Preview** (step 3).
+
+## Recap
+
+- Check the PSA connection, deliver through **PSA Integration** with a fallback address, and save default board, status and description layout.
+- Start each template switched off, draft it with the Assistant, then refine fields, subject and AI Description and test in **Preview**.
+- Give each template its board and defaults, add priority rules, and use a webhook only when a workflow needs the answers.
+- Choose companies, roles and branches, and translate when a client needs it.
+- Give each role a display group, and set up co-managed companies and roles with a board-restricted group.
+- Add an approval chain where sign-off is needed, turn the form on, and impersonate a client user to check it.
+
+For the company user's side, see [Open a ticket](/msp-guides/ticketing/open-a-ticket) and [Find and follow up on a ticket](/msp-guides/ticketing/follow-up-on-a-ticket).
