@@ -84,7 +84,7 @@ Each person still gets one portal user. See [Use Microsoft 365 and your PSA toge
 What to know:
 
 - Rules run after each Microsoft 365 sync, and when you save them.
-- Nobody gets an email. People are linked when they first sign in. To invite them, use **Send Welcome Email** on **Company Users**.
+- Nobody gets an email unless the rule has **Invite new people** on. People are linked when they first sign in. To invite others, use **Send Welcome Email** on **Company Users**. See [Invite new people automatically](#invite-new-people-automatically).
 - A rule never changes someone who already has a portal user.
 - Pausing or deleting a rule stops new imports. Users it already created stay.
 - One rule covers every client tenant. To skip one client, click **Choose which Microsoft tenants import**.
@@ -179,6 +179,7 @@ What to know:
 - A contact isn't imported while it's inactive in the PSA, has no email address, or is on the **Blocked Contacts** list. Its PSA company must also be imported or matched in MSPortal. A contact whose email belongs to one of your staff stays a staff user.
 - One email address is one portal user. Someone who is a contact at several PSA companies is imported once, on one of those companies, and later syncs never move them. To let them see the other companies, link those companies under one parent and make them a Parent Admin. See [Parent-company access](/user-guides/settings/parent-company-access).
 - Syncro and NinjaOne contacts aren't imported automatically. Use [Import users](/user-guides/integrations/import-users).
+- Nobody gets an email unless you turn on **Invite** on a rule or **Invite new people** under the default role. See [Invite new people automatically](#invite-new-people-automatically).
 
 ## Use Microsoft 365 and your PSA together
 
@@ -209,6 +210,30 @@ What to know:
 | Sign-in is blocked in Microsoft 365 | Disabled, even with an active PSA contact. |
 | The PSA contact is deactivated | Disabled only if they have no enabled Microsoft 365 account. |
 | The client has no Microsoft 365 connected | The PSA contact decides. |
+
+## Invite new people automatically
+
+An import rule can send the welcome email to the people it imports. It's the same email, from the same sender, as **Send Welcome Email**.
+
+| Source | Where to turn it on |
+| --- | --- |
+| Microsoft 365 or Google Workspace | **Invite new people** in the import rule |
+| ConnectWise, Autotask or Halo PSA contacts | **Invite** on a contact type or Halo role rule, or **Invite new people** under **Role for everyone else** |
+
+Only people added to the source after you turn it on get an email. Everyone already in Microsoft 365, Google Workspace or your PSA is imported without one, so turning it on never emails your existing contacts. The same goes for a company you map later, or a Microsoft or Google tenant you connect later: everyone imported during its first day is imported without an email, and only people added after that get one. Editing a Microsoft 365 or Google Workspace rule's conditions, or turning it back on, works the same way: only people added after the change get an email.
+
+To invite only some people, use the rule itself:
+
+- **Only people of one type:** turn on **Invite** only on that rule, for example the Halo role **People**, and leave **Invite new people** under the default role off.
+- **Leave out accounts such as admin or service accounts:** add an [exclusion rule](#add-exclusion-rules), for example **Email address** **contains** `admin`. Excluded accounts are never invited.
+
+What to know:
+
+- Each person is invited once. Anyone disabled, already invited, already signed in, or without a usable email address is skipped.
+- Invitations go out shortly after the import that creates the person. If the email service can't take them, they're tried again over the next day.
+- Each one is listed under **Settings > Activity & Audit > Emails**, with **Automated** as the sender, next to the welcome emails your team sends by hand.
+- Changing it needs write access to **Users** and **Company Users** settings, and a role that can see every company. Otherwise the switches are shown but can't be changed.
+- To invite people who are already imported, select them on **Company Users** and use **Send Welcome Email**.
 
 ## Import your own staff
 
@@ -321,6 +346,7 @@ With Halo PSA connected, a condition can also use a contact's **Halo role** (any
 | A PSA row says **Not importing** | Click **(i)** beside the switch for the reason. Usually the API key can't read contacts, or user sync is off. |
 | A new PSA contact isn't a portal user yet | Wait for the next users sync (every 2 hours), or click **Run sync** on the connection's page. If they still don't appear, check the contact is active and has an email address, its company is imported or matched, and it isn't on **Blocked Contacts**. |
 | A PSA contact landed on a different company than expected | The same email is a contact at another PSA company, and one email is one portal user. Give them the other companies through [Parent-company access](/user-guides/settings/parent-company-access). |
+| Someone imported with **Invite new people** on got no email | They were already in the source before it was turned on, or came in with a company or tenant when it was first connected, or they're disabled, already invited, signed in, or have no usable email address. Send it from **Company Users** with **Send Welcome Email**. |
 | **The connection's settings changed while saving** | Someone else changed it. Check the reloaded settings and try again. |
 | No Microsoft 365 source under staff | Connect your own Microsoft tenant on the Microsoft 365 Companies page, and sign in to MSPortal with an account from it. |
 | A disable rule shows **disables held back** | Click **Review** on the rule and confirm. |
@@ -345,7 +371,10 @@ With Halo PSA connected, a condition can also use a contact's **Halo role** (any
     MSPortal keeps one user per email address, so they're imported once, on one company. Link the other companies under one parent company and add the person to its Parent Admin role. See [Parent-company access](/user-guides/settings/parent-company-access).
   </Accordion>
   <Accordion title="Does an import rule invite people?">
-    No. Send invitations from **Users** or **Company Users** when you're ready.
+    Only when you turn on **Invite new people** (or **Invite** on a PSA rule), and only for people added after that. See [Invite new people automatically](#invite-new-people-automatically).
+  </Accordion>
+  <Accordion title="Where can I see which welcome emails were sent?">
+    Under **Settings > Activity & Audit > Emails**. Automatic invitations show **Automated** as the sender.
   </Accordion>
   <Accordion title="What happens to users when I delete an import rule?">
     They stay. Deleting a disable rule turns its people back on.
