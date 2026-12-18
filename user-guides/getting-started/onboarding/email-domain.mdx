@@ -13,6 +13,10 @@ Send portal notifications from your own domain, such as `support@yourdomain.com`
 - Have access to your DNS provider, or ask the person who does.
 - Pick the domain you want to send from, for example `yourdomain.com`.
 
+<Warning>
+From the moment you add a domain until it is verified, MSPortal sends none of your email: portal invitations, surveys, notifications, reports and the rest. It never sends them from MSPortal's address instead. Have your DNS records ready before you click **Add Domain**.
+</Warning>
+
 ## Add and verify the domain
 
 <Steps>
@@ -20,7 +24,7 @@ Send portal notifications from your own domain, such as `support@yourdomain.com`
     Go to **Settings > Customization > Email** and open the **Sending Domain** tab. If a domain is already listed, review it before you add another.
   </Step>
   <Step title="Add the domain">
-    Under **Custom Sending Domain**, enter your domain in **Domain Name** and click **Add Domain**. You see **Domain added successfully. Please add the DNS records to verify.**
+    Under **Custom Sending Domain**, enter your domain in **Domain Name** and click **Add Domain**. You see **Domain added successfully. Please add the DNS records to verify. Until it's verified, MSPortal sends none of your email.**
   </Step>
   <Step title="Copy the DNS records">
     Copy each record shown for the domain, with its type, name, and value, into your DNS provider. Use exactly what the page shows. Example SPF and DKIM values from other guides will not work.
@@ -43,6 +47,16 @@ Send portal notifications from your own domain, such as `support@yourdomain.com`
 </Frame>
 
 DNS changes can take time to spread. Your DNS provider and the status on the page tell you when it is ready. Verification improves sender trust but does not guarantee inbox placement.
+
+## If the domain stops verifying
+
+MSPortal checks every sending domain each hour. When a domain is not verified, the **Sending Domain** tab shows **MSPortal isn't sending your email**, and MSPortal emails your primary admin from `noreply@notifications.msportal.ai` with the steps to fix it:
+
+1. Open **Settings > Customization > Email** and select the **Sending Domain** tab.
+2. Compare each DNS record shown there with the records at your DNS provider. Add any that are missing and correct any that differ.
+3. Click **Check Verification**.
+
+The notice goes out within the hour after a verified domain fails, and a day after a new domain was added if it still is not verified. While the domain stays unverified, a reminder follows each week. Email starts going out again as soon as the domain is verified. To send from MSPortal's address in the meantime, remove the domain.
 
 ## Remove a sending domain
 
@@ -68,6 +82,7 @@ A sending domain sets the sender of outbound messages. It does not set up ticket
 | --- | --- |
 | Status stays **Pending DNS** | Compare each record's type, name, and value with your DNS provider. Check for a doubled domain suffix. Wait, then **Check Verification** again. |
 | Status shows **Failed** | Fix the record the page points to, then check verification again. Ask the domain administrator to check for conflicting records. |
+| An email says **This email wasn't sent because your sending domain isn't verified** | Your domain is not verified, so MSPortal sent nothing. Fix the DNS records and click **Check Verification**, then send again. |
 | **Resend Forge upgrade** appears on a verified domain | Add the one CNAME it shows, then click **Check Verification**. Your domain keeps sending as usual until it verifies. See [Finish the Resend Forge upgrade](/user-guides/settings/email#finish-the-resend-forge-upgrade). |
 | No **Default From Address** field | It appears only after the domain is **Verified**. |
 | **Save** is greyed out | The address field is empty. Enter an address on the verified domain. |
