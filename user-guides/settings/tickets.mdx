@@ -114,6 +114,41 @@ To record a different person, such as the employee a request is for, map a templ
 | A new UDF is missing from the list | MSPortal reads UDFs once a night. Check that it is a text field on tickets, then look again after the next sync. |
 | The name does not appear in Halo PSA | Add the UDF to the ticket type the ticket uses. |
 
+### PSA field defaults
+
+Use **PSA field defaults**, under the other Ticket Defaults, to give your PSA's ticket UDFs a value on every new ticket. It is how you fill the UDFs your PSA requires, such as Autotask dropdowns named "Impact" and "Urgency": a PSA refuses a ticket that leaves a required UDF empty. It works with ConnectWise, Autotask and Halo PSA.
+
+- **Required fields come first.** Every UDF your PSA requires is listed, marked "(required)". One with no value shows "Autotask PSA refuses tickets without this field. Choose a default."
+- **Dropdowns list their own values.** For Autotask and ConnectWise, a dropdown UDF offers the values set up in your PSA, and **Not set** leaves it empty. Text UDFs take any text. Halo PSA dropdowns are not offered.
+- **Add other fields** from **Add a field default**.
+
+<Steps>
+  <Step title="Open Settings > Tickets > General">
+    Scroll to **Ticket Defaults** and find **PSA field defaults**, named after your PSA (for example **Autotask PSA field defaults**). Changing it needs the **write** or **manage** Tickets settings permission.
+  </Step>
+  <Step title="Choose a value for each required field">
+    Pick a value in each field marked "(required)". To set another UDF, choose it in **Add a field default**, then fill it in.
+  </Step>
+  <Step title="Click Save Defaults">
+    The values are checked against your PSA's UDFs when you save.
+  </Step>
+</Steps>
+
+What gets sent:
+
+- Every ticket a person creates through MSPortal sends these values: ticket forms and templates, the AI assistant, released approvals, the new-ticket page and the browser extension.
+- A template field mapped to the same UDF wins when it is answered. See [Send template answers to PSA fields](/user-guides/ticketing/send-answers-to-psa-fields).
+- The [Requester field](#requester-field) UDF takes no default, since it always holds the submitter's name.
+- A dropdown value later removed from your PSA is not sent. The field shows "*value* (not found in Autotask PSA)" until you pick another.
+
+Like the Requester field, the defaults belong to the selected PSA connection and are cleared when you switch **PSA Integration** to another PSA. The same settings appear in the PSA connection's **Configure tickets** step under **Settings > Integrations**.
+
+| Problem | What to do |
+|---|---|
+| A ticket went to the fallback email and the reason names a UDF | Give that UDF a value in **PSA field defaults** and click **Save Defaults**. |
+| A required UDF is missing from the list | MSPortal reads UDFs once a night. Look again after the next sync. |
+| "Couldn't load your Autotask PSA ticket UDFs. Try again later." | MSPortal could not read the UDFs or the saved defaults. Nothing is changed. Reload the page later. |
+
 ## Set an Autotask status after a client reply
 
 Open **Settings > Integrations > Autotask PSA > Configure tickets** and choose **Status after a client comment**. This is a setting on the Autotask connection, separate from the defaults for new tickets above. **None** disables it. It applies only after a company user's public note; staff and internal notes do not trigger it.

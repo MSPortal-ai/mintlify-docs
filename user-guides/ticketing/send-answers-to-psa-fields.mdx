@@ -16,7 +16,7 @@ A ticket template's answers always go into the PSA ticket description. With a fi
 
 - Your role needs the **write** or **manage** Tickets settings permission (**Settings > Tickets**). Seeing the list of UDFs also needs Tickets settings access.
 - Ticket delivery must use ConnectWise, Autotask or Halo PSA. Syncro has no ticket UDFs, so the mapping does not appear for it.
-- Create the UDF in your PSA first, as a free-text field on tickets. In Halo PSA, add it to the ticket type the template uses, or Halo drops the value.
+- Create the UDF in your PSA first, as a field on tickets: a text field, or for Autotask and ConnectWise a dropdown. In Halo PSA, add it to the ticket type the template uses, or Halo drops the value.
 - MSPortal reads the list of UDFs from your PSA once a night. A UDF you just created appears after the next sync.
 
 ## Map a field to a UDF
@@ -43,7 +43,7 @@ A ticket template's answers always go into the PSA ticket description. With a fi
   <img src="/images/product/ticket-template-psa-field.png" alt="Earlier template editor with Autotask PSA field set to SurveyEmail and the submitter fallback checked." width="2560" height="966" />
 </Frame>
 
-Not every field type can be mapped. **Label (display text)**, **Embedded Template**, **PSA Classification**, **File Upload**, **File Attachment** and **Screenshot** fields have no PSA field. The PSA field also stays hidden while your PSA has no free-text ticket UDFs.
+Not every field type can be mapped. **Label (display text)**, **Embedded Template**, **PSA Classification**, **File Upload**, **File Attachment** and **Screenshot** fields have no PSA field. The PSA field also stays hidden while your PSA has no ticket UDFs a field can fill.
 
 ## What gets sent
 
@@ -60,7 +60,16 @@ When several fields map to the same UDF, the first one in the form that has an a
 
 The mapping applies to every ticket created from the template: from the form on **Tickets > New Ticket**, the AI assistant, the browser extension, and requests released after approval.
 
-Only free-text ticket UDFs are offered. Dropdown, number, date, IP address, password, phone and URL UDFs are left out of the list.
+Text UDFs and, for Autotask and ConnectWise, dropdown UDFs are offered. UDFs your PSA requires are marked "(required)". Number, date, IP address, password, phone and URL UDFs, and Halo PSA dropdowns, are left out of the list.
+
+## Map a field to a dropdown UDF
+
+A dropdown UDF in Autotask or ConnectWise accepts only one of its own values. When you pick one, **Value sent** appears beside it:
+
+- **The answer** (the default): sends the dropdown value the answer names, matched by its value or its label, ignoring capitals. Give your template field options with the same names as the PSA's values, such as Low, Medium and High.
+- **A fixed value**: pick one of the dropdown's values to send it whenever the field is answered. For example, a "Is the whole company affected?" checkbox can send "High". An unticked checkbox sends nothing.
+
+An answer that names none of the dropdown's values sends nothing, so the value from [PSA field defaults](/user-guides/settings/tickets#psa-field-defaults) fills the UDF and the PSA never refuses the ticket for it. **Use the submitter's name when no field fills it** is not offered for a dropdown UDF.
 
 ## Example: record who a request is for
 
@@ -98,7 +107,8 @@ The **Requester field** in **Settings > Tickets > General > Ticket Defaults** wr
 
 | Problem | What to do |
 |---|---|
-| The PSA field does not appear | Check that ticket delivery uses ConnectWise, Autotask or Halo PSA, that the field type can be mapped, and that your PSA has a free-text ticket UDF. A new UDF appears after the next nightly sync. |
+| The PSA field does not appear | Check that ticket delivery uses ConnectWise, Autotask or Halo PSA, that the field type can be mapped, and that your PSA has a text or dropdown ticket UDF. A new UDF appears after the next nightly sync. |
+| A dropdown UDF got the default value, not the answer | The answer did not name one of the dropdown's values. Rename the field's options to match the PSA's values, or set **Value sent** to a fixed value. |
 | The field shows "*name* (not found in Autotask PSA)" | The UDF is gone from your PSA, or the mapping was picked while a different PSA connection was selected for ticket delivery. MSPortal does not send it. Pick a UDF from the current list, or choose **Not sent**, and save. |
 | The field shows "*name* (records the requester, from Ticket Defaults)" | That UDF is the [Requester field](/user-guides/settings/tickets#requester-field). Pick another UDF for this field. |
 | The ticket was created but the UDF is empty | The PSA refused the value, for example because the UDF was renamed or deleted, or the answer is too long for it. MSPortal still creates the ticket without that UDF. Also check that the field was visible and answered. |
