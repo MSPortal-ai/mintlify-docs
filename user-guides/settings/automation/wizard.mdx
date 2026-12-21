@@ -83,6 +83,7 @@ The **Trigger Configuration** section is below **Basic Information**. Pick an **
 | **Compliance** | Compliance controls, audits and certifications |
 | **Planner** | Tasks and projects in the Planner |
 | **User** | User accounts and team members |
+| **Client User** | Client users added to MSPortal by an import rule or by hand, including people who haven't signed in yet |
 | **Goal** | Business goals and objectives |
 | **Training** | Training courses and assignments |
 | **Ticket** | Support tickets from your PSA integration |
@@ -104,6 +105,7 @@ The **Trigger** list depends on the entity.
 - **Onboarding** only offers **Onboarding Event**.
 - **Traffic Light** (Traffic Light Review pilot tenants only) only offers **Traffic Light Changes**.
 - **CIPP finding** only offers **Scheduled**.
+- **Client User** only offers **User Added**.
 - All other entities offer **Date Threshold** and **Scheduled**.
 
 <Tabs>
@@ -146,6 +148,9 @@ The **Trigger** list depends on the entity.
 
     To tell your team when a client completes a task or submits a form, you don't need a rule: turn on [completion notifications](/user-guides/client-onboarding/templates#notify-people-when-a-task-is-completed) on the template task instead. When a rule's **In-App Alert** or **Send Email** and a task's completion notification reach the same person about the same task, that person gets one in-app notification and one email, never duplicates. The people a task notifies get its grouped notification in the app instead of the rule's alert, and an email the rule already sent is not repeated. Everyone else the rule reaches, such as an external address or a role outside the project, gets the rule's notifications as before.
   </Tab>
+  <Tab title="User Added">
+    Acts on each client user a set number of days after they're added to MSPortal, by an import rule or by hand. Choose **Client User** as the entity. See [Act after a user is added](#act-after-a-user-is-added).
+  </Tab>
   <Tab title="Traffic Light Changes">
     Only tenants in the Traffic Light Review pilot have this trigger. Acts each time a Traffic Light change is saved for a client. Choose **Traffic Light** as the entity. See [Traffic Light rules](#traffic-light-rules).
   </Tab>
@@ -164,6 +169,24 @@ Only tenants in the [Traffic Light Review](/user-guides/msp-tools/traffic-light-
 - Use them in the email, for example `{{entity.company_name}} is now {{entity.status}} (was {{entity.previous_status}})`.
 - Traffic Light statuses are internal, so **Send To** offers team members, role members and custom addresses, never client contacts, and **Send Survey** is not available.
 - **Run Test** and **Run Now** are not available: the rule only runs when a change is saved.
+
+### Act after a user is added
+
+Use the **Client User** entity with the **User Added** trigger to act on new client users after a wait, for example to send the portal welcome email a week after people are imported, when they usually start.
+
+| Field | What it does |
+|-------|--------------|
+| **Wait (days)** (required) | Days after the person is added, from 0 to 365. 7 is one week; the field shows the weeks, for example "2 weeks after the person is added". The default is 7. With 0, the rule acts at its next daily check |
+
+- The rule checks once a day and acts on each person once, when their wait has passed.
+- It skips anyone disabled, guest, shared and service accounts, and people in an archived company.
+- A person counts as added when MSPortal created their portal user, by an import or by hand. Later syncs that update them don't restart the wait.
+- People whose wait had already passed when you turned the rule on are skipped, so turning it on never emails everyone imported earlier. Turning the rule off and on again, or changing its conditions or companies, starts the count again from that day. Changing only the wait doesn't: a longer wait never reaches people who were already past it, and a shorter one keeps everyone who is waiting.
+- Fields you can use in conditions: **Full Name**, **Email**, **Company Name**, **Role**, **PSA Contact Type** (the contact types your PSA syncs), **Added By** (**By hand or from a file**, **Microsoft 365**, **Google Workspace**, **Autotask**, **ConnectWise**, **HaloPSA**, **NinjaOne Ticketing** or **Syncro**), **Invited**, **Has Signed In** and **Added to MSPortal**. Use the rule's **Scope** to pick companies.
+- Actions: **Send portal welcome email** sends the welcome email, or **Send Email** with **Send To** set to **The person** sends your own email.
+- If the rule sends the welcome email, leave **Invite** off on the [import rules](/user-guides/settings/automatic-import#invite-new-people-automatically) it covers, or people are invited as soon as they're imported. Nobody gets the welcome email twice.
+
+The [Delayed portal welcome email](/user-guides/settings/automation/examples#import-a-built-in-rule-set) rule set builds this rule for you.
 
 ## Conditions (optional)
 
@@ -292,6 +315,7 @@ Which actions appear depends on the entity. **Update Field** and **Set Relative 
     | **Role Members** | Team members with the roles you pick who belong to the affected company |
     | **Client Contacts (PSA)** | Contacts from the affected company's PSA record. Check **Primary Contact**, **Technical Contact** or **Billing Contact** |
     | **Assigned user** | The Planner assignee, the training enrollee or the matched user. Shown for Planner, Training and User rules |
+    | **The person** | The client user the rule matched. Shown for Client User rules |
     | **Meeting Attendees** | Everyone on the meeting. Shown for Meeting rules |
     | **Ticket Contact**, **Ticket Assignee**, **Email from Ticket UDF** | The ticket's contact, its assigned user, or an email address stored in a ticket user-defined field. Shown for Ticket rules |
     | **Custom Email** | Any email address. Separate several with commas |
@@ -299,6 +323,14 @@ Which actions appear depends on the entity. **Update Field** and **Set Relative 
     When **Send To** is **Role Members**, a **Fallback recipient** list appears. Choose **MSPortal team member** and pick a person, or choose **Email address** and type one address. The fallback receives the email only when no active member of the chosen roles has a valid email for the company, or the record has no company. The team member list shows active staff who have an email address.
 
     **Require Approval** holds the email until an approver acts on it. Approvers handle it in the **Pending Approvals** tab on the **Notifications** page. Meeting emails always require approval, and the switch is replaced by an **Approval Required** notice.
+  </Accordion>
+
+  <Accordion title="Send portal welcome email" icon="envelope-open-text">
+    Sends the client user the rule matched the portal welcome email: the same email, sender and sign-in link as **Send Welcome Email** on **Company Users**. Shown for **Client User** rules. It has nothing to fill in.
+
+    - It skips anyone disabled, already invited, already signed in or without a usable email address. Each person gets it once, even when an import rule also invites them.
+    - Each email is listed under **Settings > Activity & Audit > Emails**, with **Automated** as the sender.
+    - Adding this action, and saving, turning on or running a rule with it, needs write access to **Company Users** settings, as sending the welcome email by hand does. Through the public API the key also needs the `company-users.write` scope, and through an AI assistant connection the `users.write` scope.
   </Accordion>
 
   <Accordion title="In-App Alert" icon="bell">
