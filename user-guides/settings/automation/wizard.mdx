@@ -184,7 +184,9 @@ Use the **Client User** entity with the **User Added** trigger to act on new cli
 - People whose wait had already passed when you turned the rule on are skipped, so turning it on never emails everyone imported earlier. Turning the rule off and on again, or changing its conditions or companies, starts the count again from that day. Changing only the wait doesn't: a longer wait never reaches people who were already past it, and a shorter one keeps everyone who is waiting.
 - Fields you can use in conditions: **Full Name**, **Email**, **Company Name**, **Role**, **PSA Contact Type** (the contact types your PSA syncs), **Added By** (**By hand or from a file**, **Microsoft 365**, **Google Workspace**, **Autotask**, **ConnectWise**, **HaloPSA**, **NinjaOne Ticketing** or **Syncro**), **Invited**, **Has Signed In** and **Added to MSPortal**. Use the rule's **Scope** to pick companies.
 - Actions: **Send portal welcome email** sends the welcome email, or **Send Email** with **Send To** set to **The person** sends your own email.
-- If the rule sends the welcome email, leave **Invite** off on the [import rules](/user-guides/settings/automatic-import#invite-new-people-automatically) it covers, or people are invited as soon as they're imported. Nobody gets the welcome email twice.
+- Use this rule to send the welcome email after a wait or only to people who match your conditions. To send it as soon as people are imported, use **Invite** on the [import rule](/user-guides/settings/automatic-import#invite-new-people-automatically) instead.
+- Don't use both for the same people. If an import rule with **Invite** on also covers them, the import sends the welcome email when it imports them and this rule skips them as already invited, so nobody gets it twice but nobody waits either. The **Review** step lists those imports, and you can turn **Invite** off on them there.
+- Two rules that send the welcome email to the same people still send it once per person, from whichever reaches them first. The **Review** step names the other rule.
 
 The [Delayed portal welcome email](/user-guides/settings/automation/examples#import-a-built-in-rule-set) rule set builds this rule for you.
 
@@ -445,13 +447,28 @@ The **Test Rule** section sits at the bottom of **Setup**.
   </Step>
 </Steps>
 
+### Similar rules
+
+When the rule is set to active, the **Review** step checks your other active rules for one that would do the same thing to the same records, and names each with a link. You can still save.
+
+A rule counts as similar when all of these match:
+
+- **Trigger:** the same entity and trigger, set for the same moment: the same date field, direction and number of days, the same changed field and value, or a shared survey, onboarding event or quote status. A 30-day and a 7-day reminder are different rules.
+- **Companies:** at least one company is in both rules' scope. Rules for different companies are not similar.
+- **Conditions:** some record could match both. Rules whose conditions can't both be true, such as **Device Type** **equals** `Server` and **Device Type** **equals** `Workstation`, are not similar.
+- **Action:** the same kind of action aimed at the same thing: an email or in-app alert to the same recipients with the same subject or title, a ticket on the same connection and board with the same summary, the same survey to the same recipients, the same project template, a Planner item of the same type and title, or the portal welcome email. Updating a field and other actions that change nothing when done twice are not counted.
+
+Each rule keeps track only of what it has done itself, so two similar rules both act: the record gets two emails or two tickets. Turn one off, or give them different companies or conditions. The portal welcome email is the exception: each person gets it once, whichever rule reaches them first.
+
+Turning on a rule with the **Enabled** switch in the list runs the same check and asks before it turns the rule on.
+
 ### Manage a rule from the list
 
 On **Settings > Automation Rules**, each row has an **Enabled** switch and a row menu (**...**).
 
 | Action | What it does |
 |--------|--------------|
-| **Enabled** switch | Turns the rule on or off |
+| **Enabled** switch | Turns the rule on or off. Turning on a rule that repeats another active rule, or an import that already sends its welcome email, names them first. See [Similar rules](#similar-rules) |
 | **Run Now** | Starts the rule once, right away. Available only for enabled rules. Check the result in **Execution Log** |
 | **Edit** | Opens the rule editor |
 | **Duplicate** | Creates a copy |
