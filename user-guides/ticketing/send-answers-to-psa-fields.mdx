@@ -16,7 +16,7 @@ A ticket template's answers always go into the PSA ticket description. With a fi
 
 - Your role needs the **write** or **manage** Tickets settings permission (**Settings > Tickets**). Seeing the list of UDFs also needs Tickets settings access.
 - Ticket delivery must use ConnectWise, Autotask or Halo PSA. Syncro has no ticket UDFs, so the mapping does not appear for it.
-- Create the UDF in your PSA first, as a free-text field on tickets. In Halo PSA, add it to the ticket type the template uses, or Halo drops the value.
+- Create the UDF in your PSA first, as a free-text field on tickets, or as a dropdown for a choice question (see [Take a question's choices from a PSA dropdown](#take-a-questions-choices-from-a-psa-dropdown)). In Halo PSA, add it to the ticket type the template uses, or Halo drops the value.
 - MSPortal reads the list of UDFs from your PSA once a night. A UDF you just created appears after the next sync.
 
 ## Map a field to a UDF
@@ -43,7 +43,25 @@ A ticket template's answers always go into the PSA ticket description. With a fi
   <img src="/images/product/ticket-template-psa-field.png" alt="Earlier template editor with Autotask PSA field set to SurveyEmail and the submitter fallback checked." width="2560" height="966" />
 </Frame>
 
-Not every field type can be mapped. **Label (display text)**, **Embedded Template**, **PSA Classification**, **File Upload**, **File Attachment** and **Screenshot** fields have no PSA field. The PSA field also stays hidden while your PSA has no free-text ticket UDFs.
+Not every field type can be mapped. **Label (display text)**, **Embedded Template**, **PSA Classification**, **File Upload**, **File Attachment** and **Screenshot** fields have no PSA field. The PSA field also stays hidden while your PSA has no ticket UDF the field can fill.
+
+## Take a question's choices from a PSA dropdown
+
+A **Dropdown**, **Radio Buttons**, **Impact** or **Urgency** question can use a dropdown UDF from your PSA, such as Autotask's Impact and Urgency fields. The requester then picks from the PSA's own wording ("1 - Low: One user or a small group of users is affected"), and the answer is recorded in that UDF, so your triage team sees it in the PSA.
+
+<Steps>
+  <Step title="Pick the dropdown">
+    In the question's PSA field, choose the UDF marked **(dropdown)**. Its values become the question's choices, and the help under it reads "Offers this Autotask PSA dropdown's choices and records the answer in it."
+  </Step>
+  <Step title="Optional: remove a choice">
+    Click **Edit Options** and delete a line you do not want requesters to pick, such as a **Change Me** placeholder.
+  </Step>
+  <Step title="Save the template">
+    Click **Save Template**.
+  </Step>
+</Steps>
+
+When the dropdown changes in your PSA, pick it again in the PSA field to reload its choices after the nightly sync. A choice you reworded with **Edit Options**, or one the PSA no longer offers, still goes into the ticket description, but nothing is written to the UDF, so the PSA keeps its own default.
 
 ## What gets sent
 
@@ -52,6 +70,7 @@ Not every field type can be mapped. **Label (display text)**, **Embedded Templat
 | **Text**, **Long Text**, **Email**, **Phone**, **URL** | The answer as typed, on one line. Formatted text is sent as plain text. |
 | **User** picker | The selected person's name |
 | **Dropdown**, **Radio Buttons**, **Multi-Select**, **Impact**, **Urgency** | The option label, not its stored value |
+| A question whose choices come from a PSA dropdown | The dropdown value the PSA stores for the chosen option |
 | Other fields, such as dates, checkboxes and device or location pickers | The answer as text |
 | A field with a **Default Value** the requester left alone | The saved default |
 | A field hidden by its condition | Nothing. Hidden fields are skipped. |
