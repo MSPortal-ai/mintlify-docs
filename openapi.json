@@ -4366,6 +4366,38 @@
           "pendingChecks": {
             "type": "integer",
             "description": "Number of pending checks"
+          },
+          "checkSetup": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "adding",
+                  "retrying",
+                  "failed"
+                ],
+                "description": "queued or adding: the checks are being added. retrying: the first tries failed and an automatic retry runs at nextRetryAt. failed: the checks couldn't be added; retry with POST /compliance/runs/{id}/retry"
+              },
+              "nextRetryAt": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time",
+                "description": "When the automatic retry runs (status retrying)"
+              },
+              "jobRunCount": {
+                "type": "integer",
+                "description": "Runs created together with this one; a retry adds checks to all of them"
+              }
+            },
+            "required": [
+              "status",
+              "nextRetryAt",
+              "jobRunCount"
+            ],
+            "description": "While the run's checks are on their way or couldn't be added; null otherwise, and always for company users"
           }
         },
         "required": [
@@ -4381,7 +4413,8 @@
           "totalChecks",
           "passedChecks",
           "failedChecks",
-          "pendingChecks"
+          "pendingChecks",
+          "checkSetup"
         ]
       },
       "ComplianceRunListResponse": {
@@ -41681,6 +41714,30 @@
           "complianceLinksCreated",
           "itemsWithUnlinkedCompliance"
         ]
+      },
+      "RetryComplianceRunChecksResult": {
+        "type": "object",
+        "properties": {
+          "jobIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "runIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Every run whose checks are being added again"
+          }
+        },
+        "required": [
+          "jobIds",
+          "runIds"
+        ]
       }
     },
     "parameters": {}
@@ -47224,6 +47281,101 @@
           },
           "404": {
             "description": "Compliance run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/compliance/runs/{id}/retry": {
+      "post": {
+        "summary": "Retry adding a compliance run's checks",
+        "description": "Add a run's checks again after they couldn't be added (checkSetup.status failed), or now instead of at a waiting automatic retry (retrying), with the run's original selection. Runs created together share one job and are all retried. Answers 409 when the run is not waiting for a retry, so a repeated call starts nothing. MSP staff only. Scope compliance.write; permission write_compliance.",
+        "tags": [
+          "Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Retry started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RetryComplianceRunChecksResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing scope or permission, or outside the caller's companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compliance run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The run is not waiting for a retry",
             "content": {
               "application/json": {
                 "schema": {
