@@ -34541,55 +34541,6 @@
               "enabled"
             ]
           },
-          "rules": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
-                },
-                "event": {
-                  "type": "string",
-                  "enum": [
-                    "on_submit",
-                    "on_change",
-                    "on_create"
-                  ]
-                },
-                "condition": {
-                  "nullable": true
-                },
-                "action": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "enum": [
-                        "set",
-                        "add_watcher",
-                        "webhook",
-                        "sla"
-                      ]
-                    },
-                    "payload": {
-                      "nullable": true
-                    }
-                  },
-                  "required": [
-                    "type"
-                  ]
-                }
-              },
-              "required": [
-                "name",
-                "event",
-                "action"
-              ]
-            }
-          },
           "name": {
             "type": "string",
             "minLength": 3,
@@ -34816,6 +34767,7 @@
           "name",
           "sections"
         ],
+        "additionalProperties": false,
         "description": "A missing key is generated from name; missing field keys are generated from their labels and deduplicated. categoryId is a ticket category id."
       },
       "BulkReadinessResult": {
@@ -35562,30 +35514,6 @@
               ]
             }
           },
-          "rules": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "event": {
-                  "type": "string"
-                },
-                "condition": {
-                  "nullable": true
-                },
-                "action": {
-                  "nullable": true
-                }
-              },
-              "required": [
-                "name",
-                "event"
-              ]
-            }
-          },
           "branches": {
             "type": "array",
             "items": {
@@ -35671,7 +35599,6 @@
           "lockSubject",
           "flowWebhookStatus",
           "sections",
-          "rules",
           "branches",
           "allowedRoles",
           "createdAt",
@@ -35945,54 +35872,6 @@
               "enabled"
             ]
           },
-          "rules": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "event": {
-                  "type": "string",
-                  "enum": [
-                    "on_submit",
-                    "on_change",
-                    "on_create"
-                  ]
-                },
-                "condition": {
-                  "nullable": true
-                },
-                "action": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "enum": [
-                        "set",
-                        "add_watcher",
-                        "webhook",
-                        "sla"
-                      ]
-                    },
-                    "payload": {
-                      "nullable": true
-                    }
-                  },
-                  "required": [
-                    "type"
-                  ]
-                }
-              },
-              "required": [
-                "name",
-                "event",
-                "action"
-              ]
-            }
-          },
           "name": {
             "type": "string",
             "minLength": 3,
@@ -36202,7 +36081,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Omitted fields keep their stored values; the key cannot change. sections and rules replace the whole list when given: send each existing field's key to keep the answers and settings tied to it, and expectedUpdatedAt (the updatedAt from GET), which is required with them. The Flow webhook stays as stored unless flowWebhook is given."
+        "description": "Omitted fields keep their stored values; the key cannot change. sections replaces the whole list when given: send each existing field's key to keep the answers and settings tied to it, and expectedUpdatedAt (the updatedAt from GET), which is required with it. The Flow webhook stays as stored unless flowWebhook is given."
       },
       "DnsimpleDomain": {
         "type": "object",
@@ -91695,7 +91574,7 @@
           }
         ],
         "summary": "Create ticket template",
-        "description": "Create a reusable parent ticket template with metadata, sections, fields and optional rules. This does not submit a ticket and does not create template branches. Requires `templates.write`. MSP staff only. Settings > Tickets gates every endpoint: Read lists and reads, Write creates and changes, Manage deletes.",
+        "description": "Create a reusable parent ticket template with metadata, sections and fields. This does not submit a ticket and does not create template branches. Requires `templates.write`. MSP staff only. Settings > Tickets gates every endpoint: Read lists and reads, Write creates and changes, Manage deletes.",
         "requestBody": {
           "required": true,
           "content": {
@@ -91789,7 +91668,7 @@
           }
         ],
         "summary": "Get ticket template",
-        "description": "A template with its sections, fields, rules, branches and client role access. Requires `templates.read`. MSP staff only. Settings > Tickets gates every endpoint: Read lists and reads, Write creates and changes, Manage deletes.",
+        "description": "A template with its sections, fields, branches and client role access. Requires `templates.read`. MSP staff only. Settings > Tickets gates every endpoint: Read lists and reads, Write creates and changes, Manage deletes.",
         "parameters": [
           {
             "schema": {
@@ -91872,7 +91751,7 @@
           }
         ],
         "summary": "Update ticket template",
-        "description": "Change a template's settings, sections or rules. Requires `templates.write`. MSP staff only. Settings > Tickets gates every endpoint: Read lists and reads, Write creates and changes, Manage deletes.",
+        "description": "Change a template's settings or sections. Requires `templates.write`. MSP staff only. Settings > Tickets gates every endpoint: Read lists and reads, Write creates and changes, Manage deletes.",
         "parameters": [
           {
             "schema": {
@@ -92370,7 +92249,7 @@
           }
         ],
         "summary": "Set ticket template companies",
-        "description": "Turn a main form on or off for companies. enabled moves them onto the form, or onto branchId when given; disabled leaves them with no variant of it. keepBranchCompanies leaves companies already on a branch where they are. Requires `templates.write`. MSP staff only. Settings > Tickets gates every endpoint: Read lists and reads, Write creates and changes, Manage deletes.",
+        "description": "Set which variant of a main form companies get. enabled moves them onto the form, or onto branchId (a branch id from GET /api/public/v1/ticket-templates/{id}) when given; disabled leaves them with no variant of it. keepBranchCompanies leaves companies already on a branch where they are. Requires `templates.write`. MSP staff only. Settings > Tickets gates every endpoint: Read lists and reads, Write creates and changes, Manage deletes.",
         "parameters": [
           {
             "schema": {
