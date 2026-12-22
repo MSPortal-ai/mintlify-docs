@@ -35,12 +35,11 @@ Before connecting to MSPortal.ai, you need to create an API member and security 
       <Accordion title="Companies">
         | Permission | Add | Edit | Delete | Inquire | Used for |
         |------------|-----|------|--------|---------|----------|
-        | **Company Maintenance** | None | All | None | All | Sync companies and their sites. Edit is needed *only when* [Traffic Light Review](/user-guides/msp-tools/traffic-light-review), a pilot feature in the US only, writes company custom fields. |
+        | **Company Maintenance** | None | None | None | All | Sync companies and their sites |
         | **Contacts** | All | All | None | All | Sync contacts for user import. Add creates a contact, or adds a phone number, when a company user without a ConnectWise contact submits a ticket; Edit updates the phone number from the ticket form. |
         | **Configurations** | None | All | None | All | Sync configurations as devices. Edit is needed *only when* warranty writeback is on. |
         | **Team Members** | None | None | None | All | Read each company's account team |
         | **Manage Attachments** | All | None | None | All | Upload ticket attachments and read quote documents |
-        | **Notes** | All | All | All | All | *Only when* the Traffic Light Review pilot (US only) writes a banner note to the company: add, update and remove it |
         | **CRM/Sales Activities** | All | None | None | All | *Only when* a CSAT **PSA follow-up activity** is created for a low score |
       </Accordion>
 
@@ -166,6 +165,8 @@ The settings go on the role of the **API member that owns the keys saved in MSPo
     | **Project Teams** | Inquire: All; Add: All; Edit: All; Delete: All | Read project team members and fill assignment choices; add, change and remove people in a project role |
     | **Project Ticket Tasks** | Inquire: All; Add: All; Edit: All | Read and add checklist items, change completion and update checklist progress notes. This is separate from Project Tickets. |
     | **Project Templates** | Inquire: All | Import project templates into **Settings** > **Projects** > **Templates** |
+
+    Deleting project tasks from MSPortal is optional. To allow it, set **Project Tickets** > **Delete Level: All**. Leave it at **None** to keep deleting in ConnectWise.
 
     Project ticket status changes need **Project Tickets** > **Edit Level: All**. **Project Ticket Tasks** Edit only covers checklist changes.
   </Step>
@@ -323,7 +324,7 @@ MSPortal checks which parts of ConnectWise your API member is allowed to read, a
   </Step>
 
   <Step title="Reduce excess access">
-    The check also reads the API member's own security role and compares it with the MSPortal role in [Create Security Role](#create-security-role). If the role grants more, **Permissions** shows **The ConnectWise Manage API user has more access than MSPortal needs** and lists each permission set above that role, with the levels it grants and what MSPortal needs. For example, **Companies -> Company Maintenance: Delete All. MSPortal needs Edit All, Inquire All.** Any level on a permission the table does not list counts, including Inquire.
+    The check also reads the API member's own security role and compares it with the MSPortal role in [Create Security Role](#create-security-role). If the role grants more, **Permissions** shows **The ConnectWise Manage API user has more access than MSPortal needs** and lists each permission set above that role, with the levels it grants and what MSPortal needs. For example, **Companies -> Contacts: Delete All. MSPortal needs Add All, Edit All, Inquire All.** Any level on a permission the table does not list counts, including Inquire.
 
     MSPortal keeps working, but anyone who obtains the API keys gets the extra access. Go to **System > Members > API Members**, open the member that owns MSPortal's API keys and note its security role. Lower each listed permission to what MSPortal needs under **System > Security Roles**. If the role is shared with people or other integrations, give the API member its own MSPortal role instead. Then click **Re-check**.
 

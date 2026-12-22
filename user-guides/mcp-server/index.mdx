@@ -193,22 +193,58 @@ If a change times out or the result is unclear, check the target record before y
 
 ## Install the Ron skill (optional)
 
-The Ron skill is a set of instructions that guides an assistant through client briefings, risk reviews, QBR preparation and planning. It does not connect to MSPortal or grant permissions. You still connect the MCP server first.
+The Ron skill is a set of instructions that guides an assistant through client briefings, risk reviews, QBR preparation and planning. It does not connect to MSPortal or grant permissions. You still connect the MCP server first. To see what it does, with example answers, read [Ron: a virtual CIO for your AI client](/user-guides/mcp-server/ron).
 
-<Steps>
-  <Step title="Download the three files">
-    Get the [Ron skill](https://app.msportal.ai/skills/ron-vcio/SKILL.md), the [playbooks](https://app.msportal.ai/skills/ron-vcio/references/playbooks.md) and the [tool map](https://app.msportal.ai/skills/ron-vcio/references/tool-map.md). On an EU portal, use the same paths on your regional portal address.
-  </Step>
-  <Step title="Keep the folder layout">
-    Put `SKILL.md` in a folder named `ron-vcio`, and the other two files in a `references` folder inside it.
-  </Step>
-  <Step title="Add it to your client">
-    Install the folder with your client's skill or custom instruction feature. Do not paste the files at the end of an existing instruction file.
-  </Step>
-  <Step title="Test it">
-    Ask the assistant for a client briefing and check that it calls MSPortal tools. If it answers without any tool calls, check the server connection and the enabled tools first.
-  </Step>
-</Steps>
+**[Download ron-vcio.zip](https://app.msportal.ai/skills/ron-vcio.zip)**, then add it to your client. The same file works for US and EU accounts.
+
+<Tabs>
+  <Tab title="Claude Desktop & Web">
+    Upload the zip as it is. There is nothing to extract.
+
+    1. In Claude, open **Customize**, then **Skills**. If your sidebar shows **Plugins** instead, open that.
+    2. Click **Add**, then **Upload skill**.
+    3. Choose `ron-vcio.zip`, finish the upload and turn the skill on.
+
+    On a Team or Enterprise plan, an owner may need to allow members to add their own skills.
+  </Tab>
+  <Tab title="Claude Code">
+    Run one command. It downloads the zip and extracts it into your skills folder.
+
+    <CodeGroup>
+    ```powershell Windows (PowerShell)
+    Invoke-WebRequest -UseBasicParsing https://app.msportal.ai/skills/ron-vcio.zip -OutFile "$env:TEMP\ron-vcio.zip"; Expand-Archive "$env:TEMP\ron-vcio.zip" "$HOME\.claude\skills" -Force
+    ```
+
+    ```bash macOS and Linux
+    curl -fsSL https://app.msportal.ai/skills/ron-vcio.zip -o /tmp/ron-vcio.zip && mkdir -p ~/.claude/skills && unzip -o /tmp/ron-vcio.zip -d ~/.claude/skills
+    ```
+    </CodeGroup>
+  </Tab>
+  <Tab title="Codex, Cursor and Gemini CLI">
+    These clients share one skills folder. Run one command to download the zip and extract it there.
+
+    <CodeGroup>
+    ```powershell Windows (PowerShell)
+    Invoke-WebRequest -UseBasicParsing https://app.msportal.ai/skills/ron-vcio.zip -OutFile "$env:TEMP\ron-vcio.zip"; Expand-Archive "$env:TEMP\ron-vcio.zip" "$HOME\.agents\skills" -Force
+    ```
+
+    ```bash macOS and Linux
+    curl -fsSL https://app.msportal.ai/skills/ron-vcio.zip -o /tmp/ron-vcio.zip && mkdir -p ~/.agents/skills && unzip -o /tmp/ron-vcio.zip -d ~/.agents/skills
+    ```
+    </CodeGroup>
+
+    Restart the client if the skill does not appear.
+  </Tab>
+  <Tab title="Other clients">
+    Extract the zip into your client's skills folder. For GitHub Copilot that is `.copilot/skills` in your home folder. You should end up with `skills/ron-vcio/SKILL.md`. If your extractor made a second `ron-vcio` folder around the first, move the inner one up.
+  </Tab>
+</Tabs>
+
+To test it, ask: "Use Ron to brief me on [client name]." Check that the assistant calls MSPortal's **execute** tool. If it answers without any tool calls, check the server connection first.
+
+<Note>
+If you installed Ron before December 22, 2026, replace it with this version. Older copies were written for a tool list that MSPortal has since replaced. In Claude, delete the old skill before you upload the new one. The commands above replace the old files for you.
+</Note>
 
 ## Manage connected clients
 

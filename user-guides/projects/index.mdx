@@ -139,10 +139,17 @@ MSPortal sends the change to your PSA first. It updates its own copy only after 
 | Task owner (**Resources** board, project **Board**) | Writes back | Writes back | Not available |
 | Project, phase and task dates (**Reschedule**, **Edit dates**, **Projects > Dispatch**, ticket and phase details) | Writes back | Writes back | Writes back. Task start dates cannot be changed from ticket details. |
 | Technician bookings on **Projects > Dispatch** | Writes back | Writes back | Writes back |
+| Delete a task (task details) | Writes back when the API member may delete **Project Tickets** | Opens the task in Autotask | Writes back when the API agent may delete tickets |
 
 A few limits apply:
 
 - **Autotask phases.** Rename a phase in Autotask; MSPortal does not send phase renames. To change an Autotask phase's dates, set both a start date and an end date.
+- **Priorities removed in Autotask.** When you take a priority off Autotask's task priority list, Autotask keeps it on existing tasks but refuses changes to them. When you change such a task in MSPortal, MSPortal clears the old priority so the change can be saved, and tells you it did. Tasks nobody changes keep the old priority.
+- **Deleting tasks.** You need permission to manage projects.
+  - **Autotask** does not let any integration delete a task. Click **Delete in Autotask** in the task's details, delete it there, then come back: MSPortal checks the task and removes it.
+  - **ConnectWise and Halo** tasks show **Delete** only when the PSA already allows your integration to delete them. MSPortal does not ask for that access during setup.
+  - A task with logged time or subtasks can only be deleted in your PSA.
+  - If the task is linked to a client portal task, the portal task stays and the project shows a warning so you can remove the link.
 - **Phase descriptions and notes** stay in MSPortal for every PSA.
 - **Templates.** Project and onboarding templates live in MSPortal. Editing a template never changes an existing PSA project. Creating a project from a template with a PSA destination, or choosing **Apply template** on a PSA project, creates the phases and tasks in your PSA. See [Project templates](/user-guides/projects/templates).
 - **MSPortal-only records.** Milestones, deliverables, updates, decisions, action items and the details on **Edit project details** live in MSPortal and are not written to your PSA. Native MSPortal projects have no PSA.
