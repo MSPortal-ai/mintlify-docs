@@ -1,184 +1,384 @@
 ---
 title: "Run a quarterly business review"
-description: "Build a catalog of MSP offerings, match Planner proposals to client goals and present a decision backed by a Full Report."
+description: "Set up Standards, prove them with integrations and billing, sync them to every Planner, turn survey answers into goals, then generate, present and wrap up a QBR."
 icon: "presentation-screen"
 ---
 
-**What do we offer our clients?** Start your quarterly business review (QBR) by listing what your MSP has promised to deliver and the projects you want to offer across your client base.
+This guide walks through a full quarterly business review (QBR) in MSPortal, from setup to the follow-up email. It follows the seven lessons of the **Run a Quarterly Business Review** course in the same order, so you can follow along in your own portal with or without the video.
 
-You'll build a shared Standards catalog, use it to draft a plan for one company, and check the proposed work against the client's survey answers and integration data. Then you'll edit a Full Report, create a presentation and record the decision for the next review.
+You'll set up Standards and let your integrations and billing prove them. You'll sync them to every company's Planner, ask a client about their business goals and fit the plan to those goals. Then you'll check a Full Report, present it and wrap up the meeting.
+
+The example client is Harborview Logistics. Cedar Ridge Consulting appears once in lesson 3. Both are fictional.
 
 ## Before you start
 
-Gather your service agreements, service plans and recent project proposals. For each offering, write down who it applies to, what counts as completion and where your team records that evidence. The companies, people and dates in this walkthrough are fictional.
-
-| Task | Access and setup for MSP staff |
+| Task | Access you need |
 | --- | --- |
-| Define or sync Standards | **Manage** on Standards settings and an active subscription. To see the matrix, you need Standards read access and Client Health enabled. |
-| Plan the work | **Write** or **Manage** on Planner and access to any records you link. |
-| Gather goals | Surveys write access, permission to view the responses, and permission to create and edit Goals. |
-| Verify the evidence | Read access to the relevant module. The example uses a connected [Datto Backup integration](/user-guides/integrations/enable-datto-backup-integration) mapped to Alder. |
-| Build the report and slides | **Write** or **Manage** on Reporting, access to the chosen sources and AI available for the client. |
+| Set up, prove and sync Standards | **Manage** on Standards settings and an active subscription. **Read** lets you view the catalog. |
+| Read the Standards matrix | Standards read access, with Client Health turned on for your portal. Marking a cell **Deployed** also needs Planner **Write** and an active subscription. |
+| Work in Planner | **Write** or **Manage** on Planner, plus access to any records you link. |
+| Build and send a survey | **Write** on Surveys to create and send. **Read** to view results. |
+| Create goals, add them to Planner or a meeting | **Write** on Goals to create and edit. **Add to Planner** and **Add to Meeting** need **Manage** on Goals, and **Add to Planner** also needs **Write** on Planner. |
+| Generate, edit and present a report | **Write** or **Manage** on Reporting, and AI available for the client. |
+| Wrap up the meeting | **Write** on Calendar or Meetings, and an active subscription. |
 
-## 1. Build a catalog of standards and one-time projects
+## 1. Set up your Standards
 
-Use **Standards** for both service commitments and projects you want to offer across your client base. A Zero Trust rollout is a project you can deliver once per company. A firewall replacement can recur for the same company each time its hardware reaches the end of its useful life.
+Standards hold the products and services you deliver and the projects you offer. Set them up once, and every client's plan builds from them instead of being typed out client by client.
 
-### Define a service commitment
+### Standards or Compliance?
 
-1. Open **Settings > MSP Tools > Standards** and select **Standards**. Look for an existing recovery standard before adding one.
-2. To create a category, click **Add Category**. This saves **New Category** immediately. Click its name, type **Continuity** and press Enter.
-3. Click **Add item** (+) on the category. This creates **New Item**. Change **Name** to **Timed recovery drill**. In **Description**, specify that the engineer records the recovered task, elapsed time and who verified it.
-4. Leave **Required** on for this example because the service agreement includes the drill. Review **Service plans** when shown and **Standards applicability** against the actual agreement. Leave **Answered by detection** and **Answered by billing** empty for this manual check. Software inventory and invoices can't prove the team tested a recovery.
-5. Wait for the fields to save automatically. Reopen the item to verify it.
+Each standard answers a simple question: **does this client have it?** A recovery test or a firewall configuration review asks something different: **is it set up right?** That's a job for Compliance, not Standards. Keep Standards to what a client has. See [Standards vs. Compliance](/user-guides/msp-tools/standards-vs-compliance).
 
-### Add a one-time project
+### Let Setup suggest standards
 
-1. In the same catalog, look for an existing entry first. For this example, click **Add Category** and rename it **One-time projects**. Leave **Track by site** off so the rollout has one status per company.
-2. Click **Add item** and set **Name** to **Zero Trust rollout**. In **Description**, define the scope. For example, “Verify each person’s identity and device health before granting access to the agreed apps.”
-3. Turn **Required** off for this optional project. Check **Standards applicability** and any **Service plans**. An optional item can still create work in Planner when you sync.
-4. If you have a [Planner template](/user-guides/planner/manage-templates) for this work, choose it under **Planner template** to reuse your estimates and notes. Wait for the changes to save, then reopen the item to verify them.
+1. Open **Settings > MSP Tools > Standards** and select the **Setup** tab.
+2. Click **Yes, look**. MSPortal reads your agreement billing, the software your RMM reports and your PSA products, then suggests standards. Nothing is created until you choose.
+3. Tick the suggestions you deliver, such as **Huntress** for Security or **Cove Data Protection** for Backup & Recovery. Suggestions vary with what MSPortal finds.
+4. Click **Apply selected**. The button counts what you ticked.
 
-### Check the client’s record
+Rather start from a blank page? Click **I'll add them myself** and type your standards in by hand.
 
-Now choose one client. For this example, select **Alder Parcel** in the company selector. Mira leads the dispatch team. Confirm the review period, who can approve the proposal and when you need an answer. Gather last quarter’s commitments and service records.
+You should see the standards you chose on the **Standards** tab, each in its category.
 
-Go to **MSP Tools > Standards** outside Settings. Find Alder and read the drill's status. **Not Started** can mean there's no tracking record yet. Ask the engineer for the most recent drill record before calling it a gap.
+### Read the Standards tab
 
-See [Manage the Standards catalog](/user-guides/settings/standards), [Choose which Standards apply](/user-guides/settings/standards-applicability) and [Read the matrix](/user-guides/msp-tools/read-standards-matrix).
+Standards live in categories. A typical catalog looks like this:
 
-## 2. Put the proposal in Planner
+- **Policies** holds documents every client should have, like **Acceptable Use**, marked **Required**.
+- **Security** holds tools such as **Crowdstrike EDR**, with its vendor shown beside it, and **Acronis Backups**. When a category asks for at least one of its items, those items read **Group** instead of **Required**.
+- A **Projects** category holds the projects you offer, such as **Zero Trust rollout**, **Incident Response Plan** and **AI Acceptable Use Policy**, each one **Optional**.
 
-Open **Planner Menu > List View** for Alder. Filter **Source** to **Standards** and clear filters that could hide undated work. If **Timed recovery drill** already exists, open its title and skip the sync.
+### Add a category and an item
+
+1. Click **Add Category**. It saves straight away as **New Category**. Click its name to rename it.
+2. Inside the category, click **Add item**, then open the new item.
+3. Set **Name**. It becomes the title of every Planner item this standard creates, so use words your client will recognize.
+4. Set **Vendor** if you like. It's only a label shown beside the item.
+5. Write the **Description** for the client. It's copied to each Planner item too.
+6. Leave **Required** on for anything every client should have. Turn it off for anything you recommend but don't expect every client to have.
+
+There's no Save button. Each change saves on its own a moment after you stop typing.
+
+<Note>
+  **Required** changes scoring only. An optional standard still gets Planner items, so a project you offer every client still shows up on each client's plan.
+</Note>
+
+### Give a standard a planner template
+
+The Description gives every client the same short summary. For the notes your team works from, use a planner template instead of typing them out on every Planner item.
+
+1. Open **Planner > Templates** and click **New Template**. Name it after the standard, for example **Zero Trust rollout**.
+2. Set **Business Value** and **Est. Hours**.
+3. Write **Notes** for the client: what you'll do, and what they'll notice.
+4. Put your team's steps in **Private Notes (Internal Only)**.
+5. Leave **Description** empty, so each Planner item keeps the standard's own description. Click **Save**.
+6. Back on the **Standards** tab, open the standard and pick the template under **Planner template**.
+
+Each sync applies the template to the standard's open Planner items. See [Apply a Planner template](/user-guides/settings/standards#apply-a-planner-template).
 
 <Warning>
-  **Sync All Companies** reaches eligible active companies across your portal, even with one company selected. It can refresh existing Planner fields and apply templates that replace notes. Use it only for an agreed catalog rollout.
+  Pick the template before your first sync. When a template is applied, its notes replace any notes already on those Planner items.
 </Warning>
 
-For a rollout, open **Settings > MSP Tools > Standards > Standards** and click **Sync All Companies**. Read the catalog item and category counts. Stop and confirm the scope with the catalog owner if the counts differ from the agreed rollout. Choose **Send to Unscheduled** and check **Hide from company users** to keep new work internal and undated. If a category tracks sites, review **Standards tracked by site** and the preview of new Planner items for the selected option. Confirm **Sync All Companies** once you have verified the full scope. Wait for the background work to finish, then return to the filtered Planner list. See [Sync Standards to companies](/user-guides/settings/sync-standards) for the effects on existing records.
+### Track a category by site
 
-Open Alder’s linked **Timed recovery drill** item and prepare a proposal. Leave the **Zero Trust rollout** hidden and unscheduled while you check whether it fits the client’s goals.
+Some standards belong to each office rather than the whole company, like a phone system.
 
-| Field | Alder's example |
-| --- | --- |
-| **Due Date** and **Status** | October 20, **Pending Approval** |
-| **Assignee** | Jo, the engineer who will run the exercise |
-| **Est. Hours** and **Costs** | Three engineering hours for preparation, the exercise and documentation. Check existing cost rows and confirm what's covered. |
-| **Notes** | Propose a drill with dispatch before peak season. |
-| **Hide from company users** | Keep checked during preparation. Review public wording before making the item visible. |
+1. On the **Standards** tab, click the pencil on the category.
+2. Turn on **Track by site**.
 
-Complete required custom fields, click **Save** and reopen the item. The linked title comes from Standards. If a template may change the notes on a future sync, keep the agreed business target in the goal as well. See [Create and edit Planner items](/user-guides/planner/create-and-edit-items).
+You should see the category marked **By site**. Clients with two or more sites now get a status for each site, and the client's status rolls up from them: it reads **Deployed** only when every site that needs it is. Lesson 3 covers how those sites become Planner items. See [Track a category by site](/user-guides/settings/standards#track-a-category-by-site).
 
-### Check for completed work before proposing a project
+### What a status means
 
-Suppose the engineer confirms that a second company, Birch Studio, already completed the Zero Trust rollout. Keep the shared catalog entry for other clients.
+Whether it's tracked for the whole company or site by site, a status says what's in place now. That suits a project you deliver once, like a Zero Trust rollout: when it's done, it stays **Deployed**. Work you repeat for one company, like replacing its firewall every five years, isn't a standard. Add it as a dated Planner item for that company instead (lesson 5).
 
-1. Select Birch Studio and open **MSP Tools > Standards**. Find the company’s row and the **Zero Trust rollout** column.
-2. Check the status against the completed work. If the record needs updating, right-click the cell, verify both names and choose **Mark Deployed**. This saves immediately. You need Planner write access and active billing.
-3. Click the cell to open the linked Planner item and check for **Completed**. Leave this project off Birch’s next proposal. Return to Alder before preparing the survey.
+See [Manage the Standards catalog](/user-guides/settings/standards).
 
-See [Update a company's Standards deployments](/user-guides/msp-tools/update-standard-deployments).
+## 2. Prove Standards with integrations and billing
 
-## 3. Ask the client and save one measurable goal
+Every standard needs an answer for every company. Instead of marking each one by hand, let your integrations and billing answer for you. Automatic answers refresh every night and never overwrite a status someone on your team set.
 
-Mira tells you the last truck leaves at six. If dispatch goes down, she worries that today's orders will miss it. Use a short survey to find out which job needs to work first and how soon. Her answers will tell you what the recovery drill needs to test.
+### Answered by detection
 
-<Steps>
-  <Step title="Ask about the job and the deadline">
-    In **Surveys > New Survey**, choose **General Survey**. Enter a **Survey Title** and explain who will use the answers in **Introduction Text**. Use **Add Question** twice. Set **Type** to **Long Text** for each question.
+1. On the **Standards** tab, open a standard, for example **Phin Anti-phishing**.
+2. Under **Answered by detection**, open **Integrations that prove it**, search for **Phin**, tick it and click **Apply**. A company counts once it's mapped to an active Phin connection.
+3. Use **Software that proves it** for standards your RMM can see on devices.
+4. Use **Domain checks that prove it** for email standards, such as DMARC enforced.
 
-    - Which job must dispatch be able to finish first?
-    - How soon after an outage must that job work? Please include the units.
-  </Step>
-  <Step title="Check the audience before sending">
-    Click **Next**. On **Share**, enable **Email invitations**, choose **Specific people**, select Alder under **Company** and Mira under **Client**. Leave **Share link** off. Check that there is one recipient. Choosing **Companies** would include every contact at the selected companies.
-  </Step>
-  <Step title="Send the invitation when ready">
-    Click **Next**, use **Preview** and check **Email Subject**. Choose **Save Draft** to wait. For immediate delivery, choose **Send Now**, click **Send Survey** and confirm **Send now**. In the survey row menu, open **Recipients** and look for **Completed**. **Sent** only confirms the invitation went out.
-  </Step>
-  <Step title="Turn two answers into one goal">
-    Choose **View Results** from the survey row. On **Questions**, expand each question and select Mira's two answers from Alder. The new goal will include response text and respondent details. Check that these are appropriate for the goal's audience before selecting **Create Goals > Create One Combined Goal**. This creates the goal immediately.
-  </Step>
-  <Step title="Refine the result">
-    In **Goals**, open the combined feedback and set **Title** to “Print a dispatch label within 30 minutes”. Confirm **Owner** with Mira, set **Due Date** to October 29 and check **Quarter**, **Year**, required fields and visibility. Click **Update Goal**.
-  </Step>
-</Steps>
+### Answered by billing
 
-See [Create and send a survey](/user-guides/surveys/index), [Read questionnaire results](/msp-guides/surveys/view-survey-results) and [Update a goal](/msp-guides/goals/create-and-update-goals).
+1. Open a standard you bill for, for example **Acronis Backups**.
+2. Under **Answered by billing**, click **Link a product**.
+3. Choose the agreement product you bill it under.
 
-## 4. Check whether the proposal answers the goal
+When a client is billed for that product, billing gives the answer, even ahead of detection. See [Use PSA billing to answer Standards](/user-guides/settings/standards-sku-automation).
 
-For Alder, open **Backup > Devices** and select the Datto Backup row for the dispatch server. Confirm with Jo that it's the server in use. Check the latest import with your integration administrator and read the backup evidence separately.
+### Projects stay manual
 
-| Evidence on September 28 | What it tells you |
-| --- | --- |
-| **Screenshot verification** shows **Passed** | The automatic check passed. Dispatch still needs to test the label. |
-| **Last snapshot** at 8 am | A backup copy was captured then. |
-| **Latest offsite copy** at 7 am | The most recent offsite copy shown is earlier. |
+Nothing installed or billed proves a Zero Trust rollout, so leave detection and billing empty for projects.
 
-The backup evidence leaves one question open. Can a dispatcher actually print within 30 minutes? Keep the drill on the plan. For other clients, choose integrations that help answer their question, such as service tickets for a recurring interruption. Check company mapping, dates and coverage before drawing conclusions.
+1. On the **Setup** tab, open the **Detection** step. It lists every standard with the kinds of evidence you can pick: **Billed product**, **Software deployed**, **Integration mapped**, **Domain check** or **Manual only**.
+2. For **Zero Trust rollout**, choose **Manual only**.
+3. When the work is done for a company, right-click that company's cell in the matrix and choose **Mark Deployed**.
 
-1. Open Alder's existing Planner item. Choose **Relationships > Add > Link to Goal**. Select the label goal, then click **Done** to return to the form.
-2. Rewrite **Notes** so another engineer could repeat the test. Start the timer at the simulated interruption. Stop when the dispatcher verifies a usable test label from the recovered system. Record elapsed minutes and the verifier. Ask Mira to reserve an operator for one hour.
-3. Recheck the estimate, owner and date. Click **Save** and reopen the item to confirm both the relationship and notes.
+After you change evidence for other standards, click **Re-check now** to update the matrix straight away instead of overnight. See [Update a company's Standards deployments](/user-guides/msp-tools/update-standard-deployments).
 
-<Tip>
-  **Done** closes the picker. **Save** on the Planner item keeps the link. Starting from **Add to Planner** in Goals prepares a new item, which could duplicate the one from Standards.
-</Tip>
+### A few more settings
 
-See [Find device backups](/msp-guides/backup/find-device-backups) and [Link supporting records](/user-guides/planner/link-supporting-records).
+- **Service plans** says which of your plans expect the standard.
+- **Standards applicability** limits a standard to the companies it fits, by device platform or a company field. See [Choose which Standards apply](/user-guides/settings/standards-applicability).
+- On each category, the **Planner type** sets the type of its Planner items.
+- **Deployment options** list the supported choices for a standard, each tied to one of your plans.
 
-### Decide which project fits the answer
+### Read the matrix
 
-Alder’s 30-minute target calls for a timed drill. Leave the Zero Trust rollout out of this proposal.
+1. Open **MSP Tools > Standards**. It opens on the **Matrix**.
+2. Select **Harborview Logistics**. Its row shows one status for each standard.
 
-A different client might write, “Contractors should only open our ordering app from approved devices.” Check that company’s rollout status and current access controls. If the project is still needed, link its existing Planner item to the access goal. Agree on the apps, owner, estimate and acceptance test before asking for approval. For the ordering app, the same authorized contractor should get in from an approved device and be blocked on an unapproved one.
+You should see the legend explain each mark: **Deployed**, **In Progress**, **Not Started**, **Declined** and **N/A**. Cards above the table add it up, such as **Required deployed**, the share of required standards this company has. See [Read the Standards matrix](/user-guides/msp-tools/read-standards-matrix).
 
-## 5. Generate a Full Report
+## 3. Sync Standards to every company's Planner
 
-1. In **Reporting > Reports**, select Alder and choose **New Report > Full Report**. Set **Report Type** to **Quarterly Business Review**.
-2. Set **Time Period** to **Custom**. Enter July 1 under **Start** and September 30 under **End**. Check the year, title and **Prepared for** and **Prepared by** fields.
-3. Under **Content Sources**, enable **Goals**, **Planner Items** and **Backup**. Leave unrelated sources out. Check each source for information the client should not receive.
-4. Expand **Planner Items**. In this early October review, choose **Next quarter** under **Include items due** and check the **Status** filter includes **Pending Approval**. This forward window runs from today through the end of the next calendar quarter. **Report period only** would miss the proposed October 20 drill. Check overdue commitments separately.
+One sync puts every standard on every company's Planner, instead of adding the same items client by client.
 
-   The drill is still hidden from company users. As staff, check **Include hidden planner items** to bring it into the report. This can also include other hidden items that match your filters. Find the drill in **Technology Roadmap** and check every included item for internal information before sharing the report.
-5. In **Report sections**, keep **Executive Summary** first. Use **Add section** and the ordering arrows to arrange **Goals and Business Outcomes**, **Backup and Recovery**, **Technology Roadmap** and **Recommendations**. Adding a section can enable its source, so check the selection again.
-6. Under **Content & instructions**, enter “What remains untested against the dispatch goal?” in **Questions to Answer**. Use **Custom instructions for the AI** to ask for observations and proposals to be clearly distinguished.
-7. Choose **Generate Report**. Wait for the background run to finish in **Reporting**, then open the result.
+### Run the sync
 
-## 6. Edit the report around the decision
-
-Open the finished, unlocked report and click **Edit Report**.
-
-- **Correct the summary.** Click into the paragraph and replace “Dispatch recovers in 30 minutes” with “Alder wants dispatch printing labels within 30 minutes. A timed drill is pending approval.” Click outside the paragraph to finish the edit.
-- **Add missing evidence.** In **Backup and Recovery**, choose **Insert block > Paragraph** between blocks. Replace the placeholder with the dated snapshot observation. Explain that the time to print a label remains unmeasured.
-- **Give the client a choice.** Under **Decisions Needed**, edit the request or click **Add decision**. Ask Mira to reserve an operator on October 20 or choose another slot before October 29. Set Mira as owner and October 8 as the deadline for her answer.
-- **Check the whole report.** Use the arrows by a section heading to move it. Remove unrelated offers such as the Zero Trust rollout from Alder’s recommendations. Read the roadmap, action plan, charts and appendix for conflicting dates, unsupported claims or private content.
-
-Click **Save Report** and wait for **Report saved successfully**. Verify the summary, options and dates in the saved report. Report edits leave Planner unchanged. See [Reporting](/user-guides/reporting/index).
-
-## 7. Present the decision and follow up
-
-1. Open the saved report and click **Create presentation**. Set **Length** to **Short**. In **Focus (optional)**, ask for the dispatch target first, backup evidence next and the operator request last. Click **Build presentation**.
-2. After the notification, choose **Present**. Compare every slide, including continued tables and flagged figures, with the report.
-3. Choose **Edit slides**, select the decision slide and click its title. Type “Can dispatch spare an hour on October 20?” and click away. Under **Topic label and speaker notes**, add a reminder to ask who will verify the label. Click **Save** and wait for **Presentation saved**.
-4. On desktop, close the **Speaker notes** panel in the slide window. Choose **Presenter view** for a separate window with your notes. Share only the slide window in the meeting app. Pause at the decision and read back the agreement.
-5. In Planner **Notes**, record that Mira agreed to October 20 and Lee will verify the label. Set **Status** to **In Progress** when Jo starts preparation and click **Save**. Confirm the slot with Lee separately.
+1. On the **Standards** tab, click **Sync All Companies**. The **Sync Standards to All Companies** dialog opens.
+2. Choose **Send to Unscheduled**, so new items land without dates.
+3. Turn on **Hide from company users**, so new items stay internal until you're ready to show them.
+4. If a category is tracked by site, choose how sites become Planner items under **Standards tracked by site**: **Bundle all sites into one Planner item**, **Split Planner items by site**, or **Bundle all site failures into one Planner item**. See [Choose how sites become Planner items](/user-guides/settings/sync-standards#choose-how-sites-become-planner-items).
+5. Check the count above the choices: how many items, across how many categories, will be synced.
+6. Click **Sync All Companies**. It runs in the background, so you can carry on working.
 
 <Warning>
-  Slide edits stay in the deck. Correct any source errors in the report first. Before choosing **Presentation options > Rebuild presentation**, preserve any slide wording you need. A successful rebuild replaces manual edits.
+  The sync covers every active company each standard applies to, not just the company you have selected. Existing statuses, dates and visibility aren't changed, and your choices only affect new items. Linked items do pick up catalog edits, such as a new title or description, and a standard's Planner template can replace the notes on open items. See [Sync Standards to companies](/user-guides/settings/sync-standards).
 </Warning>
 
-After the drill, Jo records that Lee verified a usable label after **38 minutes**. Save that result on the Planner item. In **Goals**, add the result to the description, leave the 30-minute goal open and click **Update Goal**. Agree on a retest and save the next date in Planner. Start the next QBR by comparing the two results.
+Companies you add later are synced automatically, so you only sync again when the catalog changes.
 
-See [Present reports as slides](/user-guides/reporting/present-reports) and [Edit a presentation](/user-guides/reporting/edit-presentation).
+Why start hidden? Company users can see their Planner in the portal. A long list of new items with no dates or context reads like a to-do list you've handed them. Hidden, it's your team's working draft.
 
-## Troubleshooting
+### Find the items in List View
 
-| Symptom | What to check |
-| --- | --- |
-| No drill appears in Planner | Check the company, date and status filters, applicability and whether the Standards sync finished. |
-| **Create Goals** is missing | Check response access and permission to create goals. One selected answer shows **Create Goal**. Select multiple related answers from one company to combine them. |
-| Backup data is missing or stale | Check the connected provider, company mapping and last import with the integration administrator. Record the gap until you can verify it. |
-| October's proposal is missing | Check the due date, **Include items due** and **Status**. For an internal proposal, check **Include hidden planner items** and review every matching item before sharing. |
-| **Create presentation** is missing | Check that the report has finished with written sections, staff reporting access permits editing and AI is available for the company. |
+1. Open **Planner** and switch to **List View**.
+2. Select **Harborview Logistics** and set the **Source** filter to **Standards**.
+
+You should see one item for each standard, each marked **Standards** next to its title. The title comes from the standard, so to rename an item, rename the standard and sync again. Open any item: the **Standards** tag sits at the top of its dialog, with the description copied from the standard. You can't delete these items from Planner, because they belong to their standard. See [Understand Standards work in Planner](/user-guides/planner/understand-standards-items).
+
+### The link runs both ways
+
+Complete a Planner item, and its standard reads **Deployed** in the matrix. Mark a standard **Deployed**, and its item reads **Completed**. For example, Cedar Ridge Consulting's **Crowdstrike EDR** item is **Completed** in Planner, and the matrix shows the same standard as **Deployed**. Detection can mark items **Completed** too.
+
+### Schedule on Timeline View
+
+1. Back on Harborview Logistics, switch to **Timeline View** and set it to **Quarterly**. Items sit in the quarter they're due.
+2. Find the items you sent to Unscheduled in the **Unscheduled** panel on the right. Your team may have renamed this panel, for example to **Recommended**.
+3. Drag each item into the quarter it belongs in.
+4. Open the item and set an **Assignee**.
+
+**Hide from company users** sits at the bottom of every item. Items from a hidden sync start with it ticked. Leave it that way until the plan fits the client's goals. See [Read the Planner timeline](/user-guides/planner/read-timeline).
+
+## 4. Ask for business goals with a survey
+
+A plan built from Standards fills the gaps in a client's tools. A good QBR also answers the client's business goals, such as expanding into a new market, cutting admin hours with an AI project or lifting staff morale. Rather than guess, ask.
+
+### Build the survey
+
+1. Open **Surveys** and click **New Survey**.
+2. Choose **General Survey** and give it a title.
+3. Use **Introduction Text**, shown above the title, for one line on why you're asking and what you'll do with the answers.
+4. Open the Assistant and choose the **Executive Questions** quick prompt. It drafts questions about strategic business goals.
+5. Trim the draft to what you need. For example, a **Multiple Choice** question, "Top priorities for the next twelve months", and a **Long Text** question, "What would make next year a success?"
+
+**Save Draft** keeps your work if you want to finish later.
+
+### Share it with the right people
+
+1. Click **Next** to reach the **Share** step.
+2. Under **Who gets an invitation**, choose **Specific people** and pick the client contacts you want, such as Harborview's owner and operations director.
+
+<Warning>
+  **All clients** emails every client contact you have. For a QBR, choose **Specific people**. **Share link** gives you one link to post instead.
+</Warning>
+
+3. On the last step, **Review & Send**, check the survey and exactly how it will be shared, and set the **Email Subject** recipients will see.
+4. Click **Send Survey**.
+
+See [Surveys](/user-guides/surveys/index).
+
+### Turn answers into goals
+
+1. When the answers are in, open the survey. **Questions** lists every answer under its question.
+2. Select the answers you want to act on and click **Create Goals**.
+3. Choose **Create 2 Individual Goals** (the number matches what you ticked). If several answers say the same thing, choose **Create One Combined Goal** instead.
+4. Each new goal's title starts with **Follow up:** and the question. Open each goal and rename it to the goal itself.
+
+**Respondents** shows who answered, and what each person said. For the bigger picture, open **Analysis** and click **Run now**. **Key Themes** groups what people said, with the evidence behind each theme, so you can see which goals came up more than once before you create them.
+
+See [Read questionnaire results](/msp-guides/surveys/view-survey-results).
+
+## 5. Fit the plan to the client's goals
+
+When every item you propose answers a goal, the proposal explains itself, and the meeting moves on to decisions.
+
+### Record the goals
+
+1. Open **Goals**. Goals created from the survey are already here. For anything else, click **Add Goal** and fill in **Create New Goal**.
+2. Check each goal's category. Harborview has three: **Open a Denver depot by Q3** (Strategic), **Cut admin hours with an AI assistant** (Operational) and **Improve staff morale** (People). Categories are your team's own.
+3. Give each goal an **Owner**, a **Due Date**, a **Quarter** and its **Progress**, so everyone can see who's driving it and when.
+4. Tick **Hide from company users** on any goal you're not ready to share.
+
+See [Create or update a goal](/msp-guides/goals/create-and-update-goals).
+
+### Link work you already have
+
+1. In Planner, open Harborview's **Acceptable Use** item.
+2. Under **Relationships**, click **Add**, then **Link to Goal**, and choose **Cut admin hours with an AI assistant**. Before staff use an AI assistant, they need a policy that says how.
+3. Click **Save** on the item.
+
+See [Link supporting records](/user-guides/planner/link-supporting-records).
+
+### Add work for a goal
+
+Other goals have no work behind them yet.
+
+1. On **Goals**, open the Denver goal's menu and click **Add to Planner**.
+2. A new Planner item opens with the goal's title, already linked to it. Rename it for the work, such as **Network and security for the Denver depot**, and save.
+3. Do the same for the AI goal, with an item called **AI assistant pilot for dispatch**.
+
+See [Connect goals to Planner and meetings](/msp-guides/goals/link-to-planner-and-meetings).
+
+### One-off work gets a date
+
+Harborview's firewall is due for replacement this cycle. That's repeat work for one company, not a standard.
+
+1. In Planner, click **Add Item** and call it **Firewall replacement**.
+2. Give it a **Due Date** in the quarter you'll do it.
+3. Put the price on the **Costs** row as **One-time**, so it shows in that quarter's budget.
+
+When the next replacement comes round, it gets its own item. See [Create and edit Planner items](/user-guides/planner/create-and-edit-items).
+
+### Show the proposal
+
+1. Move gaps that serve no goal this year to a later quarter.
+2. Open each item you'll propose and untick **Hide from company users**, so the client can see the plan.
+3. On **Timeline View**, use the **Goal** filter to show just the work behind one goal. It's a quick check that every goal has something on the plan.
+
+<Note>
+  Linking doesn't sync progress. Update each goal's **Progress** yourself as the work moves.
+</Note>
+
+## 6. Generate and check the Full Report
+
+A Full Report drafts the whole quarterly review from your data, so your time goes into checking it, not assembling it. It reads the sources you choose, like Planner Items, Backup, Security Products and Microsoft 365, and writes one document from them.
+
+### Generate it
+
+1. Open **Reporting > Reports**, click **New Report** and choose **Full Report**.
+2. Check that **Report Type** is set to **Quarterly Business Review**.
+3. Pick the **Time Period**, for example **Last 90 days**.
+4. Set **Audience** and **Tone**. **Owner / CEO** and **Executive** suit a QBR.
+5. Fill in **Title**, **Prepared for** and **Prepared by**.
+6. Under **Content Sources**, turn on the data you want. A source with nothing for this client says **No data**. Each source has its own options behind the arrow on its row.
+7. Open the options for **Planner Items** and leave **Include hidden planner items** off, so anything you've kept internal stays out of the report.
+8. Click **Generate Report**.
+
+If you'll run the same report next quarter, **Save Template** keeps these settings and **Load from Template** brings them back.
+
+### The built-in rules
+
+Every Full Report follows the same rules. It uses only the data you supplied and cites where each figure came from. Sections with no data are left out rather than padded. Anything meant only for your team goes into **AI Notes for You**, which the page marks as not visible to clients.
+
+### Check for incorrect data
+
+1. Read **AI Notes for You**.
+2. Compare figures with their source. For example, a device count might still include a laptop the client retired.
+3. Fix the data where it comes from, then generate the report again, so the next report is right too.
+
+### Edit what you'd rather not highlight
+
+1. Click **Edit Report**.
+2. Edit text right on the page.
+3. Use **Delete section** to drop a section, and the arrows beside a section to move it up or down.
+4. Or open the Assistant and ask it to reword a section, then read what it changed.
+5. Click **Save Report**.
+
+### Publish and plan the meeting
+
+1. Set the report's **Status** to **Published**. **Export**, beside it, gives the client a copy to keep.
+2. Make sure the client's QBR meeting is on the calendar.
+3. On **Goals**, open a goal's menu and click **Add to Meeting** to put it on that meeting's agenda. **Add to Meeting** lists upcoming meetings only, so create the meeting first.
+
+See [Reporting](/user-guides/reporting/index).
+
+## 7. Present the QBR, then wrap up
+
+The meeting is where the plan turns into decisions. Afterward, the wrap-up turns your note taker's transcript into notes, tasks and the client's summary email in one pass.
+
+### Build the presentation
+
+1. On the report, click **Create presentation**.
+2. Choose a **Length**, such as **Standard**.
+3. Under **Focus**, type what the client cares about most, such as **Denver depot**, so the deck leads with it.
+4. Click **Build presentation**. It builds in the background.
+
+### Rehearse and present
+
+1. Click **Present**. Each slide comes with **Speaker notes**.
+2. Rehearse in **Presenter view**. Your notes move to their own window, so you share only the slide window.
+3. **Print or save as PDF** gives you a copy to send ahead.
+4. On the day, use **Present in a meeting** and pick the client's QBR. The report joins the meeting's agenda, and you present from the meeting itself.
+
+<Warning>
+  If you edit the report afterward, **Rebuild presentation** in the report's actions menu brings the deck up to date, and replaces any edits you made to the slides.
+</Warning>
+
+See [Present reports as slides](/user-guides/reporting/present-reports).
+
+### Start the wrap-up
+
+After the meeting, open it and click **Wrap-Up**. There are three steps:
+
+1. **Survey**: a quick internal rating that only your team can see.
+2. **Notes & tasks**.
+3. **Send Summary**.
+
+**Save & exit** lets you stop partway. **Continue wrap-up** on the meeting picks up where you left off. The unsent summary email isn't kept, so finish that step in one go.
+
+### Notes and tasks from the transcript
+
+1. Click **Upload transcript file** and choose the file from your note taker, or paste the transcript instead. If you picked the wrong file, use **Replace transcript**.
+2. Click **Generate notes & action items**.
+3. Read the result carefully and edit out internal remarks.
+4. Check each action item's **Assignee** and **Due date**.
+5. Click **Add to meeting**.
+
+<Warning>
+  The notes join the meeting notes, and those, along with the action items, are visible to the client. Unticking **Add these notes to the meeting notes** drops the notes entirely, so copy anything internal into **Private Notes** yourself.
+</Warning>
+
+See [Add and manage a meeting transcript](/user-guides/calendar/add-meeting-transcript).
+
+### Send the summary
+
+1. On **Send Summary**, a draft is already written for you.
+2. Set **Tone** to **Executive** and click **Regenerate**.
+3. **Based on** shows what the draft was built from, including the **Transcript**.
+4. Read the draft for anything internal. The **Agenda** count can include items hidden from the client.
+5. Check the recipients, then click **Send Email**.
+
+Sending completes the wrap-up. When your calendar settings update the QBR log automatically, it also adds an entry. Open the meeting's **QBR Log** tab to see it, ready for next quarter's review.
+
+See [Meeting summaries and wrap-up](/user-guides/calendar/meeting-summaries) and [Draft and send a meeting summary](/user-guides/calendar/send-meeting-summary).
+
+## What to take away
+
+- Set up Standards for what a client has, and let integrations and billing prove them.
+- Sync Standards to every Planner, hidden and unscheduled, then schedule them by quarter.
+- Turn survey answers into goals, and link every proposed item to a goal.
+- Check the Full Report's figures at their source before you share it.
+- Present from the meeting, then wrap up with client-visible notes, tasks and the summary email.
+
+Pick one client with a QBR coming up, and start with their Standards today.
