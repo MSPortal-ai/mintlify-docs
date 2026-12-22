@@ -167,7 +167,7 @@ Only tenants in the [Traffic Light Review](/user-guides/msp-tools/traffic-light-
 - Add conditions to narrow it. For example, **New Status** equals **Red** with **Change** equals **Status changed** emails only when a client turns Red.
 - Fields you can use: **Client**, **Change**, **New Status**, **Previous Status** (**Not set** for a client's first status), **Purple**, **Note**, **Reason**, **Owner**, **Next Review Date**, **Approved By**, **Changed By** and **Bulk Change**.
 - Use them in the email, for example `{{entity.company_name}} is now {{entity.status}} (was {{entity.previous_status}})`.
-- Traffic Light statuses are internal, so **Send To** offers team members, role members and custom addresses, never client contacts, and **Send Survey** is not available.
+- Traffic Light statuses are internal, so **To** offers your team, team roles and typed addresses, never client contacts, and **Send Survey** is not available.
 - **Run Test** and **Run Now** are not available: the rule only runs when a change is saved.
 
 ### Act after a user is added
@@ -183,7 +183,7 @@ Use the **Client User** entity with the **User Added** trigger to act on new cli
 - A person counts as added when MSPortal created their portal user, by an import or by hand. Later syncs that update them don't restart the wait.
 - People whose wait had already passed when you turned the rule on are skipped, so turning it on never emails everyone imported earlier. Turning the rule off and on again, or changing its conditions or companies, starts the count again from that day. Changing only the wait doesn't: a longer wait never reaches people who were already past it, and a shorter one keeps everyone who is waiting.
 - Fields you can use in conditions: **Full Name**, **Email**, **Company Name**, **Role**, **PSA Contact Type** (the contact types your PSA syncs), **Added By** (**By hand or from a file**, **Microsoft 365**, **Google Workspace**, **Autotask**, **ConnectWise**, **HaloPSA**, **NinjaOne Ticketing** or **Syncro**), **Invited**, **Has Signed In** and **Added to MSPortal**. Use the rule's **Scope** to pick companies.
-- Actions: **Send portal welcome email** sends the welcome email, or **Send Email** with **Send To** set to **The person** sends your own email.
+- Actions: **Send portal welcome email** sends the welcome email, or **Send Email** with **To** set to **The person** sends your own email.
 - Use this rule to send the welcome email after a wait or only to people who match your conditions. To send it as soon as people are imported, use **Invite** on the [import rule](/user-guides/settings/automatic-import#invite-new-people-automatically) instead.
 - Don't use both for the same people. If an import rule with **Invite** on also covers them, the import sends the welcome email when it imports them and this rule skips them as already invited, so nobody gets it twice but nobody waits either. The **Review** step lists those imports, and you can turn **Invite** off on them there. If the rule reaches only some of the people an import brings in (chosen companies, companies left out, or conditions on who they are), it says so: turning **Invite** off then leaves the people the rule doesn't cover with no welcome email.
 - Two rules that send the welcome email to the same people still send it once per person, from whichever reaches them first. The **Review** step names the other rule.
@@ -308,25 +308,34 @@ Which actions appear depends on the entity. **Update Field** and **Set Relative 
 
     | Field | Purpose |
     |-------|---------|
-    | **Send To** (required) | Who receives it. See the table below |
+    | **How to send** | **One email to everyone**, or **Separate emails**, one to each person |
+    | **To** (required) | Who receives it. See the table below |
+    | **Cc** | Who is copied. Available with **One email to everyone** |
     | **Subject** (required) | Subject line. Supports template variables |
     | **Body** (required) | Rich-text body. Supports template variables |
     | **Require Approval** | Holds the email until someone approves it |
 
-    **Send To** options:
+    **To** and **Cc** are each one search box. Click it to see the choices, or start typing a name, role or contact type, then pick as many as you need. Each pick shows as a tag you can remove, and you can mix every kind:
 
-    | Option | Who receives the email |
+    | Choice | Who receives the email |
     |--------|------------------------|
-    | **Specific Users** | Team members you pick |
-    | **Role Members** | Team members with the roles you pick who belong to the affected company |
-    | **Client Contacts (PSA)** | Contacts from the affected company's PSA record. Check **Primary Contact**, or any contact type or role your PSA contacts hold |
+    | **Client contacts** | Contacts from the affected company's PSA record: **All contacts**, **Primary Contact**, or any contact type or role your PSA contacts hold |
+    | **Team roles** | People with that role who belong to the affected company |
+    | **Team** and **Client users** | The people you pick. A client user only gets messages about their own company |
     | **Assigned user** | The Planner assignee, the training enrollee or the matched user. Shown for Planner, Training and User rules |
     | **The person** | The client user the rule matched. Shown for Client User rules |
     | **Meeting Attendees** | Everyone on the meeting. Shown for Meeting rules |
     | **Ticket Contact**, **Ticket Assignee**, **Email from Ticket UDF** | The ticket's contact, its assigned user, or an email address stored in a ticket user-defined field. Shown for Ticket rules |
-    | **Custom Email** | Any email address. Separate several with commas |
+    | An email address | Type the full address and press Enter |
 
-    When **Send To** is **Role Members**, a **Fallback recipient** list appears. Choose **MSPortal team member** and pick a person, or choose **Email address** and type one address. The fallback receives the email only when no active member of the chosen roles has a valid email for the company, or the record has no company. The team member list shows active staff who have an email address.
+    **How to send** decides what people see:
+
+    - **One email to everyone** puts everyone in **To** and **Cc** on the same email. They see who else got it and can reply all. New email actions start with this choice.
+    - **Separate emails** sends one email to each person, and nobody sees the others. Rules created before this choice existed keep sending this way until you change it.
+
+    If nobody matches **To**, the email goes to the people in **Cc**. A rule that covers several companies never puts two companies' contacts on one email. An email to more than 50 people goes out as several emails.
+
+    When **To** includes a team role, a **Fallback recipient** list appears. Choose **MSPortal team member** and pick a person, or choose **Email address** and type one address. The fallback receives the email only when no active member of the chosen roles has a valid email for the company, or the record has no company. The team member list shows active staff who have an email address.
 
     **Require Approval** holds the email until an approver acts on it. Approvers handle it in the **Pending Approvals** tab on the **Notifications** page. Meeting emails always require approval, and the switch is replaced by an **Approval Required** notice.
   </Accordion>
@@ -345,7 +354,7 @@ Which actions appear depends on the entity. **Update Field** and **Set Relative 
     | Field | Purpose |
     |-------|---------|
     | **Alert Type** (required) | **Info**, **Warning**, **Error** or **Success** |
-    | **Send To** | The same choices as **Send Email**, except **Custom Email**, **Ticket Contact** and **Email from Ticket UDF**, which name an email address rather than a portal user |
+    | **Send To** | The same choices as **Send Email**, except typed addresses, **Ticket Contact** and **Email from Ticket UDF**, which name an email address rather than a portal user |
     | **Title** (required) | Short title in the notification list |
     | **Message** | Optional longer text |
   </Accordion>
@@ -463,7 +472,7 @@ A rule counts as similar when all of these match:
 - **Trigger:** the same entity and trigger, set for the same moment: the same date field, direction and number of days, the same changed field and value, or a shared survey, onboarding event or quote status. A 30-day and a 7-day reminder are different rules.
 - **Companies:** at least one company is in both rules' scope. Rules for different companies are not similar.
 - **Conditions:** some record could match both. Rules whose conditions can't both be true, such as **Device Type** **equals** `Server` and **Device Type** **equals** `Workstation`, are not similar. Neither are rules where every option of one rule's **OR** group rules out the other rule, such as **Device Type** **equals** `Server` **OR** `Firewall` against **Device Type** **equals** `Workstation`.
-- **Action:** the same kind of action aimed at the same thing: an email or in-app alert with the same subject or title to at least one of the same recipients, a ticket on the same connection and board with the same summary, the same survey to at least one of the same recipients, the same project template, a Planner item of the same type and title, or the portal welcome email. **Company Teams** and **Role Members** with the same role count as the same recipients, and **Company Contacts** with no contact type chosen reaches every contact type. Updating a field and other actions that change nothing when done twice are not counted, and neither are **Onboarding** emails and alerts, which go to each person once per event whichever rule sends them.
+- **Action:** the same kind of action aimed at the same thing: an email or in-app alert with the same subject or title to at least one of the same recipients, a ticket on the same connection and board with the same summary, the same survey to at least one of the same recipients, the same project template, a Planner item of the same type and title, or the portal welcome email. Anyone in **To** or **Cc** counts, and **All contacts** covers every contact type. Updating a field and other actions that change nothing when done twice are not counted, and neither are **Onboarding** emails and alerts, which go to each person once per event whichever rule sends them.
 
 Each rule keeps track only of what it has done itself, so two similar rules both act: the record gets two emails or two tickets. Turn one off, or give them different companies or conditions. The portal welcome email is the exception: each person gets it once, whichever rule reaches them first.
 
