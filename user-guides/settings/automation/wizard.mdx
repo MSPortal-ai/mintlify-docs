@@ -225,11 +225,15 @@ The **Field** list shows every condition field for the entity. It also shows you
 | Date and date-time | The number operators, plus is within (days) and is older than (days) |
 | Yes/no | is true, is false |
 | Dropdown | equals, does not equal, is one of, is not one of, is empty, is not empty |
-| Company and user IDs | equals, does not equal, is empty, is not empty |
+| Text your records already hold, such as **Agreement Type** or **SKU** | The text operators, plus is one of and is not one of |
+| Companies, people and other records | equals, does not equal, is one of, is not one of, is empty, is not empty |
 
 ### Values
 
-- Text, number and date fields show a **Value** box. For **is within (days)** and **is older than (days)**, type a number of days.
+- Text and number fields show a **Value** box.
+- Date fields show a date picker. Choose **The day it runs** to compare with the day of each run, such as **Due Date** **is less than** **The day it runs** for overdue items. For **is within (days)** and **is older than (days)**, enter a number of days.
+- **Company**, **Assigned To**, **Survey** and the onboarding portal, form and template fields show a list you search by name.
+- Text your records already hold shows a list for **equals** and **is one of**. **contains** and the other text operators show a **Value** box.
 - Yes/no operators and **is empty** / **is not empty** have no value.
 - Dropdown fields show a list filled from your own data, such as ticket statuses, priorities and device types.
 - **is one of** and **is not one of** let you pick several values.
@@ -282,7 +286,7 @@ Which actions appear depends on the entity. **Update Field** and **Set Relative 
     | Field | Purpose |
     |-------|---------|
     | **Field** | Pick from the fields rules may change for this entity |
-    | **Value** | The new value, typed as text |
+    | **Value** | The new value: a list for statuses and business value, a date picker for dates, a timezone list, a number for hours, or text. **Industry** suggests the ones your companies use |
 
     The fields you can change are:
 
@@ -341,7 +345,7 @@ Which actions appear depends on the entity. **Update Field** and **Set Relative 
     | Field | Purpose |
     |-------|---------|
     | **Alert Type** (required) | **Info**, **Warning**, **Error** or **Success** |
-    | **Send To** | The same choices as **Send Email**, except **Custom Email** |
+    | **Send To** | The same choices as **Send Email**, except **Custom Email**, **Ticket Contact** and **Email from Ticket UDF**, which name an email address rather than a portal user |
     | **Title** (required) | Short title in the notification list |
     | **Message** | Optional longer text |
   </Accordion>
@@ -361,10 +365,11 @@ Which actions appear depends on the entity. **Update Field** and **Set Relative 
 
     | PSA | Fields |
     |-----|--------|
-    | All | The board list (**Service Board** in ConnectWise, **Queue** in Autotask, **Team** in Halo), **Priority**, **Status**, **Ticket Type** |
+    | All | The board list (**Service Board** in ConnectWise, **Queue** in Autotask, **Team** in Halo), **Priority**, **Status** (for ConnectWise, choose the board first) |
+    | Halo, Syncro and NinjaOne Ticketing | **Ticket Type** |
     | Halo | **Category**, **Impact**, **Urgency** |
     | Autotask | **Issue Type**, **Sub-Issue Type** (limited to children of the chosen issue type), **Work Type**, **Source** |
-    | ConnectWise | **Issue Type**, **Sub-Issue Type** (searchable, limited to the chosen board) |
+    | ConnectWise | **Issue Type**, **Sub-Issue Type** (searchable, limited to the chosen board, so choose the board first) |
 
     Autotask **Work Type** and **Source** start on **Default (from Ticket Defaults)**, which uses the values from **Settings > Tickets > General > Ticket Defaults**. With **Use tenant default PSA settings** on, the ticket uses those defaults too.
 
@@ -441,6 +446,8 @@ The **Test Rule** section sits at the bottom of **Setup**.
   </Step>
   <Step title="Choose whether the rule is active">
     The **Enable this rule** switch is off by default. An active rule runs on its trigger as soon as you save it. Save it inactive first if you want to check it again before it runs.
+
+    To be enabled, a rule needs a value for every condition, a number of days for a **Date Threshold** trigger, and someone to send each email, survey or alert to.
   </Step>
   <Step title="Save the rule">
     Click **Create Rule** (or **Save Changes** on an existing rule). The rule appears in the list.
@@ -483,6 +490,8 @@ Click **Execution Log** in the page header to see each run, its status, how many
 | **Create Rule** shows an error list | Fix each item listed. Common causes are a missing **Rule Name**, no **Date Field**, no action, or **Specific Companies** with no companies picked |
 | An action type is missing | The entity does not support it. **Update Field** and **Set Relative Date** only appear for entities with fields rules may change |
 | The **Trigger** list is short | **Survey Response**, **Onboarding** and **CIPP finding** each support one trigger. So does **Traffic Light**, for Traffic Light Review pilot tenants |
+| A list shows **No longer available** | The record or option was deleted, or you do not have access to it. Pick another |
+| The **Enabled** switch will not turn on | The message names what is missing, such as recipients or a condition value. Open the rule and fill it in |
 | A dropdown value is missing in a condition | Finish the related sync (for example your PSA), then reopen the dropdown |
 | **Run Test** shows fewer rows than the match count | The table shows a sample. The line above it says how many rows it shows out of the total |
 | **Run Now** is disabled | Turn the rule on first. You also need the write permission |
