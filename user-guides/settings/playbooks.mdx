@@ -17,7 +17,7 @@ This page is for MSP staff.
 
 <Steps>
   <Step title="Open Settings > Compliance > Playbooks">
-    The page shows two cards, **Best Practices** and **Security Frameworks**.
+    The page shows three cards, **Best Practices**, **Security Frameworks** and **Shared Checks**. Each card says how many of its checks your connected integrations can answer.
 
     <Frame caption="The Playbooks home page with the Best Practices and Security Frameworks cards.">
       <img src="/images/product/playbooks-library-paths.png" alt="The Playbooks home page with the Best Practices and Security Frameworks cards" width="1856" height="506" />
@@ -27,7 +27,7 @@ This page is for MSP staff.
     Click **Best Practices** for broad operational and technology reviews. Click **Security Frameworks** for framework families such as **CIS Benchmarks**, **CAN/DGSI 104**, **NIS2**, **NIST CSF 2.0** and **Cyber Essentials**.
   </Step>
   <Step title="Or search everything">
-    Type in **Search all playbooks...** on the home page. The results list every matching playbook as a card. Click the clear button in the search box to go back to the two cards.
+    Type in **Search all playbooks...** on the home page. The results list every matching playbook as a card. Click the clear button in the search box to go back to the cards.
   </Step>
   <Step title="Go back">
     Use the back arrow in the page header to return to the previous level.
@@ -40,17 +40,13 @@ This page is for MSP staff.
   <Step title="Open the details">
     Click the playbook's name on its card. On a CIS Benchmarks card, click the eye button next to the **L1**, **L2** or **Full** row instead.
   </Step>
-  <Step title="Read the checks">
-    The details window is read-only. It shows the playbook's name, description, category, version and check list.
+  <Step title="Read the requirements">
+    The table lists each requirement, the [shared checks](/user-guides/compliance/shared-checks) that answer it and who answers them: a connected integration or staff. Search and filter it like any other table.
   </Step>
-  <Step title="Close it">
-    Click **Cancel**.
+  <Step title="Add it or close it">
+    Click **Add to Tenant** to import the playbook, or close the window.
   </Step>
 </Steps>
-
-<Note>
-The **Copy** button in the details window closes the details and opens **Add Playbooks to Tenant** for that playbook. It works like **Add** on the card, so you choose the folder, status list and device types before anything is imported. **Copy** is disabled without manage access to Playbooks.
-</Note>
 
 ## Import one or several playbooks
 
@@ -58,11 +54,14 @@ The **Copy** button in the details window closes the details and opens **Add Pla
   <Step title="Pick the playbooks">
     Click **Add** on one card. To import several at once, tick the checkbox on each card, then click **Add to Tenant** in the page header. The header button shows the count, such as **Add to Tenant (3)**.
   </Step>
-  <Step title="Check the folder">
-    In **Add Playbooks to Tenant**, find **Folder:** under each playbook. This is where the checks land in Compliance.
+  <Step title="See what it adds">
+    The bar at the top of the dialog splits the requirements into **Already covered** by checks you have, **Automatic** from your connected integrations, and **For staff**. For a single playbook, the line under the title names the folder its own checks are saved in.
   </Step>
   <Step title="Choose a status list">
-    Pick a **Status list** for each playbook. Your default status list is preselected when you have one. Check that its answer choices fit the playbook's checks.
+    Pick one **Status list** for the whole import. Your default status list is preselected when you have one. Automatic answers need a list with a pass, a fail and an unanswered status.
+  </Step>
+  <Step title="Choose who answers">
+    Leave **Automatic answers** on to let connected integrations answer the checks they can. It starts on for a new playbook and off for one you already have. If two connected integrations can answer the same check, choose the **Preferred source**. You see this switch only with write access to **Compliance data rules**.
   </Step>
   <Step title="Set device types (Device playbooks only)">
     In **Device types**, review the preselected types tagged **Suggested**. Remove a type with the x on its tag, or click **Clear** to remove all of them. Selected device types receive the imported check group automatically.
@@ -81,7 +80,9 @@ The **Copy** button in the details window closes the details and opens **Add Pla
 ## What an import does
 
 - It creates one check group named after the playbook.
-- It copies the playbook's checks into the folder shown in the dialog, using the status list you chose.
+- It adds the [shared checks](/user-guides/compliance/shared-checks) that fully answer its requirements to that group. A shared check you already have is reused, not copied.
+- It copies the remaining requirements as their own checks into the playbook's folder, using the status list you chose.
+- With **Automatic answers** on, it lets connected integrations answer the checks they can.
 - It links the group to the device types you selected.
 - It does not change settings on any endpoint, start an assessment or assign checks to a company.
 
@@ -110,7 +111,8 @@ For CIS profiles, see [Adding CIS Benchmarks](/user-guides/compliance/adding-cis
 | Problem | What to do |
 | --- | --- |
 | **Add** is greyed out and no checkboxes appear | Ask an admin for the `manage_settings_playbooks` permission. |
-| **Add to Tenant** in the dialog is disabled | Pick a **Status list** for every playbook. Wait for the lists to load. |
+| **Add to Tenant** in the dialog is disabled | Pick a **Status list**. Wait for the lists to load. |
+| **Automatic answers** is missing | Connect an integration that can answer the playbook, or ask an admin for write access to **Compliance data rules**. |
 | The import fails with a billing error | Your tenant needs an active billing account to import. |
 | You cannot find the imported checks | Look in the folder named in the success message under **Settings > Compliance > Checks**. Check **Groups** before importing again. |
 | A bulk import failed partway through | Retry it. Playbooks that already imported are not copied twice; only missing checks are added. |
@@ -120,10 +122,10 @@ For CIS profiles, see [Adding CIS Benchmarks](/user-guides/compliance/adding-cis
 
 <AccordionGroup>
   <Accordion title="Does Add import the playbook right away?">
-    No. **Add** on a card opens **Add Playbooks to Tenant**. The import happens when you click **Add to Tenant** in that dialog.
+    No. **Add** on a card opens the import dialog. The import happens when you click **Add to Tenant** in that dialog.
   </Accordion>
-  <Accordion title="What does Copy in the details window do?">
-    It does not import anything by itself. **Copy** closes the details window and opens **Add Playbooks to Tenant** for that playbook, the same as **Add** on the card. Choose the status list and, for device playbooks, the device types, then click **Add to Tenant** to import. **Copy** is disabled without manage access to Playbooks.
+  <Accordion title="Why did an import add fewer checks than the playbook has?">
+    Shared checks you already have answer some of its requirements, and one shared check can answer several. Open the playbook's details to see which.
   </Accordion>
   <Accordion title="Does importing apply a playbook to one company?">
     No. It adds checks and a group to your tenant library. Company assessments and run assignments are separate.
@@ -135,12 +137,14 @@ For CIS profiles, see [Adding CIS Benchmarks](/user-guides/compliance/adding-cis
     No. Each selected device type receives the imported group.
   </Accordion>
   <Accordion title="Can I import several playbooks at once?">
-    Yes. Tick each card's checkbox and click **Add to Tenant** in the page header. Each playbook gets its own status list and folder.
+    Yes. Tick each card's checkbox and click **Add to Tenant** in the page header. Each playbook gets its own group and folder. One status list applies to all of them.
   </Accordion>
 </AccordionGroup>
 
 ## Related guides
 
+- [Shared checks](/user-guides/compliance/shared-checks)
+- [Checks your integrations can answer](/user-guides/compliance/checks-by-integration)
 - [Compliance settings](/user-guides/settings/compliance)
 - [Adding CIS Benchmarks](/user-guides/compliance/adding-cis-benchmarks)
 - [Adding NIS2 playbooks](/user-guides/compliance/adding-nis2-playbooks)
