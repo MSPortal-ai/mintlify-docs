@@ -2236,7 +2236,22 @@
           },
           "eventType": {
             "type": "string",
-            "description": "Event type (QBR, OnSiteTechVisit, InternalMeeting, ClientCall, ProjectMilestone, ComplianceReview, BusinessReview, Other)"
+            "description": "Event type (QBR, OnSiteTechVisit, InternalMeeting, ClientCall, ProjectMilestone, ComplianceReview, BusinessReview, ServiceCall, Other): the built-in type the meeting's type counts as"
+          },
+          "meetingTypeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Tenant meeting type (GET /calendar/types); null is the built-in type of eventType"
+          },
+          "isInternal": {
+            "type": "boolean",
+            "description": "Internal only: client users never see the meeting. Always false for company users."
+          },
+          "internalOverride": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Set on this meeting alone (true internal, false visible); null follows its type's rule"
           },
           "status": {
             "type": "string",
@@ -2313,6 +2328,9 @@
           "companyId",
           "companyName",
           "eventType",
+          "meetingTypeId",
+          "isInternal",
+          "internalOverride",
           "status",
           "locationId",
           "locationName",
@@ -2532,15 +2550,45 @@
           "color": {
             "type": "string",
             "nullable": true,
-            "description": "Display color (hex code)"
+            "description": "Always null: meeting types have no color"
           },
           "isInternal": {
             "type": "boolean",
-            "description": "Whether this is an internal meeting type"
+            "description": "Internal only: client users never see meetings of this type"
           },
           "orderIndex": {
             "type": "number",
-            "description": "Display order index"
+            "description": "Position in the meeting form's type list"
+          },
+          "builtIn": {
+            "type": "string",
+            "nullable": true,
+            "description": "Built-in type the row was seeded from; null for an MSP-added type"
+          },
+          "countsAs": {
+            "type": "string",
+            "description": "Built-in type it reports and behaves as (the meeting's eventType)"
+          },
+          "postMeetingFollowUp": {
+            "type": "boolean",
+            "description": "Completing a meeting of this type offers the follow-up"
+          },
+          "defaultDurationMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Default length in minutes; null uses the Calendar default"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Pre-selected on new meetings"
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Out of the type picker; its meetings keep it"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Pass back as expectedVersion to detect a stale edit"
           },
           "createdAt": {
             "type": "string",
@@ -2560,6 +2608,13 @@
           "color",
           "isInternal",
           "orderIndex",
+          "builtIn",
+          "countsAs",
+          "postMeetingFollowUp",
+          "defaultDurationMinutes",
+          "isDefault",
+          "archived",
+          "version",
           "createdAt",
           "updatedAt"
         ]
@@ -2695,6 +2750,17 @@
             ],
             "description": "Event type (default: Other)"
           },
+          "meetingTypeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Staff only: tenant meeting type (GET /calendar/types); its countsAs becomes eventType"
+          },
+          "internalOverride": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Staff only: internal only for this meeting (true), visible (false), or follow its type (null)"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -2805,6 +2871,17 @@
               "Other"
             ],
             "description": "Event type (default: Other)"
+          },
+          "meetingTypeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Staff only: tenant meeting type (GET /calendar/types); its countsAs becomes eventType"
+          },
+          "internalOverride": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Staff only: internal only for this meeting (true), visible (false), or follow its type (null)"
           },
           "status": {
             "type": "string",
@@ -44327,6 +44404,20 @@
             "description": "Items per page",
             "name": "limit",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Include archived types (staff only)"
+            },
+            "required": false,
+            "description": "Include archived types (staff only)",
+            "name": "includeArchived",
+            "in": "query"
           }
         ],
         "responses": {
@@ -44362,6 +44453,138 @@
           },
           "403": {
             "description": "Forbidden - missing scope (calendar.read) or the linked user lacks the module permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a meeting type",
+        "description": "Add a meeting type with its rules. Staff only. Scope calendar.write; permission write_settings_calendar or manage_settings_calendar (archive and restore need manage).",
+        "tags": [
+          "Calendar"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "countsAs": {
+                    "type": "string",
+                    "enum": [
+                      "QBR",
+                      "OnSiteTechVisit",
+                      "InternalMeeting",
+                      "ClientCall",
+                      "ProjectMilestone",
+                      "ComplianceReview",
+                      "BusinessReview",
+                      "ServiceCall",
+                      "Other"
+                    ],
+                    "description": "Built-in type it reports as (default Other)"
+                  },
+                  "isInternal": {
+                    "type": "boolean",
+                    "description": "Only staff see its meetings"
+                  },
+                  "postMeetingFollowUp": {
+                    "type": "boolean",
+                    "description": "Offer the post-meeting follow-up"
+                  },
+                  "defaultDurationMinutes": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 5,
+                    "maximum": 1440,
+                    "description": "Default minutes; null uses the Calendar default"
+                  },
+                  "isDefault": {
+                    "type": "boolean",
+                    "description": "Pre-select on new meetings"
+                  },
+                  "orderIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Zero-based position among active types"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "description": "Type name"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created meeting type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MeetingType"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (calendar.write) or the linked user lacks the calendar permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A type with this name exists",
             "content": {
               "application/json": {
                 "schema": {
@@ -44441,6 +44664,165 @@
           },
           "404": {
             "description": "Meeting type not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a meeting type",
+        "description": "Rename (blank restores a built-in name), change its rules, default or position, or archive and restore it. Staff only. Scope calendar.write; permission write_settings_calendar or manage_settings_calendar (archive and restore need manage).",
+        "tags": [
+          "Calendar"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Meeting type ID"
+            },
+            "required": true,
+            "description": "Meeting type ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "countsAs": {
+                    "type": "string",
+                    "enum": [
+                      "QBR",
+                      "OnSiteTechVisit",
+                      "InternalMeeting",
+                      "ClientCall",
+                      "ProjectMilestone",
+                      "ComplianceReview",
+                      "BusinessReview",
+                      "ServiceCall",
+                      "Other"
+                    ],
+                    "description": "Built-in type it reports as (default Other)"
+                  },
+                  "isInternal": {
+                    "type": "boolean",
+                    "description": "Only staff see its meetings"
+                  },
+                  "postMeetingFollowUp": {
+                    "type": "boolean",
+                    "description": "Offer the post-meeting follow-up"
+                  },
+                  "defaultDurationMinutes": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 5,
+                    "maximum": 1440,
+                    "description": "Default minutes; null uses the Calendar default"
+                  },
+                  "isDefault": {
+                    "type": "boolean",
+                    "description": "Pre-select on new meetings"
+                  },
+                  "orderIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Zero-based position among active types"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Type name"
+                  },
+                  "archived": {
+                    "type": "boolean",
+                    "description": "true archives; false restores"
+                  },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "description": "Version from GET; a stale one returns 409"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated meeting type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MeetingType"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (calendar.write) or the linked user lacks the calendar permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Meeting type not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version, or a type with this name exists",
             "content": {
               "application/json": {
                 "schema": {
