@@ -187,13 +187,14 @@ If no receipt is returned or it has expired, report that the note is saved and a
 
 | Action / legacy name | Public tool | Access | Permissions | Description |
 | --- | --- | --- | --- | --- |
-| `create_report` | `manage_reports` | Write (confirm) | `write_reporting` | Stage or create a report configuration. |
+| `create_report` | `manage_reports` | Write (confirm) | `write_reporting` | Stage or create a report configuration. A report that names a template but has no content of its own is refused; use `create_report_from_template`. |
+| `create_report_from_template` | `manage_reports` | Write (confirm) | **MSP staff only.** `write_reporting` | Create draft reports from a report template (report blocks or an AI-written Full Report), one per company, for up to 50 companies. Choose a period with `relativeDateRange` (last 30 days by default) or exact dates with `dateStart` and `dateEnd`. Reports are made in the background: `list_report_schedules` with the returned `scheduleGroupId` shows when each is ready or why it failed. Confirming the same proposal again never creates a report twice. |
 | `delete_report` | `manage_reports` | Write (confirm) | `manage_reporting` | Stage or delete a report. |
 | `edit_report` | `manage_reports` | Write (confirm) | `write_reporting` | Stage or edit a report configuration. |
 | `get_report` | `query_reports` | Read | `read_reporting` | Get one report. Report structures are only returned when explicitly requested. |
 | `get_report_schedule` | `query_report_schedules` | Read | `read_reporting` | Get one report schedule. |
-| `list_report_schedules` | `query_report_schedules` | Read | `read_reporting` | List report schedules. |
-| `list_report_templates` | `query_reports` | Read | `read_reporting` | List report templates. |
+| `list_report_schedules` | `query_report_schedules` | Read | `read_reporting` | List report schedules, including reports made from a template. `templateRunStatus` is `generating`, `ready`, `failed`, `stalled` or `deleted`, and `lastReportId` is the report. |
+| `list_report_templates` | `query_reports` | Read | `read_reporting` | List report templates; search by name. `templateType` is `builder` (report blocks) or `full_report`, and `aiWritten` shows whether AI writes the report. |
 | `list_report_types` | `query_reports` | Read | `read_reporting` | List report types. |
 | `list_reports` | `query_reports` | Read | `read_reporting` | List report summaries with pagination and optional filters. |
 | `publish_report` | `manage_reports` | Write (confirm) | `write_reporting` | Stage or publish a report by setting status to published. |

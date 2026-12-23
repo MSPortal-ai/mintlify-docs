@@ -10778,7 +10778,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/ReportFilterRule"
             },
-            "description": "User rules by field: name, department, title, status, location"
+            "description": "User rules by field: name, department, title, status, location, type, licensed"
           },
           "devices": {
             "type": "object",
@@ -10808,6 +10808,10 @@
             },
             "maxItems": 100,
             "description": "Exact values, as the pick-lists show them"
+          },
+          "keepMailboxes": {
+            "type": "boolean",
+            "description": "users.licensed only: true keeps shared mailboxes, rooms and equipment whatever their license, so the rule applies to the other accounts"
           }
         },
         "required": [
@@ -10973,6 +10977,18 @@
             "nullable": true,
             "description": "Template description"
           },
+          "templateType": {
+            "type": "string",
+            "enum": [
+              "builder",
+              "full_report"
+            ],
+            "description": "Report blocks (builder) or a Full Report"
+          },
+          "aiWritten": {
+            "type": "boolean",
+            "description": "Whether AI writes each report generated from it"
+          },
           "isShared": {
             "type": "boolean",
             "description": "Whether template is shared"
@@ -10998,6 +11014,8 @@
           "id",
           "name",
           "description",
+          "templateType",
+          "aiWritten",
           "isShared",
           "reportTypeId",
           "createdAt",
@@ -11179,6 +11197,12 @@
             "type": "boolean",
             "description": "Whether scheduled emails attach a PDF of the report alongside the link to the live report. Every recipient gets the same PDF, rendered with the schedule creator's access. No email is sent without it: a render that keeps failing, or a PDF larger than 10 MB, stops delivery and fails the run. Recipients emailed by an earlier attempt of the same run are not recalled."
           },
+          "scheduleGroupId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Shared by schedules created together, such as the reports of one template run"
+          },
           "status": {
             "allOf": [
               {
@@ -11188,6 +11212,23 @@
                 "description": "Schedule status"
               }
             ]
+          },
+          "templateRunStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportTemplateRunStatus"
+              },
+              {
+                "nullable": true,
+                "description": "Where a report generated from a template stands. Null for a schedule someone set up."
+              }
+            ]
+          },
+          "lastReportId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "The report the last successful run made"
           },
           "lastError": {
             "type": "string",
@@ -11225,7 +11266,10 @@
           "emailEnabled",
           "emailSubject",
           "includePdfAttachment",
+          "scheduleGroupId",
           "status",
+          "templateRunStatus",
+          "lastReportId",
           "lastError",
           "createdAt",
           "updatedAt"
@@ -11401,7 +11445,7 @@
           "reportTemplateId": {
             "type": "string",
             "format": "uuid",
-            "description": "Template to base report on"
+            "description": "Records the template that `reportStructure` came from. Without content in `reportStructure` the request is refused (REPORT_TEMPLATE_NOT_APPLIED): generate from a template with POST /report-templates/{id}/generate."
           },
           "dateStart": {
             "type": "string",
@@ -11435,9 +11479,7 @@
         "required": [
           "title",
           "companyId",
-          "reportTypeId",
-          "dateStart",
-          "dateEnd"
+          "reportTypeId"
         ]
       },
       "UpdateReportRequest": {
@@ -11520,6 +11562,191 @@
         "required": [
           "success",
           "runId"
+        ]
+      },
+      "ReportTemplateRunStatus": {
+        "type": "string",
+        "enum": [
+          "generating",
+          "ready",
+          "failed",
+          "stalled",
+          "deleted"
+        ],
+        "description": "Where a report generated from a template stands: `generating`, `ready` (a draft exists), `failed`, `stalled` (its background run ended without an outcome; run it again) or `deleted` (the report was made and has since been deleted)."
+      },
+      "GenerateReportFromTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "companyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "One report is generated per company"
+          },
+          "relativeDateRange": {
+            "type": "string",
+            "enum": [
+              "last_7_days",
+              "last_30_days",
+              "last_90_days",
+              "previous_week",
+              "previous_month",
+              "previous_quarter"
+            ],
+            "default": "last_30_days",
+            "description": "Period the reports cover"
+          },
+          "dateStart": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date (YYYY-MM-DD). With dateEnd it wins over relativeDateRange; send both or neither."
+          },
+          "dateEnd": {
+            "type": "string",
+            "format": "date",
+            "description": "End date (YYYY-MM-DD)"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Repeating the same request with the same key never generates a report twice; it returns where the first one stands, while any of its schedules exist. The key used for a different request is refused with 409."
+          }
+        },
+        "required": [
+          "companyIds"
+        ]
+      },
+      "ReportTemplateRunResult": {
+        "type": "object",
+        "properties": {
+          "scheduleGroupId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Pass to GET /report-schedules to follow every report of this request"
+          },
+          "template": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "builder",
+                  "full_report"
+                ]
+              },
+              "aiWritten": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "type",
+              "aiWritten"
+            ]
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "relativeDateRange": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "last_7_days",
+              "last_30_days",
+              "last_90_days",
+              "previous_week",
+              "previous_month",
+              "previous_quarter",
+              null
+            ],
+            "description": "The period, or null when dates were picked"
+          },
+          "dates": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date"
+              },
+              "end": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "description": "The picked dates, or null for a period"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scheduleId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "GET /report-schedules/{id} for progress; POST /report-schedules/{id}/run tries a failed one again"
+                },
+                "companyId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "companyName": {
+                  "type": "string"
+                },
+                "templateRunStatus": {
+                  "$ref": "#/components/schemas/ReportTemplateRunStatus"
+                }
+              },
+              "required": [
+                "scheduleId",
+                "companyId",
+                "companyName",
+                "templateRunStatus"
+              ]
+            }
+          }
+        },
+        "required": [
+          "scheduleGroupId",
+          "template",
+          "companies",
+          "relativeDateRange",
+          "dates",
+          "reports"
         ]
       },
       "AutomationRule": {
@@ -63725,6 +63952,17 @@
             "description": "Filter by shared status",
             "name": "isShared",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "description": "Part of the template's name"
+            },
+            "required": false,
+            "description": "Part of the template's name",
+            "name": "search",
+            "in": "query"
           }
         ],
         "responses": {
@@ -64050,6 +64288,17 @@
           },
           {
             "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filter to schedules created together, such as one template run"
+            },
+            "required": false,
+            "description": "Filter to schedules created together, such as one template run",
+            "name": "scheduleGroupId",
+            "in": "query"
+          },
+          {
+            "schema": {
               "allOf": [
                 {
                   "$ref": "#/components/schemas/ReportScheduleStatus"
@@ -64342,7 +64591,7 @@
             }
           },
           "409": {
-            "description": "The schedule's report template is no longer available, or has no report type",
+            "description": "The schedule's report template is no longer available, or has no report type, or its report is still being generated",
             "content": {
               "application/json": {
                 "schema": {
@@ -64353,6 +64602,123 @@
           },
           "502": {
             "description": "The run could not be queued (Trigger.dev unavailable); retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/report-templates/{id}/generate": {
+      "post": {
+        "summary": "Generate reports from template",
+        "description": "Generate one draft report per company from a report template, like Generate Report in the app. Generation runs in the background; each report is saved as a draft owned by the linked user. Follow it with GET /report-schedules?scheduleGroupId=…: `templateRunStatus` turns `ready` (`lastReportId` is the report), `failed` (`lastError` says why), `stalled` or `deleted`. Tenant staff only. Requires `reports.write` and write_reporting.",
+        "tags": [
+          "Reports"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Report template ID"
+            },
+            "required": true,
+            "description": "Report template ID",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateReportFromTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Generation started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReportTemplateRunResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - missing scope (reports.write), the linked user lacks write_reporting, or a company's plan does not include Full Reports (COMPANY_NOT_ON_PLAN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Report template or company not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The idempotency key was used for a different request, or no report type is available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The reports could not be queued; retry",
             "content": {
               "application/json": {
                 "schema": {
