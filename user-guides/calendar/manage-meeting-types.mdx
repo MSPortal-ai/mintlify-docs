@@ -82,7 +82,35 @@ Hover over a meeting on the Calendar to see its details. An internal meeting sho
 ## Use the MCP server and the public API
 
 - **MCP:** `list_meeting_types` lists types and their rules. `create_meeting_type` and `update_meeting_type` add and change them, including archive and restore. `create_meeting` and `update_meeting` accept `meetingTypeId` and `internalOverride`.
-- **Public API:** `GET /calendar/types` lists types (`includeArchived=true` adds archived ones). `POST /calendar/types` and `PATCH /calendar/types/{id}` add and change them. Writes need the `calendar.write` scope and Calendar settings write access. Meetings return `meetingTypeId`, `isInternal` and `internalOverride`.
+- **Public API:** `GET /calendar/types` lists types (`includeArchived=true` adds archived ones). `POST /calendar/types` and `PATCH /calendar/types/{id}` add and change them. Writes need the `calendar.write` scope and Calendar settings write access. `POST /calendar/meetings` and `PATCH /calendar/meetings/{id}` accept `meetingTypeId` and `internalOverride`. Meetings return both, plus `isInternal`.
+
+### Set the type and visibility of a meeting
+
+These fields work the same way in the public API and the MCP server:
+
+| Field | What to send |
+| --- | --- |
+| `meetingTypeId` | The `id` of a type from `GET /calendar/types` or `list_meeting_types`. The meeting's `eventType` becomes the type's `countsAs`, whatever `eventType` you send. |
+| `internalOverride` | `true` keeps this meeting internal, `false` shows it to client users, and `null` follows its type's rule. Only your staff can set it. |
+
+For example, this creates an internal check-in about a client:
+
+```json POST /api/public/v1/calendar/meetings
+{
+  "title": "Monthly account check-in",
+  "startTime": "2027-01-12T15:00:00Z",
+  "endTime": "2027-01-12T15:30:00Z",
+  "timezone": "America/Toronto",
+  "companyId": "<company id>",
+  "meetingTypeId": "<meeting type id>",
+  "internalOverride": true
+}
+```
+
+- `isInternal` in the response is the result: `true` means client users never see the meeting. You can't send it.
+- A meeting with no `companyId` is always internal, even with `internalOverride` set to `false`.
+- On a recurring meeting, both fields apply to the whole series. Changing either one with `editScope` set to `occurrence` returns a `400` error.
+- Each `POST /calendar/meetings` request creates a new meeting. If a request times out, look for the meeting with `GET /calendar/meetings` before you send it again.
 
 ## Troubleshooting
 
