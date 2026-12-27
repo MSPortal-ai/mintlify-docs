@@ -10,7 +10,14 @@ Connect Quoter to import quotes and line items. The **Setup guide** has two task
 
 ## Before you start
 
-Have your Quoter **Client ID**, **Client Secret**, and **Quoter URL Name** ready. Use credentials for the intended Quoter account. The app points to **Account > API Keys** in Quoter; ask your Quoter administrator if you cannot obtain the credentials.
+You need your **Quoter URL Name** and one of these:
+
+| Connect with | Where to get it |
+| --- | --- |
+| **ScalePad API key** | In ScalePad, open your personal API keys page, select **New API key**, choose a name and expiration date, then copy the key. One key works for every ScalePad product you subscribe to. |
+| **Client ID and Secret** | In Quoter, open **Account > API Keys**. You must be an Account Owner. |
+
+ScalePad keys expire after two years unless you choose another date. A key also stops working if the person who created it is deactivated or loses permission to manage API keys, so create it as someone who will keep that access.
 
 For an address such as `https://example.quoter.com`, the URL name is just `example`. Do not paste the complete URL, `.quoter.com`, or a quote's path into this field. The form accepts letters, numbers, and hyphens and saves the name in lowercase.
 
@@ -19,11 +26,13 @@ You need permission to manage integrations (**manage_settings_integrations**). R
 ## Connect the account
 
 1. Open the [Quoter connection page](https://app.msportal.ai/settings/integrations/quoter/new).
-2. In **Connect**, enter the **Client ID**, **Client Secret** and **Quoter URL Name** from your Quoter account.
-3. Select **Save and continue**, then open **Review** to check the setup.
+2. Under **Connect with**, choose **ScalePad API key** or **Client ID and Secret**, then enter those credentials.
+3. Enter the **Quoter URL Name**.
+4. Select **Save and continue**. MSPortal checks the credentials first and tells you if they are refused. The first quote sync starts when they are accepted.
+5. Open **Review** to check the setup.
 
 <Frame>
-  <img src="/images/product/quoter-connection-fields.png" alt="Quoter connection page with its three required fields and the Connect and Review tasks." width="2400" height="1808" />
+  <img src="/images/product/quoter-connection-fields.png" alt="Quoter connection page with ScalePad API key selected, the key and URL name fields, and the Connect and Review tasks." width="2400" height="1808" />
 </Frame>
 
 ## Verify quotes and company access
@@ -32,9 +41,23 @@ After synchronization, find a known quote in MSPortal and check its line items, 
 
 Active connections are scheduled to sync every four hours. A source change can take time to reach MSPortal, and an incremental sync can skip an unchanged older quote. If a quote is still missing, check its company, the user's permissions and the quote filters.
 
+### Line items with a ScalePad API key
+
+ScalePad does not return line items for quotes created before June 17, 2025, or for quotes that use an external tax provider. Those quotes still sync with their totals and status. Lines that a quote hides from its recipient are not imported.
+
+## If the key is refused
+
+| Message | What to check |
+| --- | --- |
+| ScalePad rejected this API key | The key is complete and has not expired, and its owner can still manage API keys. |
+| No paid subscription that includes API access | Your ScalePad account needs at least one paid ScalePad product. |
+| The owner of this API key is not allowed to read Quoter quotes | Create the key as a ScalePad user who can open those quotes. |
+
 ## Maintain the connection
 
 Open the saved connection under **Settings > Integrations** and select **Connect** to review its account details. If quote links go to the wrong Quoter account, check the saved **Quoter URL Name**. After changing it, save and verify a known quote link.
+
+To replace an expired key, enter the new one in **Connect** and save. To move from a Client ID and Secret to a ScalePad API key, open the same connection, choose **ScalePad API key**, enter the key and save. Do not add a second Quoter connection.
 
 Removing the connection deletes its synchronized Quoter data from MSPortal. Original proposals remain in Quoter.
 
@@ -47,8 +70,8 @@ Removing the connection deletes its synchronized Quoter data from MSPortal. Orig
   <Accordion title="Does changing the URL name move quotes to another company?">
     No. It affects the account address used in Quoter links. Company association and quote visibility are separate.
   </Accordion>
-  <Accordion title="Can I retrieve the saved Client Secret from this page?">
-    The connected view does not show it. Obtain authorized credentials from your Quoter administrator when a replacement is needed.
+  <Accordion title="Can I retrieve the saved API key or Client Secret from this page?">
+    No. The connected view does not show it. Create a new key in ScalePad, or ask your Quoter Account Owner for replacement credentials.
   </Accordion>
   <Accordion title="Does connecting Quoter give every Company user access to its quotes?">
     No. Quotes still need the correct company association, and the user's role and quote visibility rules must allow access. Your MSP manages these permissions.
