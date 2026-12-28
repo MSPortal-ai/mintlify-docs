@@ -1,0 +1,99 @@
+---
+title: "Configure DefensX Integration"
+description: "Connect DefensX with a read-only API key, match customers to companies, and bring browser protection into MSPortal."
+icon: "plug"
+---
+
+<Warning>
+**Beta feature, by approval only.** DefensX is not available to every MSP yet. To request access, contact support@msportal.ai.
+</Warning>
+
+DefensX protects people in the browser. This integration brings each DefensX customer's cyber resilience score, devices, blocked pages, blocked threats and risky browser extensions into MSPortal. Setup is for **MSP staff with integration management access**.
+
+MSPortal only reads from DefensX. It never changes customers, policies or devices.
+
+## What the integration covers
+
+- **Covered:** the cyber resilience score and its trend by month, devices, pages visited and blocked, threats blocked, the top blocked categories, and browser extensions with a low reputation. Page and threat counts cover the last 30 days.
+- **Never collected:** browsing history, the sites people visit, user names and individual people's scores. MSPortal does store device names.
+- **Small customers:** when a customer has fewer than five users, only threats, ads, trackers, remote access and newly registered domains keep their category name. Everything else is grouped as **Other**.
+
+## Before you connect
+
+In your DefensX **Partner Dashboard**, open **API Keys** and choose **New API Key**.
+
+- Give the key read-only permissions. That is all MSPortal needs.
+- Use the key only for MSPortal.
+- Do not limit the key to specific IP addresses.
+
+Create the key in the Partner Dashboard, not in a single customer's account.
+
+## Connect
+
+<Steps>
+  <Step title="Open DefensX">
+    Go to **Settings › Integrations**, choose **Directory**, find **DefensX**, and choose **Connect**.
+  </Step>
+  <Step title="Test the key">
+    Paste the key into **API key** and choose **Test connection**. A successful test shows how many customers the account has.
+  </Step>
+  <Step title="Save the connection">
+    Choose **Save and continue**. MSPortal saves the key in the vault and starts reading your customer list.
+  </Step>
+</Steps>
+
+If you gave MSPortal a DefensX key before this integration was available, the key is still saved. Open the DefensX connection and choose **Run sync** to load your customers.
+
+<Frame caption="The Connect step. Captured on MSPortal Demo before release.">
+  <img
+    src="/images/product/defensx-setup-connection.png"
+    alt="Connect DefensX page with an empty API key field, the setup guide, and the three things to know before you start"
+    width="2240"
+    height="920"
+  />
+</Frame>
+
+## Match customers to companies
+
+Open **Import or match companies**. Match each DefensX customer to its MSPortal company: accept the suggestion, choose another company, or use **Import** to create one. **Review N suggested matches** lets you accept several at once. **Ignore** hides a customer that is not a client, and you can restore it later.
+
+MSPortal lists every DefensX customer but reads scores, devices and activity **only for the ones you match**. It starts reading a customer as soon as you match it. If another sync is running, it waits for that one to finish.
+
+When the matches look right, open **Review** and choose **Finish setup**.
+
+<Note>
+Removing a match deletes the scores, devices and activity MSPortal holds for that customer. Match it again to read them again.
+</Note>
+
+## Where the data appears
+
+- **Security › DNS Filtering:** scores, customers, devices and risky extensions. See [Read browser protection from DefensX](/user-guides/security/read-defensx).
+- **Security › Dashboard:** the **DNS Filtering** card and its tiles.
+- **Reports:** the **DNS Filtering Overview** block, and the security section of AI reports.
+- **Assistant and MCP:** ask about web filtering, blocked threats or the cyber resilience score.
+
+Client users see this data only when their role has **Security: Read**, and only for their own company. A customer you have not matched is visible only to MSP staff on the matching page.
+
+## Sync and troubleshooting
+
+DefensX syncs once a day. To sync now, choose **Run sync** on the connection page or on the integration's row.
+
+| Problem | What to do |
+| --- | --- |
+| **DefensX refused this API key** | Check that the key comes from **API Keys** in the Partner Dashboard, that it has not been deleted, and that it is not limited to specific IP addresses. |
+| The key has hidden or special characters | Copy the whole key again from DefensX and paste it. |
+| No customers to match | Choose **Run sync**. If the list stays empty, check that the DefensX account has customers. |
+| A matched company shows no data yet | Its first read may still be waiting for another sync. Check again later, or choose **Run sync**. |
+| A customer's numbers did not change | When DefensX does not answer for a customer, MSPortal keeps the previous numbers until the next successful read. |
+| A customer disappeared | It was removed from DefensX. MSPortal keeps its match for 30 days in case it returns, then deletes its data. |
+
+To replace the key, open **Connect** on the connection page, paste the new key, choose **Test connection**, then **Save changes**. A connection that was paused because its key was refused starts syncing again.
+
+To remove the connection, open **More actions** on the connection page and choose **Disconnect…**. This removes the stored key, the matches and the data synced from DefensX. It changes nothing in DefensX; delete the key there when you no longer need it.
+
+## Related guides
+
+- [Read browser protection from DefensX](/user-guides/security/read-defensx)
+- [Integration setup guides](/user-guides/integrations/index)
+- [Map and import companies](/user-guides/integrations/import-companies)
+- [Integration troubleshooting](/user-guides/integrations/faq)
