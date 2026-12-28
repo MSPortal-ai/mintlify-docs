@@ -328,6 +328,59 @@ The person submitting the request remains its submitter. Other User fields conti
 
 With ConnectWise, Autotask or Halo PSA connected, a field's editor can also write its answer to a ticket UDF in your PSA. Pick the UDF in the field named after your PSA, such as **Autotask PSA field**, beside **Label for formatted output** and **Default Value**. Use it to record who a request is for, separately from the submitter. See [Send template answers to PSA fields](/user-guides/ticketing/send-answers-to-psa-fields).
 
+### Fill in answers from a person's directory account
+
+A **Text**, **Phone** or **Email** field can start with what Microsoft 365 or Google Workspace holds for the person picked in a **User** field. Use it for an email signature update, where the requester should only change what is wrong.
+
+<Steps>
+  <Step title="Add a User field">
+    Add a **User** field for the person the request is about, such as "Employee". Once another field uses it, it accepts one person.
+  </Step>
+  <Step title="Link the field to fill in">
+    Expand the field, choose the User field under **Fill in from**, then choose the **Detail**: **Job title**, **Department**, **Office**, **Company name**, **Business phone**, **Mobile phone** or **Email**.
+  </Step>
+  <Step title="Save">
+    Click **Save Template**.
+  </Step>
+</Steps>
+
+On the form, choosing a person fills in the linked fields. The requester can edit any of them, and the current value stays in view below with **Undo change**. Choosing a different person refreshes the answers the requester has not edited.
+
+- Details come from the last directory sync. A field stays empty when the directory has no value.
+- A person with no synced directory account fills in nothing, and the form says so.
+- The requester sees these details for people at their own company. To limit that, see [Choose who sees a field](#choose-who-sees-a-field).
+
+### Change the groups a person is in
+
+A group field can show the groups someone is in now, so the requester picks which to add or remove.
+
+<Steps>
+  <Step title="Add the two fields">
+    Add a **User** field for the person, then a **Microsoft 365 / Google Group** field.
+  </Step>
+  <Step title="Link them">
+    In the group field, choose the User field under **Start from the groups of**. Under **Group types**, tick the types to offer, such as **Distribution**.
+  </Step>
+  <Step title="Save">
+    Click **Save Template**.
+  </Step>
+</Steps>
+
+On the form, the person's current groups are ticked at the top of the list. Unticking a group asks to remove it, and ticking another asks to add it. A summary below the field lists the changes. The ticket and any webhook carry only the changes, and MSPortal does not change the groups itself.
+
+Groups hidden from clients under **Cloud > Groups** are never shown to client users.
+
+### Choose who sees a field
+
+Every field is visible to everyone who can open the form. To limit one, expand it and choose under **Who can see this**:
+
+- **Managers**: people named as someone's manager in Microsoft 365. Shown when Microsoft 365 is connected.
+- Any of your client roles.
+
+Anyone who matches one of the choices sees the field. Your own staff always see every field. A person who cannot see a field is never asked for it, even when it is required, and an icon marks limited fields in the editor. Fields that depend on a hidden field stay hidden too.
+
+This works alongside [approval chains](/user-guides/ticketing/ticket-approval-chains): a request can still need sign-off, whoever fills it in.
+
 **Field types**
 
 | Type | Use it for |
@@ -347,7 +400,7 @@ With ConnectWise, Autotask or Halo PSA connected, a field's editor can also writ
 | **File Upload**, **File Attachment**, **Screenshot** | Attachments |
 | **PSA Classification** | Let the requester choose an allowed PSA type, and optionally a subtype or Halo category |
 | **Hudu / IT Glue Asset Field** | Shown only when Hudu or IT Glue is connected |
-| **Microsoft 365 / Google Group** | Shown only when Microsoft 365 is connected |
+| **Microsoft 365 / Google Group** | Pick groups, or [change the groups one person is in](#change-the-groups-a-person-is-in). Named **Microsoft 365 Group** or **Google Group** when only one of the two is connected, and hidden when neither is. |
 | **Embedded Template** | Pull another template's questions inline as a sub-card. Each embedded template creates its own ticket. See [Embedded Templates](#embedded-templates). |
 | **Label (display text)** | Read-only rich text for a notice or instructions. Write it in **Label Content**. Turn on **Require acknowledgment** to add a checkbox (default text "I have read and agree") that the requester must tick before submitting. The ticket records the acknowledgment. |
 

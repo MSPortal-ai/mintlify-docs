@@ -228,7 +228,8 @@ When every attempt failed, for example because your workflow was down longer tha
       "company":  { "id": "...", "name": "...", "external_id": "...", "time_zone": "America/New_York" },
       "contact":  { "name": "...", "email": "...", "external_id": "...", "user_type": "company",
                     "impersonated_by": null },
-      "fields":   { "<your_field_key>": ..., "<your_field_key>": ... }
+      "fields":   { "<your_field_key>": ..., "<your_field_key>": ... },
+      "field_details": { "<your_field_key>": { "type": "...", ... } }
     }
     ```
 
@@ -282,6 +283,43 @@ When every attempt failed, for example because your workflow was down longer tha
     Every field key in the template is present. Unanswered optional fields are `null`. Multi-select answers arrive as arrays, numbers as numbers, and checkboxes as booleans.
 
     User, device, asset, location, site, project, and group fields send the name of what was picked, such as `"working_location": "Toronto Office"`. A field that allows several picks sends an array of names. If a picked item has since been deleted, its name is left out, and a single-pick field sends `null`.
+
+    A group field that [changes a person's groups](/user-guides/ticketing/how-to-create-a-ticket-template#change-the-groups-a-person-is-in) sends an object with two lists of names: `{ "add": ["Sales"], "remove": ["All Staff"] }`.
+
+    A field [limited to certain people](/user-guides/ticketing/how-to-create-a-ticket-template#choose-who-sees-a-field) is `null` when the requester could not see it.
+  </Accordion>
+
+  <Accordion title="The field_details object">
+    `field_details` uses the same field keys and holds what a name cannot: who a person or group is in the client's directory, and the value an answer replaces. Only fields with something to add are listed, so treat every key as optional.
+
+    ```json
+    "field_details": {
+      "employee": {
+        "type": "people",
+        "people": [{ "name": "Avery Stone", "email": "avery@example.com",
+                     "directory": "m365", "directory_id": "6e7b768e-..." }]
+      },
+      "job_title": {
+        "type": "directory_detail", "person_field": "employee", "detail": "job_title",
+        "old_value": "Project Coordinator", "new_value": "Project Manager"
+      },
+      "groups": {
+        "type": "group_changes", "person_field": "employee",
+        "add":    [{ "name": "Sales", "email": "sales@example.com",
+                     "directory": "m365", "directory_id": "02bd9fd6-..." }],
+        "remove": []
+      }
+    }
+    ```
+
+    | `type` | Sent for |
+    | --- | --- |
+    | `people` | A **User** field. |
+    | `groups` | A group field that is not linked to a person. |
+    | `group_changes` | A group field linked to a person: the groups to `add` and `remove`. |
+    | `directory_detail` | A field filled in from a person's account. `old_value` is what the directory held when the request was submitted, and `new_value` is the answer. They match when nothing was changed. |
+
+    `directory` is `m365` or `google_workspace`, and `directory_id` is the object's ID there (the Microsoft Entra object ID for Microsoft 365). Both are `null` for a person with no synced directory account. `old_value` comes from the last directory sync, so read the current value before you overwrite it.
   </Accordion>
 
   <Accordion title="The ticket object">
