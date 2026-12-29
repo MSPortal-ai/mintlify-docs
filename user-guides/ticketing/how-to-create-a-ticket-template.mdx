@@ -372,6 +372,35 @@ When the person has no synced directory account, the requester can still pick gr
 
 Groups hidden from clients under **Cloud > Groups** are never shown to client users.
 
+### Change a person's shared mailbox access
+
+A **Shared Mailbox Access** field shows the shared mailboxes someone can use now, and what they can do with each, so the requester picks what to add, change or remove. It needs [CIPP](/user-guides/integrations/enable-cipp-integration) connected, because Microsoft Graph does not include mailbox permissions.
+
+<Steps>
+  <Step title="Add the two fields">
+    Add a **User** field for the person, then a **Shared Mailbox Access** field.
+  </Step>
+  <Step title="Link them">
+    In the mailbox field, choose the User field under **Change the mailbox access of**.
+  </Step>
+  <Step title="Save">
+    Click **Save Template**.
+  </Step>
+</Steps>
+
+The form shows two lists, as for groups: the company's shared mailboxes under **Available**, and the ones the person can use beside it. Each of theirs has a dropdown for what they can do:
+
+- **Full Access**: open the mailbox and read its messages.
+- **Send As**: send messages from the mailbox's address.
+- **Both**
+
+A mailbox you add starts at **Both**. Mailboxes the request touches are marked **Adding**, **Changing** or **Removing**. The ticket and any webhook carry only the changes, and MSPortal does not change the mailboxes itself.
+
+- Mailboxes and permissions come from the last nightly CIPP sync. Keep **Exchange mailboxes** and **Mailbox permissions** on under [Choose data](/user-guides/integrations/enable-cipp-integration). Until a company's have synced, the form says so and the field cannot be answered, so keep it **Optional** if some of your companies are not in CIPP.
+- Only access given to the person directly is shown, not access through a group.
+- Client users never see mailboxes hidden from the address list. Your own staff do.
+- Anyone who can see the field can see a colleague's mailbox access. To limit that, see [Choose who sees a field](#choose-who-sees-a-field).
+
 ### Choose who sees a field
 
 Every field is visible to everyone who can open the form. To limit one, expand it and choose under **Who can see this**:
@@ -403,6 +432,7 @@ This works alongside [approval chains](/user-guides/ticketing/ticket-approval-ch
 | **PSA Classification** | Let the requester choose an allowed PSA type, and optionally a subtype or Halo category |
 | **Hudu / IT Glue Asset Field** | Shown only when Hudu or IT Glue is connected |
 | **Microsoft 365 / Google Group** | Pick groups, or [change the groups one person is in](#change-the-groups-a-person-is-in). Named **Microsoft 365 Group** or **Google Group** when only one of the two is connected, and hidden when neither is. |
+| **Shared Mailbox Access** | [Change what one person can do with shared mailboxes](#change-a-persons-shared-mailbox-access). Shown only when CIPP is connected. |
 | **Embedded Template** | Pull another template's questions inline as a sub-card. Each embedded template creates its own ticket. See [Embedded Templates](#embedded-templates). |
 | **Label (display text)** | Read-only rich text for a notice or instructions. Write it in **Label Content**. Turn on **Require acknowledgment** to add a checkbox (default text "I have read and agree") that the requester must tick before submitting. The ticket records the acknowledgment. |
 
