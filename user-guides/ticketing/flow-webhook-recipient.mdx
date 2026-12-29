@@ -286,6 +286,8 @@ When every attempt failed, for example because your workflow was down longer tha
 
     A group field that [changes a person's groups](/user-guides/ticketing/how-to-create-a-ticket-template#change-the-groups-a-person-is-in) sends an object with two lists of names: `{ "add": ["Sales"], "remove": ["All Staff"] }`.
 
+    A [shared mailbox access](/user-guides/ticketing/how-to-create-a-ticket-template#change-a-persons-shared-mailbox-access) field sends three lists of text: `{ "add": ["Billing (Full Access and Send As)"], "change": ["Sales (Send As, was Full Access)"], "remove": ["HR"] }`. To act on it, read `field_details` instead.
+
     A field [limited to certain people](/user-guides/ticketing/how-to-create-a-ticket-template#choose-who-sees-a-field) is `null` when the requester could not see it.
   </Accordion>
 
@@ -308,6 +310,13 @@ When every attempt failed, for example because your workflow was down longer tha
         "add":    [{ "name": "Sales", "email": "sales@example.com",
                      "directory": "m365", "directory_id": "02bd9fd6-..." }],
         "remove": []
+      },
+      "mailboxes": {
+        "type": "mailbox_access_changes", "person_field": "employee",
+        "mailboxes": [{ "name": "Billing", "email": "billing@example.com",
+                        "directory": "m365", "directory_id": "9f1c2a44-...",
+                        "old_access": ["FullAccess"], "new_access": ["SendAs"],
+                        "grant": ["SendAs"], "revoke": ["FullAccess"] }]
       }
     }
     ```
@@ -318,6 +327,7 @@ When every attempt failed, for example because your workflow was down longer tha
     | `groups` | A group field that is not linked to a person. |
     | `group_changes` | A group field linked to a person: the groups to `add` and `remove`. Left out when any of those groups could not be read, so the lists are always complete. |
     | `directory_detail` | A field filled in from a person's account. `old_value` is what the directory held when the request was submitted, and `new_value` is the answer. They match when nothing was changed. A field left blank is not listed. |
+    | `mailbox_access_changes` | A shared mailbox access field: one entry for each mailbox that changes. Permissions are `FullAccess` and `SendAs`. `grant` and `revoke` are what turns `old_access` into `new_access`. |
 
     `directory` is `m365` or `google_workspace`, and `directory_id` is the object's ID there (the Microsoft Entra object ID for Microsoft 365). Both are `null` for a person with no synced directory account. `old_value` comes from the last directory sync, so read the current value before you overwrite it.
   </Accordion>
