@@ -1,12 +1,12 @@
 ---
 title: 'Financial Reporting'
-description: 'Compare revenue with support effort and endpoints for each client, and review revenue trends across complete months.'
+description: 'Compare revenue with support effort and endpoints for each client, review revenue trends across complete months and see your annual run rate and 12-month forecast.'
 icon: 'dollar-sign'
 ---
 
 Financial Reporting shows each client's revenue next to the support effort and endpoints behind it. Each company gets a letter grade so you can find your best and weakest accounts quickly. It is for MSP staff.
 
-Financial Reporting lives in **MSP Tools > Client Success** as two tabs: **Financial** for the per-company table and **Revenue Trends** for monthly revenue history.
+Financial Reporting lives in **MSP Tools > Client Success** as two tabs: **Financial** for the per-company table and **Revenue Trends** for monthly revenue history, your annual run rate and a 12-month forecast.
 
 ## Before you start
 
@@ -166,6 +166,65 @@ Click a legend item to hide or show a series in the chart. This does not reclass
 
 Revenue Trends shows monthly revenue history. The **Financial** tab shows monthly-average metrics for the period you picked. A trend total for a window does not equal one company's monthly-average MRR.
 
+## Forecast the next 12 months
+
+The **Revenue forecast** section at the end of the **Revenue Trends** tab shows your annual run rate and a forecast for the next 12 months.
+
+| Figure | What it is |
+| --- | --- |
+| **Annual run rate** | All revenue in an average completed month × 12, past one-time sales included. |
+| **12-month forecast** | Your average recurring revenue for each of the next 12 months, plus planned Planner work. |
+| **Overdue, not counted** | Open Planner work dated before this month. It shows only when there is some. |
+
+The forecast is usually lower than the run rate. Past one-time sales count in the run rate but are not repeated in the forecast. New projects count once they are in Planner with a cost and a date.
+
+<Frame caption="Branch preview with sample data: the annual run rate and 12-month forecast above the monthly table.">
+  <img src="/images/product/revenue-forecast-section-desktop.png" alt="Revenue forecast section with Annual run rate, 12-month forecast and Overdue figures above a table of 12 months" width="1440" height="900" />
+</Frame>
+
+The table shows **Recurring revenue**, **Planner** and **Total** for each month, starting with the current one. The last row adds up the 12 months. These are estimates, not booked revenue.
+
+<Steps>
+  <Step title="Open the forecast">
+    On **MSP Tools > Client Success**, click the **Revenue Trends** tab and scroll to **Revenue forecast**. It follows the company selector at the top of the app.
+  </Step>
+  <Step title="Choose the months to average">
+    Open **Average over** and pick **3 months** or **6 months**. The default is 6 months. The line under **Annual run rate** shows the months used.
+  </Step>
+  <Step title="Set the chance for each status">
+    Click **Assumptions**. Under **Chance of going ahead**, set a percentage for each open Planner status, your custom statuses included. Then click **Apply**.
+  </Step>
+  <Step title="Check what was left out">
+    In **Assumptions**, **Open Planner items above 0%** lists how many items are counted and why the others are not.
+  </Step>
+</Steps>
+
+<Frame caption="Branch preview with sample data: the Forecast assumptions dialog.">
+  <img src="/images/product/revenue-forecast-assumptions-desktop.png" alt="Forecast assumptions dialog with a percentage for each Planner status and counts of items counted and left out" width="1440" height="900" />
+</Frame>
+
+### How the forecast is built
+
+- **Averages** use completed months only. A month with no revenue counts as zero. Months before your first revenue are not counted, so a client billed for two months is averaged over two.
+- **Recurring revenue** is what your categories in [Financial Reporting settings](/user-guides/settings/financial-reporting) mark as recurring. **Assumptions** shows how much of an average month that is.
+- **Planner costs** count in the month they are due, multiplied by the chance for their status. Monthly costs repeat until their end date. Annual costs are spread over 12 months.
+- **Recurring work already in progress** is assumed to be billed, so it is not added again.
+
+| Status | Default chance |
+| --- | --- |
+| **Not Started** | 25% |
+| **Pending Approval** | 50% |
+| **In Progress** | 90% |
+| **On Hold** | 0% |
+
+A custom status starts with the percentage of the status it counts as. The forecast uses these percentages, not the item's own **Probability of success**.
+
+<Note>
+The percentages change only your current view. They are not saved, and reloading the page restores the defaults.
+</Note>
+
+Items that belong to a client billed in another currency are counted but not added. Amounts are never converted. The **Planner** column needs permission to read Planner.
+
 ## Troubleshooting
 
 | Problem | What to do |
@@ -176,6 +235,10 @@ Revenue Trends shows monthly revenue history. The **Financial** tab shows monthl
 | EHR shows a dash although revenue exists | The company has less than one support hour per month. Check support hours and the support boards in settings. |
 | Numbers differ from your PSA | Compare company mapping, period totals against monthly averages, revenue category rules, billing cadence and sync freshness. Open the linked values to see the records. |
 | Revenue Trends omits this month | It uses complete months only. Use the **Financial** tab with **Current Month** for the month in progress. |
+| **12-month forecast** shows a dash and **No recurring categories** | Set which revenue is recurring in [Financial Reporting settings](/user-guides/settings/financial-reporting). |
+| **Annual run rate** shows a dash | There is no completed month of revenue yet. Check your PSA sync and company mapping. |
+| The **Planner** amounts are lower than expected | Click **Assumptions** and check the items that are overdue, undated or dated after the 12 months. |
+| The page says **The forecast could not be loaded** | Click **Retry**. Revenue history above the forecast stays available. |
 | A settings change has not shown up | Saving starts a background recalculation. Wait a few minutes. Client Health updates on its own refresh. |
 
 ## Frequently asked questions
@@ -198,6 +261,12 @@ Revenue Trends shows monthly revenue history. The **Financial** tab shows monthl
   </Accordion>
   <Accordion title="Does Rolling 90-day average use the last 90 days?">
     No. It compares the latest three complete months with the three before.
+  </Accordion>
+  <Accordion title="Why is the 12-month forecast lower than my annual run rate?">
+    The run rate includes past one-time sales, such as projects and hardware. The forecast repeats only recurring revenue and adds the work you have planned.
+  </Accordion>
+  <Accordion title="Does changing the percentages change the forecast for my team?">
+    No. They apply only to your current view and reset when you reload the page.
   </Accordion>
   <Accordion title="Does Licensed users count a person with two plans twice?">
     No. Each person counts once across the plans chosen in settings. Add-ons such as Copilot, Teams Phone or E5 Security never count.
