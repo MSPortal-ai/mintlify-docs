@@ -103,7 +103,7 @@ The **Trigger** list depends on the entity.
 - **Survey Response** only offers **Survey Response Received**.
 - **Onboarding** only offers **Onboarding Event**.
 - **CIPP finding** only offers **Scheduled**.
-- **Client User** only offers **User Added**.
+- **Client User** only offers **User Added** and **First Microsoft 365 Sign-in**.
 - All other entities offer **Date Threshold** and **Scheduled**.
 
 <Tabs>
@@ -149,6 +149,9 @@ The **Trigger** list depends on the entity.
   <Tab title="User Added">
     Acts on each client user a set number of days after they're added to MSPortal, by an import rule or by hand. Choose **Client User** as the entity. See [Act after a user is added](#act-after-a-user-is-added).
   </Tab>
+  <Tab title="First Microsoft 365 Sign-in">
+    Acts on each client user a set number of days after they first sign in to Microsoft 365. Choose **Client User** as the entity. See [Act after a first Microsoft 365 sign-in](#act-after-a-first-microsoft-365-sign-in).
+  </Tab>
 </Tabs>
 
 To act on a group of matches at once instead of one at a time, see [Bundling automation matches](/user-guides/settings/automation/bundling).
@@ -165,13 +168,42 @@ Use the **Client User** entity with the **User Added** trigger to act on new cli
 - It skips anyone disabled, guest, shared and service accounts, and people in an archived company.
 - A person counts as added when MSPortal created their portal user, by an import or by hand. Later syncs that update them don't restart the wait.
 - People whose wait had already passed when you turned the rule on are skipped, so turning it on never emails everyone imported earlier. Turning the rule off and on again, or changing its conditions or companies, starts the count again from that day. Changing only the wait doesn't: a longer wait never reaches people who were already past it, and a shorter one keeps everyone who is waiting.
-- Fields you can use in conditions: **Full Name**, **Email**, **Company Name**, **Role**, **PSA Contact Type** (the contact types your PSA syncs), **Added By** (**By hand or from a file**, **Microsoft 365**, **Google Workspace**, **Autotask**, **ConnectWise**, **HaloPSA**, **NinjaOne Ticketing** or **Syncro**), **Invited**, **Has Signed In** and **Added to MSPortal**. Use the rule's **Scope** to pick companies.
+- Fields you can use in conditions: **Full Name**, **Email**, **Company Name**, **Role**, **PSA Contact Type** (the contact types your PSA syncs), **Added By** (**By hand or from a file**, **Microsoft 365**, **Google Workspace**, **Autotask**, **ConnectWise**, **HaloPSA**, **NinjaOne Ticketing** or **Syncro**), **Invited**, **Has Signed In to MSPortal** and **Added to MSPortal**. Use the rule's **Scope** to pick companies.
 - Actions: **Send portal welcome email** sends the welcome email, or **Send Email** with **To** set to **The person** sends your own email.
 - Use this rule to send the welcome email after a wait or only to people who match your conditions. To send it as soon as people are imported, use **Invite** on the [import rule](/user-guides/settings/automatic-import#invite-new-people-automatically) instead.
 - Don't use both for the same people. If an import rule with **Invite** on also covers them, the import sends the welcome email when it imports them and this rule skips them as already invited, so nobody gets it twice but nobody waits either. The **Review** step lists those imports, and you can turn **Invite** off on them there. If the rule reaches only some of the people an import brings in (chosen companies, companies left out, or conditions on who they are), it says so: turning **Invite** off then leaves the people the rule doesn't cover with no welcome email.
 - Two rules that send the welcome email to the same people still send it once per person, from whichever reaches them first. The **Review** step names the other rule.
 
 The [Delayed portal welcome email](/user-guides/settings/automation/examples#import-a-built-in-rule-set) rule set builds this rule for you.
+
+### Act after a first Microsoft 365 sign-in
+
+Accounts are often created before someone starts. Use the **Client User** entity with the **First Microsoft 365 Sign-in** trigger to act once a person has started, for example to send the portal welcome email 3 days after they first sign in to Microsoft 365.
+
+| Field | What it does |
+|-------|--------------|
+| **Wait (days)** (required) | Days after the person's first Microsoft 365 sign-in, from 0 to 365. The default is 7. With 0, the rule acts at the first daily check after the sign-in reaches MSPortal |
+
+**What you need:**
+
+- [CIPP](/user-guides/integrations/enable-cipp-integration) connected, with the client's Microsoft tenant matched to their company.
+- Entra ID P1 or P2 in the client's Microsoft 365, for example through Microsoft 365 Business Premium. Without it, Microsoft doesn't share sign-in dates.
+
+The rule shows how many companies in its scope report no Microsoft 365 sign-ins. Click **View companies** to see which ones and why. The rule can't act on their users, so use **User Added** for those companies instead.
+
+**What to know:**
+
+- Sign-ins reach MSPortal one to two days late. The wait counts from the sign-in itself, so a wait of 3 days or more is usually not affected.
+- Only sign-ins after you turn the rule on count. Anyone who had already signed in is skipped, so turning it on never emails people who started earlier. People who first sign in during the first two days after you turn it on may be skipped too.
+- When you connect CIPP, or a client gets Entra ID P1, everyone who has already signed in by then is skipped.
+- Turning the rule off and on again starts over from that day. Changing its conditions or companies keeps everyone who is still waiting.
+- A failed sign-in doesn't count. Guests, shared mailboxes, rooms, service accounts and disabled accounts are skipped.
+- People match by their Microsoft account, wherever they were imported from. Someone with no linked Microsoft account matches by email address, within their own company.
+- Conditions and actions are the same as for [User Added](#act-after-a-user-is-added). **Has Signed In to MSPortal** is about MSPortal, not Microsoft 365.
+- Leave **Invite** off on the [import rules](/user-guides/settings/automatic-import#invite-new-people-automatically) this rule covers, or people are invited as soon as they're imported. Nobody gets the welcome email twice.
+- **Run Test** on a rule that is off, or not saved yet, lists people who already signed in, so you can check your conditions. Turning the rule on doesn't email them.
+
+The [Welcome email after first Microsoft 365 sign-in](/user-guides/settings/automation/examples#import-a-built-in-rule-set) rule set builds this rule for you.
 
 ## Conditions (optional)
 
