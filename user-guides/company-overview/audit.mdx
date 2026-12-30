@@ -66,7 +66,7 @@ Ready and Unconfirmed are separate on purpose. Some values can be present but wr
 
 Rows are companies. Columns are your requirements, grouped by area: Profile, Team, Integrations, Delivery, Engagement, and Operations.
 
-Checks with a setup destination link to the relevant page, so you can open a gap in a new tab with cmd-click or middle-click without losing your place in the grid. Requirements added in the last 30 days carry a **New** badge, so a score that moved because the bar was raised is easy to tell apart from a score that slipped.
+Checks with a setup destination link to the relevant page, so you can open a gap in a new tab with cmd-click or middle-click without losing your place in the grid.
 
 ### Filtering
 
@@ -74,11 +74,10 @@ Every column filters in place, including:
 
 - **Company**, as a multi-select list
 - **Score** and **Open**, as numeric ranges
-- **Worst status**, to find every client with something missing
-- **Owning role**, to see everything a role is behind on
-- **Owner**, to see everything one person is behind on
+- **Each requirement**, by check state
+- **Each team role**, by who holds it. These columns are hidden until you turn them on in the column menu, and need permission to read company settings and users
 
-Filters combine and page through matching companies. Use **Check owner** to select **Mine**, **Everyone** or an available owner; scores and totals then reflect that owner’s checks. **Hide completed checks** hides requirement columns that are ready or not applicable for every company on the current page. It does not exempt requirements or remove completed records.
+Filters combine and page through matching companies. Use **Check owner** to select **Mine**, **Everyone** or one person. You then see every check that person could fix: the ones they own, and the ones they support. A check they only support shows its owner's name under the status. Scores and totals count only the checks they own. **Hide completed checks** hides requirement columns that are ready or not applicable for every company on the current page. It does not exempt requirements or remove completed records.
 
 ### Freshness
 
@@ -111,7 +110,7 @@ Click a company name to open its drilldown. This evaluates live rather than read
 
 - What the requirement is and what state it is in
 - What the check actually found, for example which fields are blank or which roles have no holder
-- Who owns it
+- Who owns it, and who supports it
 - A **Fix** button that opens the page that resolves it
 
 Two actions are available with the Manage permission:
@@ -129,12 +128,12 @@ Confirmations and exemptions are both listed further down the drilldown so eithe
 
 ## Readiness by owner
 
-The **By owner** view rolls readiness up per person, based on who holds the primary owning role for each requirement at each company.
+The **By owner** view rolls readiness up per person, based on who owns each check at each company. Checks a person only supports are not counted here.
 
 | Column | Description |
 |--------|-------------|
-| **Person** | The team member who holds the owning role |
-| **Roles** | Which owning roles they hold |
+| **Person** | The team member who owns the checks |
+| **Roles** | Which primary or supporting roles they hold |
 | **Companies** | How many clients they own readiness for |
 | **Ready** | Share of their checks that are ready |
 | **vs team** | Their ready rate as a multiple of the team average |
@@ -176,7 +175,7 @@ Each requirement has these settings.
 | **Configuration** | The specifics, picked from your own data: your roles, your custom fields, your compliance groups, your report templates |
 | **Name (optional)** | A label that replaces the default one |
 | **Primary owner** | The role that carries this in the score |
-| **Supporting roles** | Other roles that should see the work |
+| **Supporting roles** | Other roles that can fix it. Their holders see the check under **Check owner**, but it does not count in their score |
 | **Needs a person to confirm it** | Requires a confirmation on top of the data check |
 | **On** | Whether the requirement is measured at all |
 
@@ -201,7 +200,11 @@ Create or edit a requirement in its dialog and click **Save**. Changing its **On
 
 ### Primary owner versus supporting roles
 
-The split matters. The work list shows a failing check to every role that could fix it, so nobody is left out. The score counts each check once, against the primary owner, so a portfolio total always matches the real number of gaps.
+The split matters. The work list shows a failing check to every role that could fix it, so nobody is left out. Choose **Mine** under **Check owner** to see yours. The score counts each check once, against the primary owner, so a portfolio total always matches the real number of gaps.
+
+If nobody holds the primary role at a company, the holder of a supporting role becomes the owner there. If several people hold the same role, the one assigned first is the owner and the others support the check.
+
+A role here never gives someone access to Account Readiness. They still need **Account Readiness: Read**.
 
 ## Excluding a company
 
@@ -262,7 +265,7 @@ Some clients are not meant to be measured at all. Use the company row or bulk **
     No. It hides columns completed for every company on the current page. It does not change requirements or exemptions.
   </Accordion>
   <Accordion title="Does Check owner leave the score unchanged?">
-    No. The owner scope changes which checks contribute to the shown scores and totals. Confirm the owner scope before comparing results.
+    No. The shown scores and totals count only the checks that person owns. A company where they only support checks shows **No score**. Confirm the owner scope before comparing results.
   </Accordion>
   <Accordion title="Is there one final Save for readiness changes?">
     No. Confirmation and exemption-removal actions, requirement switches and reorder controls can save immediately. Requirement and bulk dialogs have their own submit actions.
