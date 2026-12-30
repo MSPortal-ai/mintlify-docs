@@ -34169,7 +34169,9 @@
             "type": "object",
             "properties": {
               "amount": {
-                "type": "number"
+                "type": "number",
+                "nullable": true,
+                "description": "Null when the linked user lacks the read_voice_calls permission"
               },
               "currency": {
                 "type": "string",
@@ -44908,7 +44910,7 @@
     "/api/public/v1/budgets/products": {
       "get": {
         "summary": "List budget products",
-        "description": "Retrieve a paginated list of products that can be used in budget line items.",
+        "description": "Retrieve a paginated list of products that can be used in budget line items. Requires `budgets.read` and the write_budgets permission.",
         "tags": [
           "Budgets"
         ],
@@ -82479,7 +82481,7 @@
     "/api/public/v1/m365/licenses": {
       "get": {
         "summary": "List M365 licenses",
-        "description": "Microsoft 365 license SKUs with consumed/enabled units, assigned user counts, renewal dates and subscription status; one row per company + SKU. Requires `m365.read`, the linked user's read_m365 permission and a company with Microsoft 365 connected.",
+        "description": "Microsoft 365 license SKUs with consumed/enabled units, assigned user counts, renewal dates and subscription status; one row per company + SKU. Requires `m365.read`, the linked user's read_m365 and read_cloud_licenses permissions and a company with Microsoft 365 connected.",
         "tags": [
           "Microsoft 365"
         ],
@@ -82556,7 +82558,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365, or no company has Microsoft 365 connected",
+            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365 or read_cloud_licenses (both are required), or no company has Microsoft 365 connected",
             "content": {
               "application/json": {
                 "schema": {
@@ -82633,7 +82635,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365, or no company has Microsoft 365 connected",
+            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365 or read_cloud_licenses (both are required), or no company has Microsoft 365 connected",
             "content": {
               "application/json": {
                 "schema": {
@@ -82805,7 +82807,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365, or no company has Microsoft 365 connected",
+            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365 or read_cloud_users (both are required), or no company has Microsoft 365 connected",
             "content": {
               "application/json": {
                 "schema": {
@@ -83031,7 +83033,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365, or no company has Microsoft 365 connected",
+            "description": "Forbidden - missing scope (m365.read), the linked user lacks read_m365 or read_cloud_domains (both are required), or no company has Microsoft 365 connected",
             "content": {
               "application/json": {
                 "schema": {
