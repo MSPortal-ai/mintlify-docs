@@ -4,7 +4,7 @@ description: 'Connect an AI client to your MSPortal account, limit access, revie
 icon: 'plug'
 ---
 
-The MSPortal MCP server lets a compatible AI client, such as Claude, Cursor, Codex or Gemini CLI, use portal tools under your account's access. This guide is for MSP staff and API consumers who connect an external AI client. It is separate from the built-in Home assistant. Sign-in uses a browser and OAuth, so there is no API key to copy.
+The MSPortal MCP server lets a compatible AI client, such as Claude, Cursor, Codex or Gemini CLI, use portal tools under your account's access. This guide is for MSP staff and API consumers who connect an external AI client. Your clients' own users can connect too, once you [turn it on for their role](#let-client-users-connect). It is separate from the built-in Home assistant. Sign-in uses a browser and OAuth, so there is no API key to copy.
 
 ## Before you start
 
@@ -250,9 +250,36 @@ To test it, ask: "Use Ron to brief me on [client name]." Check that the assistan
 If you installed Ron before December 22, 2026, replace it with this version. Older copies were written for a tool list that MSPortal has since replaced. In Claude, delete the old skill before you upload the new one. The commands above replace the old files for you.
 </Note>
 
+## Let client users connect
+
+Client users, such as a co-managed IT team, can connect their own AI app to your portal. It is off for every Company role until you turn it on.
+
+<Steps>
+  <Step title="Open the Company role">
+    Go to **Settings > Users & Roles > Roles > Company Roles** and edit the role. You need write access to Company users.
+  </Step>
+  <Step title="Set MCP Server under AI access">
+    Choose **Read** or **Write**, then save. It applies to everyone who holds the role.
+  </Step>
+  <Step title="Tell them where to connect">
+    They open **User Settings > MCP Server**, copy the server URL into their AI app, sign in to your portal and approve the app.
+  </Step>
+</Steps>
+
+| Level | What their AI app can do |
+| --- | --- |
+| **Read** | View what the role can already open in your portal, for their own company. |
+| **Write** | Also create tickets, change ticket status and add public notes. Each one still needs the matching ticket permission on the role. |
+
+- The app sees only the user's own company. Someone you gave access to several companies, such as a parent company's administrator, sees the same companies as in the portal.
+- Ticket and project fields you hide from clients stay hidden, and so do internal notes.
+- Some tools are for MSP staff only, whatever the role allows. A client user's app does not list them.
+- Removing the permission stops their apps on the next request.
+- If you raise a role from Read to Write, people who already connected must connect the app again to use it.
+
 ## Manage connected clients
 
-Open **Settings > MCP Server** and scroll to **Connected clients**. It lists the applications you have authorized, each with an **MSPortal** or **External app** badge, the **Last authorized** time, the number of active sessions and the number of scopes. It shows only your own connections, not those of other users.
+Open **Settings > MCP Server** and scroll to **Connected clients**. It lists the applications you have authorized, each with an **MSPortal** or **External app** badge, the **Last authorized** time, the number of active sessions and the number of scopes. It shows only your own connections.
 
 <Steps>
   <Step title="Find the client">
@@ -268,6 +295,10 @@ Open **Settings > MCP Server** and scroll to **Connected clients**. It lists the
 
 Revoking ends the client's grant and refresh sessions. An access token already issued can work until it expires, up to about 15 minutes. To block access sooner, ask your MSP administrator to remove your **MCP Server** permission, which MSPortal checks on every request. Revoking does not take back data the client already received, undo finished actions or remove the client's local server entry.
 
+### See everyone's connections
+
+With **MCP Server** manage access, **Settings > MCP Server** has a **Connections** tab. It lists each app your staff and your clients' users have connected, with the person, their company, the access it has and when it was last authorized. Filter any column from its header. Select **Revoke** on a row to disconnect that app for that person. They can connect it again while their role has MCP access.
+
 ## Troubleshooting
 
 | Problem | What to do |
@@ -276,6 +307,8 @@ Revoking ends the client's grant and refresh sessions. An access token already i
 | The consent page says MCP access is not permitted | Your role does not include the MCP Server permission. Ask your MSP administrator. |
 | The browser sign-in does not open | Run your client's authenticate step again, such as `/mcp` in Claude Code, `codex mcp login msportal` in Codex or **Connect** in Cursor. Check that your client supports remote HTTP and OAuth. |
 | You see the wrong company or tenant | Stop. Call **get_current_user**, check the identity and the regional URL, then reconnect if needed. |
+| A client user sees "MCP access is off for your role" | Turn on **MCP Server** under **AI access** in their Company role. |
+| You see "You're impersonating a user" while connecting | Stop impersonation first. An app connects to your own account, not theirs. |
 | A tool is missing | Find its grouped tool in the reference. Then check the server version, the areas you approved, your permissions, integrations and your client's tool selection. |
 | Your client has too many tools | Refresh the client's tool list. Reconnect and approve fewer areas, and check other connected servers. |
 | A confirmation expired | Request a new proposal and review it. The old one was not saved. |
