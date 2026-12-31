@@ -39,11 +39,13 @@ The **Licenses** tab lists paid licenses for a reason shown in the **Reason** co
 
 | Reason | What it means | Source |
 | --- | --- | --- |
-| **Disabled account** | A paid Microsoft 365 license is still assigned to an account that is disabled. Each license is its own row. | Microsoft 365 |
+| **Disabled account** | A paid Microsoft 365 license is still assigned to an account that is disabled, according to Microsoft 365 or CIPP. Each license is its own row. | Microsoft 365, or CIPP when only CIPP reports the account as disabled |
 | **No sign-in for 30+ days** | CIPP reports no sign-in on the account for 30 days or more, and the account still holds at least one paid Microsoft 365 license. **Count** shows how many, and **License** names them. | CIPP |
 | **Spare seats** | A paid subscription has seats nobody is assigned. **Count** shows the unassigned seats, with the number purchased beside it. | Microsoft 365, Adobe or Google Workspace |
 
-Free, trial, viral and zero-cost licenses are never listed. Storage add-ons sold by the gigabyte do not count as spare seats. An account already listed for a disabled-account license is not listed again for inactivity. **No sign-in for 30+ days** uses only CIPP connections that are active and not paused.
+Free, trial, viral and zero-cost licenses are never listed. Storage add-ons sold by the gigabyte do not count as spare seats. An account already listed for a disabled-account license is not listed again for inactivity. Both reasons use only CIPP connections that are active and not paused.
+
+If Microsoft 365 and CIPP disagree on whether an account is disabled, Cleanup goes by whichever recorded a change to the account last.
 
 Google doesn't report how many seats were bought, so a Google Workspace license is listed for spare seats only when the company has a matching Sherweb subscription with more seats than assigned users. The match is the same one **Cloud > Licenses** uses. See [Google Workspace seat counts from Sherweb](/msp-guides/cloud/licenses#google-workspace-seat-counts-from-sherweb).
 
@@ -55,10 +57,11 @@ The summary rail above the table shows:
 - **Inactive accounts**: accounts with a paid license and no sign-in for 30+ days.
 - **Spare seats**: unassigned paid seats, and how many subscriptions they come from.
 - **Kept**: items your team chose to keep. Click it to open the **Kept** tab.
+- **Review due**: kept items whose review date has passed. They stay off this list until someone decides. Click it to [review them](#review-items-that-are-due). It shows only when something is due.
 
 Click **On disabled accounts**, **Inactive accounts** or **Spare seats** to filter the table to that reason. Click the same card again to clear the filter.
 
-The table also shows **User**, **License**, **Count**, **Last sign-in** and **Source**. A **Disabled** tag beside a user on an inactive-account row means the account is disabled too.
+The table also shows **User**, **License**, **Count**, **Last sign-in** and **Source**. **Source** is where MSPortal read the row, not who sold the license.
 
 ### Renewal and term
 
@@ -77,6 +80,17 @@ When no distributor subscription matches, or more than one does, **Term** says w
 
 In the **Term** filter, **Monthly** includes **Monthly (assumed)**. Choose **No confirmed term** to list every license without a confirmed term, or choose both to see them together. **Export CSV** uses the same wording in its **Term** column.
 
+### Who sold the license
+
+**Sold by** names the distributor, so you know where to reduce the seats: **Pax8** or **Sherweb**. It uses the same match as **Term**: the same product, company and number of seats, and a matching renewal date.
+
+- When several distributor subscriptions match and one distributor sold them all, **Sold by** names it, even if **Term** can't tell which one applies.
+- An inactive account shows a distributor only when it sold all of the account's paid licenses.
+- **Not confirmed** means nothing matches, or the match doesn't settle it. The license may be bought directly or elsewhere, or its seat count, renewal date or company mapping may not line up. Check the subscription and the company mapping before you decide.
+- **Sold by** needs **Read** on **Storefront**. Without it, every license says **Not confirmed**.
+
+Filter by **Sold by** to list one distributor's licenses, or **Not confirmed** to find the ones to look into. **Export CSV** includes the column.
+
 ## Review idle agents
 
 The **Idle agents** tab lists agents whose own vendor has not heard from them for a while, one row per device. A device with a stale Huntress agent and a stale Addigy agent is one row that shows both agents.
@@ -94,7 +108,7 @@ Agents come from Huntress, NinjaOne, Datto RMM, N-able N-central, Addigy, Intune
 
 Agents are grouped by the device they're matched to on **Devices**. An agent that isn't matched to a device still appears, as a row of its own with **Not matched to a device** under its name.
 
-The summary rail shows **Idle agents** (and how many tools they come from), **Devices** (one per row, including agents not matched to a device) and **Kept**. Click **Idle agents** to clear the table's filters.
+The summary rail shows **Idle agents** (and how many tools they come from), **Devices** (one per row, including agents not matched to a device), **Kept** and, when kept agents are due for review, **Review due**. Click **Idle agents** to clear the table's filters.
 
 Column filters apply to agents: a row lists the agents that match, and appears when at least one does. Sorting by **Agent**, **Last check-in** or **Idle for** uses the row's agents.
 
@@ -108,7 +122,7 @@ The **Duplicate records** tab lists machines an RMM lists more than once, usuall
 
 Duplicates are listed whatever their age, so they don't need the **Idle for at least** threshold to show. Records come from NinjaOne, Datto RMM, N-able N-central and Addigy integrations that are active and not paused. Two separate integrations of the same RMM each listing the machine once are not duplicates. Archived devices are left out.
 
-The summary rail shows **Duplicate records** (and how many tools they come from), **Devices** and **Kept**. Click **Duplicate records** to clear the table's filters.
+The summary rail shows **Duplicate records** (and how many tools they come from), **Devices**, **Kept** and, when kept agents are due for review, **Review due**. Click **Duplicate records** to clear the table's filters.
 
 When you remove a duplicate in the RMM, it leaves this list after the RMM's next sync.
 
@@ -116,7 +130,7 @@ When you remove a duplicate in the RMM, it leaves this list after the RMM's next
 
 All three candidate tabs work the same way:
 
-- Filter from the column headers. **Reason**, **Source**, **Term**, **Agent**, **RMM** and **Company** take a list of values, **Count** and **Idle for** take a range, **Last sign-in**, **Renews / Expires** and **Last check-in** take a date range, and **User**, **License** and **Device** take text.
+- Filter from the column headers. **Reason**, **Source**, **Term**, **Sold by**, **Agent**, **RMM** and **Company** take a list of values, **Count** and **Idle for** take a range, **Last sign-in**, **Renews / Expires** and **Last check-in** take a date range, and **User**, **License** and **Device** take text.
 - Click a column header to sort.
 - Use **Columns** to show or hide columns.
 - Click **Export CSV** to download every row that matches your filters, across all pages. The file adds columns the table does not show, such as the sign-in name, license code, purchased and assigned seats, auto-renewal, and each agent's vendor ID. The idle agents file has one line per agent, and says whether the agent is matched to a device. The duplicate records file has one line per duplicate, with the record in use beside it.
@@ -150,7 +164,7 @@ Select items and choose **Actions > Create ticket**, or choose **Create ticket**
 
 ## Keep an item
 
-Some candidates stay on purpose: a shared mailbox, an account on legal hold, a spare laptop in a cupboard. Keep them, and they leave the list until you remove the keep or their review date passes.
+Some candidates stay on purpose: a shared mailbox, an account on legal hold, a spare laptop in a cupboard. Keep them, and they leave the list until you remove the keep.
 
 <Steps>
   <Step title="Open the row menu">
@@ -160,7 +174,7 @@ Some candidates stay on purpose: a shared mailbox, an account on legal hold, a s
     **Reason** is required, up to 2,000 characters. It stays with the keep so anyone can see why the item stayed.
   </Step>
   <Step title="Set a review date (optional)">
-    Pick a **Review after** date to bring the item back for another look. Leave it empty to keep the item until someone removes the keep.
+    Pick a **Review after** date to be asked again whether the reason still holds. Leave it empty to keep the item until someone removes the keep.
   </Step>
   <Step title="Click Keep">
     The item leaves the list, and the **Kept** count in the summary rail goes up.
@@ -169,29 +183,53 @@ Some candidates stay on purpose: a shared mailbox, an account on legal hold, a s
 
 To keep several items with one reason, select their checkboxes, then choose **Actions > Keep**. Items someone else kept in the meantime, or that are no longer reported, are skipped, and the confirmation says how many.
 
-When a review date passes, the item returns to its list with a **Review due** tag. Hover the tag to read the reason it was kept.
+When a review date passes, the item moves to **Review due** on the **Kept** tab. See [Review items that are due](#review-items-that-are-due).
+
+If an account you kept for **No sign-in for 30+ days** is later disabled, the keep still covers it.
 
 ### Kept agents and automatic device cleanup
 
 A duplicate record is the same item as that record's agent on **Idle agents**, so keeping it on either tab hides it from both.
 
-Keeping an agent also protects its device from MSPortal's automatic device cleanup, and stops Huntress idle-agent retirement from removing it. The protection ends when you remove the keep or its review date passes.
+Keeping an agent also protects its device from MSPortal's automatic device cleanup, and stops Huntress idle-agent retirement from removing it. The protection lasts until you remove the keep, including while the agent waits for review.
 
 ## Manage kept items
 
-The **Kept** tab lists every keep in the selected companies with its **Item**, **Type** (**License** or **Agent**), **Reason**, **Kept by**, **Kept on**, **Review after** and **Status**. The summary rail counts items that are **Kept** and items whose **Review due** date has passed. Click either card to filter the table to that status.
+The **Kept** tab lists every keep in the selected companies with its **Item**, **Type** (**License** or **Agent**), **Reason**, **Kept by**, **Kept on**, **Review after** and **Status**. The summary rail counts items that are **Kept** and items that are **Review due**. Click either card to filter the table to that status.
 
 | Status | Meaning |
 | --- | --- |
 | **Kept** | The item is out of the cleanup lists. |
-| **Review due** | The review date has passed, and the item is back on its list. |
+| **Review due** | The review date has passed. The item stays out of the cleanup lists until someone keeps it again or removes the keep. |
 | **Removed** | The keep was removed or replaced. Shown only with **Show removed**. |
 
 - **Edit keep…** in the row menu changes the reason or the review date. Click **Save** to replace the keep.
-- **Remove keep** in the row menu asks you to confirm, then returns the item to its cleanup list.
+- **Remove keep** in the row menu asks you to confirm. The item returns to its cleanup list if it's still reported.
 - To remove several keeps, select them and choose **Actions > Remove keep**.
 - Turn on **Show removed** to see the history, including who removed each keep and when.
 - **Export CSV** downloads the kept items that match your filters.
+
+### Review items that are due
+
+Once a review date passes, the item waits under **Review due** with the reason it was kept, who kept it and when. Nothing is decided for you, and the item stays off the cleanup lists while it waits.
+
+<Steps>
+  <Step title="Open the queue">
+    Click **Review due** in the summary rail on any Cleanup tab, or on the **Kept** tab.
+  </Step>
+  <Step title="Check the reason">
+    Read **Reason**, **Kept by** and **Kept on**. The line under the item's name says if something changed while it waited:
+
+    - **No longer listed**: the license or agent is gone, the account or agent is active again, or its integration is paused.
+    - **Now listed as**: the account is on the list for another reason, for example because it was disabled.
+  </Step>
+  <Step title="Decide">
+    - **The reason still holds:** choose **Keep again…** from the **⋯** menu. The dialog starts with the old reason and a review date as far away as last time. Click **Keep again**.
+    - **It no longer does:** choose **Remove keep**. If the item is still reported, it returns to its cleanup list.
+  </Step>
+</Steps>
+
+To go through several at once, select them and choose **Actions > Keep again…**. Each item keeps its own reason, and they all get the review date you pick. An item that is no longer listed can only have its keep removed.
 
 ## Troubleshooting
 
@@ -204,7 +242,8 @@ The **Kept** tab lists every keep in the selected companies with its **Item**, *
 | An agent you expected is missing | Its tool may not be one Cleanup reads, its integration may be paused, or the agent may have no check-in time. |
 | A duplicate record you expected is missing | **Duplicate records** reads NinjaOne, Datto RMM, N-able N-central and Addigy only. The two records must come from the same integration and be matched to the same device. The record may also be kept: check the **Kept** tab. |
 | There is no row menu or checkbox | Your role needs **Write** on the permission that covers the item. |
-| An item came back with **Review due** | Its review date passed. Keep it again with a new date, or act on it in the vendor's own tool. |
+| A kept item shows **Review due** | Its review date passed. [Keep it again or remove the keep](#review-items-that-are-due). |
+| **Sold by** says **Not confirmed** for a license you buy through Pax8 or Sherweb | Check that the company is mapped in that integration, and that the subscription has the same number of seats and the same renewal date in Microsoft 365. |
 
 ## Frequently asked questions
 
@@ -222,7 +261,7 @@ The **Kept** tab lists every keep in the selected companies with its **Item**, *
     No. Cleanup is for MSP staff only.
   </Accordion>
   <Accordion title="What happens to a keep when the review date passes?">
-    The item returns to its list with a **Review due** tag, and the keep shows **Review due** on the **Kept** tab. For an agent, the device is no longer protected from automatic device cleanup.
+    The item waits under **Review due** on the **Kept** tab, with the reason it was kept, until someone keeps it again or removes the keep. It stays off the cleanup lists, and a kept agent's device stays protected from automatic device cleanup.
   </Accordion>
 </AccordionGroup>
 
