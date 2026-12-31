@@ -1,0 +1,71 @@
+---
+title: 'Configure Inforcer Integration'
+description: "Connect Inforcer to see how closely each client's Microsoft 365 tenant matches your baselines, policy by policy."
+icon: 'shield-check'
+---
+
+<Info>
+**Beta.** The Inforcer integration is new. If a figure does not match what you see in Inforcer, contact support@msportal.ai.
+</Info>
+
+Inforcer holds your Microsoft 365 baselines. This integration shows how closely each client's tenant matches them, which policies differ, and lets you turn a difference into work. Setup is for MSP staff who manage integrations.
+
+MSPortal only reads from Inforcer. It never changes a policy, a baseline or a tenant.
+
+## Before you connect
+
+In Inforcer, open **Configure > REST API** and create an API client for MSPortal with view permissions for tenants, baselines, alignment, policies and users. Copy the client ID and secret. Inforcer shows the secret only once.
+
+## Connect
+
+<Steps>
+  <Step title="Open Inforcer">
+    Go to **Settings > Integrations**, choose **Directory**, find **Inforcer** and choose **Connect**.
+  </Step>
+  <Step title="Choose your region">
+    Set **Region** to the one your Inforcer portal is hosted in: United States, United Kingdom, Europe, or Australia and New Zealand. An API client works only in its own region.
+  </Step>
+  <Step title="Test and save">
+    Enter the **Client ID** and **Client secret** and choose **Test connection**. A successful test shows how many client tenants Inforcer reports. Then choose **Save and continue**.
+  </Step>
+</Steps>
+
+## Match tenants to companies
+
+After the first sync, open the **Companies** step and match each Inforcer tenant to a company. Quick match pairs tenants whose Microsoft tenant or domain a company already has. Your baseline reference tenants are never matched.
+
+## Read baseline alignment
+
+Open **Cloud > Posture > Baselines**. It appears once Inforcer is connected, for MSP staff whose role has **Cloud: Baselines**. Client users never see it.
+
+- **All companies:** each client's alignment score and status, with the number of deviated and missing policies.
+- **One company:** every policy, grouped into areas such as Conditional Access, Entra ID, Intune, SharePoint and Teams. A deviated policy shows each setting that differs, with the baseline's value beside the tenant's.
+
+## Turn a difference into work
+
+Tick one or more policies, or open a policy's menu:
+
+- **Add to Planner** creates one item, or one for each policy. Items start unscheduled and hidden from the client, with the settings in private notes.
+- **Add to meeting** adds the policy name and how many settings differ to an agenda, without the values.
+- **Automate** opens the **Microsoft 365 baseline deviations** rule. It checks daily and adds a Planner item when a client drifts from a baseline.
+
+For a client-ready summary, add the **Microsoft 365 Baseline Alignment** block to a report or dashboard. It shows scores and counts, never a policy or its settings.
+
+## Sync
+
+Tenants and alignment sync every 6 hours.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| The test refuses the API client | Check the **Region** first, then the client ID and secret. |
+| A policy's settings do not load | Give the API client policy read permission in **Configure > REST API**. |
+| **Baselines** is missing from Posture | Check that Inforcer is connected and your role has **Cloud: Baselines**. |
+| A company shows no baseline alignment | Match its tenant in the **Companies** step, and check that Inforcer has aligned that tenant with a baseline. |
+
+## Related guides
+
+- [Cloud posture](/msp-guides/cloud/posture)
+- [Map and import companies](/user-guides/integrations/import-companies)
+- [Sync schedules](/user-guides/integrations/sync-schedules)
