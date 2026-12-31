@@ -275,7 +275,7 @@ The **Ticket Categories** card lists each category with its name, icon and color
 
 ## Create a display group for a role
 
-A display group controls which tickets a role sees, which boards and statuses it can use, and which ticket fields appear. Each group applies to one PSA provider.
+A display group controls which tickets a role sees, which boards and statuses it can use, and which ticket fields appear. Each group applies to one PSA provider. Give every Company role that uses tickets a display group: [a role without one](#roles-without-a-display-group) sees only its own tickets but can pick any status.
 
 <Steps>
   <Step title="Open Settings > Tickets > Display Groups">
@@ -293,7 +293,7 @@ A display group controls which tickets a role sees, which boards and statuses it
   <Step title="Choose Ticket Visibility">
     - **All Tickets**: every ticket in the companies the user can already access.
     - **Same Location Only**: tickets at the user's assigned location. Set the user's location first, or they see no location-scoped tickets.
-    - **Own Tickets Only**: only tickets the user opened or is the contact on.
+    - **Own Tickets Only**: only tickets where the user is the contact in your PSA.
     - **Own and All Reports' Tickets**: the user's own tickets plus the tickets of everyone who reports to them in Microsoft 365, directly or through other managers. Needs the Microsoft 365 integration; manager relationships sync with users.
     - **Own Department's Tickets**: the user's own tickets plus the tickets of everyone in their department (from Microsoft 365 or the PSA contact).
 
@@ -321,6 +321,23 @@ A display group controls which tickets a role sees, which boards and statuses it
     When you edit an existing group, the button reads **Update Group**. Check the result by signing in as, or asking, a user with the assigned role.
   </Step>
 </Steps>
+
+### Roles without a display group
+
+A role with no display group still works, using these defaults:
+
+| | Company users | MSP staff |
+|---|---|---|
+| **Tickets they see** | Only their own: tickets where they are the contact in your PSA. They do not see the rest of their company's tickets. | Every ticket in the companies they can access |
+| **Statuses they can pick** | Any status, including closed ones, if the role has **Update statuses** | Any status, if the role can update tickets |
+| **Ticket fields** | The standard fields. [Hours and billing fields](#hours-and-billing-fields-for-company-users), **Custom Fields** and **Change Management Fields** stay hidden. | The standard fields, hours and billing, plus any custom or change field [a display group ticks](/user-guides/ticketing/show-psa-fields-on-tickets) |
+
+To change this for a Company role, create a display group and assign the role to it:
+
+- **To show all of the company's tickets**, set **Ticket Visibility** to **All Tickets**.
+- **To limit the statuses**, select them under **Allowed Ticket Statuses**. An empty list allows every status, the same as having no group.
+
+Deleting a role's only display group returns the role to these defaults.
 
 ### Hours and billing fields for company users
 
@@ -365,7 +382,7 @@ Company users can escalate an open ticket by changing its status to your escalat
   </Step>
 </Steps>
 
-Every role that can update statuses needs a display group. A role without one can pick any status.
+Every Company role that can update statuses needs a display group. [A role without one](#roles-without-a-display-group) can pick any status on its own tickets.
 
 ### Example: let company users summarize tickets
 
@@ -479,6 +496,8 @@ Open **Settings > Tickets > Templates** to see the template catalog. Click **New
 | The **Compliance** tab asks you to select a PSA | On **General**, set **Delivery Method** to **PSA Integration** and pick a **PSA Integration**. |
 | **Save Defaults** is disabled | You have not changed a value yet. Change a field and the button turns on. |
 | **Save Defaults** shows an error | Fill the required fields. ConnectWise and Autotask need a board or queue and a status. Halo needs a category and a status. |
+| A company user sees only their own tickets | Their role has no display group, or its group uses **Own Tickets Only**. Assign the role a group with **Ticket Visibility** set to **All Tickets**. |
+| A company user can pick any status, including closed ones | Their role has no display group, or its group's **Allowed Ticket Statuses** is empty. Select the statuses the role can use. |
 | A user sees the wrong tickets | Check the user's company, role and display group. For location-based groups, check the user's assigned location. |
 | A parent-company user sees only their own company | Follow [Give a client user access to more companies](/user-guides/settings/parent-company-access). |
 | Routing differs from the General defaults | The template or a company override on the **Companies** tab is supplying its own value. |
@@ -492,6 +511,9 @@ Open **Settings > Tickets > Templates** to see the template catalog. Click **New
   </Accordion>
   <Accordion title="Which settings wait for a Save click?">
     New Ticket View, **Allow emailing ticket notes**, category rows and the Companies grid save immediately. Delivery Method, PSA Integration and the delivery email fields use **Save delivery settings**. **Ticket Defaults** uses **Save Defaults**. **Compliance** uses **Save Compliance Defaults**. **Ticket change requests** and **Manager notices** use **Save** in their editors, and each editor has its own on and off switch beside **Save**. Display groups use **Create Group** or **Update Group**.
+  </Accordion>
+  <Accordion title="What happens when a role has no display group?">
+    Company users with that role see only their own tickets, not all of their company's. If the role has **Update statuses**, they can pick any status on those tickets. See [Roles without a display group](#roles-without-a-display-group).
   </Accordion>
   <Accordion title="Where do I choose which statuses a role can use?">
     In the display group, under **Allowed Ticket Statuses**, next to the board and ticket-type restrictions.
