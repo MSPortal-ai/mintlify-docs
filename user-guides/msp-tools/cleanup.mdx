@@ -6,7 +6,7 @@ icon: 'broom'
 
 **Cleanup** lists paid licenses, agents and duplicate RMM records that may no longer be needed, across your clients, so your team can review them in one place. It reads data your integrations already sync. Every row is a candidate to review: Cleanup never removes a license, unassigns a seat or uninstalls an agent, and nothing changes at any vendor.
 
-Cleanup is for MSP staff. Company users never see it.
+Cleanup is for MSP staff. Company users never see it. When you [ask a client to review their licenses](#ask-a-client-to-review-their-licenses), the people you pick answer on their own page under **Approvals**.
 
 <Frame caption="MSPortal Demo: the Licenses tab with its summary cards, Add all to planner and the candidate table.">
   <img src="/images/product/cleanup-licenses.png" width="2880" height="1920" alt="Cleanup page on the Licenses tab, with summary cards for disabled accounts, inactive accounts, spare seats and kept items above a table of spare Microsoft 365 seats for Acorn Construction." />
@@ -22,6 +22,7 @@ Cleanup is for MSP staff. Company users never see it.
   | **Licenses** | **Read** on **Cloud: Licenses**, plus **Read** on **Cloud** for Microsoft 365 and Google Workspace rows or **Read** on **Storefront** for Adobe rows. |
   | **Idle agents** | **Read** on **Devices**. |
   | **Duplicate records** | **Read** on **Devices**. |
+  | **Client reviews** | **Read** on **License reviews**, **Cloud: Licenses** and **Cloud**. Sending a review and acting on the answers needs **Write** on **License reviews**. |
   | **Kept** | Access to either of the other tabs. |
 
   **Write** and **Manage** include **Read**. Cleanup opens on **Licenses** when your role can read it, and on **Idle agents** otherwise.
@@ -125,6 +126,71 @@ Duplicates are listed whatever their age, so they don't need the **Idle for at l
 The summary rail shows **Duplicate records** (and how many tools they come from), **Devices**, **Kept** and, when kept agents are due for review, **Review due**. Click **Duplicate records** to clear the table's filters.
 
 When you remove a duplicate in the RMM, it leaves this list after the RMM's next sync.
+
+## Ask a client to review their licenses
+
+The **Client reviews** tab asks a client which users with no recent sign-in still need a license. People you pick at the client sign in, answer for each user and submit. Your team then turns the answers into work.
+
+Answers are requests. MSPortal changes nothing at Microsoft or at your distributor.
+
+### Before you send one
+
+- The client needs an active CIPP connection. Reviews list the same accounts as **No sign-in for 30+ days** on the **Licenses** tab.
+- Someone at the client needs a role that can answer. Open **Settings > Users & Roles**, edit a client role and give it **Write** on **License reviews**. No client role has it until you grant it.
+
+### Send a review
+
+<Steps>
+  <Step title="Start a review">
+    Open **Cleanup > Client reviews** and click **New review**. Choose the **Client**.
+  </Step>
+  <Step title="Choose the users">
+    Set **No sign-in for** to **30+ days**, **60+ days** or **90+ days**. The panel shows how many users the review lists. Users your team keeps in Cleanup are left out.
+  </Step>
+  <Step title="Choose who answers">
+    Under **Who answers**, pick one or more people at the client. Each gets an email with a link to sign in. Add a message if you like.
+  </Step>
+  <Step title="Set the due date">
+    Choose a **Due date**. With **Email reminders** on, people who can answer get an email 3 days before and on the day. Under **Tell when answers are in**, pick the staff to notify. Only staff who can open this client's reviews are listed.
+  </Step>
+  <Step title="Click Send review">
+    The review appears in the list as **Waiting**. **Answered** shows how many users have an answer. When the client submits, the status changes to **Answers in**.
+  </Step>
+</Steps>
+
+A client has one review to answer at a time. Use the **⋯** menu on a review for **Send reminder**, **Change due date** or **Cancel review**. You can send one reminder a day.
+
+### What the client sees
+
+The review shows under **Approvals** for the people you picked, and for nobody else. They see each user's name, department, last sign-in and licenses. They never see prices, who sold the license, renewal dates, your notes or your ticket numbers.
+
+They choose **Keep**, **Remove license** or **Not sure** for each user and can add a note. Answers save as they go. To answer for many users at once, they can filter the list, select the users and choose **Answer**. **Submit answers** sends everything to you, even if some users have no answer.
+
+If a user signs in or loses their license before the answers are submitted, the review marks them **Not needed**.
+
+### Act on the answers
+
+Open a review to see the answers. Click a number at the top to filter the list, for example **To remove**.
+
+<Steps>
+  <Step title="Raise the removals">
+    Choose **Act on answers**, then **Ticket** or **Planner**. Every open removal goes on one ticket or planner item. To include only some, select them first. The planner item is hidden from company users, and you can edit it in the Planner afterwards. One ticket lists up to 200 users and one planner item up to 500. Run it again for the rest.
+  </Step>
+  <Step title="Keep the others">
+    Choose **Act on answers > Keep** to [keep](#keep-an-item) the users the client wants to keep, so they leave the **Licenses** tab. The reason is filled in for you, and you can change it.
+  </Step>
+  <Step title="Finish the review">
+    Choose **Mark done** from the **⋯** menu. If the client needs to change an answer, choose **Reopen for the client** instead.
+  </Step>
+</Steps>
+
+**Your team** shows what was done for each user, so nobody raises the same removal twice. If the client changes an answer after you acted on it, **Differs from the answer** shows there and the user counts as left to act on. **Since sent** shows who has signed in or lost their license since you sent the review.
+
+## Email a weekly list of disabled accounts
+
+To get disabled accounts that still hold a paid license by email, click **Email report** on the **Licenses** tab. It opens the **Disabled accounts with licenses** rule set in Automation. The button shows when your role can change **Automation** settings.
+
+The rule is added turned off and addressed to you, so check it and add teammates before you turn it on. It then emails an Excel file on Mondays at 8:00 AM. No email is sent in a week with nothing to list, and kept items are left out. See [Data Exports](/user-guides/settings/automation/data-exports#disabled-accounts-with-licenses).
 
 ## Filter, sort and export
 
@@ -258,7 +324,7 @@ To go through several at once, select them and choose **Actions > Keep again…*
     The ones in **Duplicate record**. Keep the **Record in use**: it is the record that checked in most recently, and MSPortal reads the device's details from it.
   </Accordion>
   <Accordion title="Can my clients see Cleanup?">
-    No. Cleanup is for MSP staff only.
+    No. Cleanup is for MSP staff only. A client you send a review to sees only that review, under **Approvals**.
   </Accordion>
   <Accordion title="What happens to a keep when the review date passes?">
     The item waits under **Review due** on the **Kept** tab, with the reason it was kept, until someone keeps it again or removes the keep. It stays off the cleanup lists, and a kept agent's device stays protected from automatic device cleanup.
